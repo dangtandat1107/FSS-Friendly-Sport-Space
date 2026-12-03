@@ -70,9 +70,12 @@ code { color: var(--forest); background: #eef3ef; padding: .1rem .35rem; border-
 
 .section-title { margin: 3rem 0 1rem; }
 .sport-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
-.sport-tile { position: relative; display: block; border-radius: 16px; overflow: hidden; color: #fff; text-decoration: none; aspect-ratio: 4 / 3; background: var(--sport); }
-.sport-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
-.sport-tile:hover img { transform: scale(1.05); }
+/* Thẻ môn thể thao ở trang chủ. Rê chuột (hoặc tab bằng bàn phím) thì ảnh phóng to nhẹ, thẻ nổi lên và đổ bóng. Chỉ dùng CSS */
+.sport-tile { position: relative; display: block; border-radius: 16px; overflow: hidden; color: #fff; text-decoration: none; aspect-ratio: 4 / 3; background: var(--sport);
+  transition: transform .3s ease, box-shadow .3s ease; }
+.sport-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }   /* thẻ có overflow: hidden nên ảnh phóng to không tràn ra ngoài */
+.sport-tile:hover, .sport-tile:focus-visible { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(16, 36, 28, .25); }
+.sport-tile:hover img, .sport-tile:focus-visible img { transform: scale(1.1); }
 .sport-tile .label { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem 1rem .8rem; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
 .sport-tile .name { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; line-height: 1; }
 .sport-tile .count { font-size: .85rem; opacity: .9; }
@@ -80,9 +83,17 @@ code { color: var(--forest); background: #eef3ef; padding: .1rem .35rem; border-
 .step-no { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; color: var(--brand); line-height: 1; }
 
 /* Thẻ sân */
-.court-card { background: #fff; border: 1px solid var(--mist); border-radius: 14px; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
-.court-card .thumb { aspect-ratio: 16 / 9; background: var(--sport); position: relative; }
-.court-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Cả thẻ sân bấm được (liên kết ở tên sân dùng class stretched-link của Bootstrap, phủ kín thẻ nên cần position: relative) */
+.court-card { position: relative; cursor: pointer; background: #fff; border: 1px solid var(--mist); border-radius: 14px; overflow: hidden; height: 100%; display: flex; flex-direction: column;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.court-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 36, 28, .16); border-color: var(--brand); }
+.court-card:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }   /* tab bằng bàn phím vẫn thấy thẻ đang chọn */
+.court-card .court-link { color: inherit; text-decoration: none; }                  /* tên sân là liên kết nhưng không gạch chân, không đổi màu */
+.court-card .thumb { aspect-ratio: 16 / 9; background: var(--sport); position: relative; overflow: hidden; }
+.court-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.court-card:hover .thumb img { transform: scale(1.05); }                              /* ảnh sân phóng to nhẹ khi rê chuột */
+.court-card .card-cta { font-weight: 600; color: var(--brand-dark, #0c6a41); transition: transform .2s ease; display: inline-block; }
+.court-card:hover .card-cta { transform: translateX(4px); }                           /* mũi tên "Đặt sân" nhích sang phải để gợi ý bấm vào */
 .court-card .price { position: absolute; right: .6rem; bottom: .6rem; background: var(--ink); color: #fff; border-radius: 8px; padding: .15rem .6rem; font-weight: 600; font-size: .9rem; }
 .chip { display: inline-block; padding: .35rem .9rem; border-radius: 999px; border: 1.5px solid var(--mist); background: #fff; color: var(--ink); text-decoration: none; font-weight: 500; font-size: .92rem; }
 .chip:hover { border-color: var(--chip, var(--brand)); color: var(--ink); }
@@ -105,8 +116,8 @@ button.slot:hover { background: var(--sport, var(--brand)); color: #fff; }
 .slot-busy { border-color: var(--mist); color: #8a9a92; cursor: not-allowed; font-weight: 500;
   background: repeating-linear-gradient(45deg, #eef2ef, #eef2ef 6px, #e3e9e5 6px, #e3e9e5 12px); }
 .slot-past { border-color: var(--mist); color: #aab5af; background: #fafbfa; cursor: not-allowed; font-weight: 500; }
-.legend span { display: inline-flex; align-items: center; gap: .4rem; margin-right: 1.1rem; font-size: .85rem; color: var(--muted); }
-.legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1.5px solid var(--sport, var(--brand)); background: #fff; }
+.legend span { display: inline-flex; align-items: center; gap: .5rem; margin-right: 1.4rem; font-size: 1rem; color: var(--muted); }   /* chữ chú thích to hơn */
+.legend i { width: 22px; height: 22px; border-radius: 6px; display: inline-block; border: 1.5px solid var(--sport, var(--brand)); background: #fff; }
 .legend i.b { border-color: var(--mist); background: repeating-linear-gradient(45deg, #eef2ef, #eef2ef 3px, #e3e9e5 3px, #e3e9e5 6px); }
 .legend i.p { border-color: var(--mist); background: #fafbfa; }
 
@@ -129,9 +140,11 @@ img.avatar { object-fit: cover; background: var(--mist); }
 @media (max-width: 991px) { .profile-side { position: static; } }
 
 /* Nút bật/tắt giao diện ở thanh điều hướng */
-.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px;
+/* Nút to hơn (46px, biểu tượng 26px) để dễ nhìn và dễ bấm, kể cả trên điện thoại */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 12px;
   border: 1.5px solid var(--mist); background: transparent; color: var(--ink); cursor: pointer; }
 .theme-toggle:hover { background: #eef3ef; }
+.theme-toggle svg { width: 26px; height: 26px; }   /* ghi đè kích thước 18px viết sẵn trong _Layout.cshtml */
 .theme-toggle .icon-sun { display: none; }
 
 /* Toast */
@@ -141,3 +154,10 @@ img.avatar { object-fit: cover; background: var(--mist); }
   opacity: 0; transform: translateX(24px); transition: opacity .3s, transform .3s; }
 .fss-toast.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .fss-toast { transition: opacity .01s; transform: none; } }
+
+/* Người dùng bật "giảm chuyển động" trong hệ điều hành thì tắt các hiệu ứng phóng to, nâng thẻ */
+@media (prefers-reduced-motion: reduce) {
+  .sport-tile, .sport-tile img, .court-card, .court-card .thumb img, .court-card .card-cta { transition: none; }
+  .sport-tile:hover, .sport-tile:focus-visible, .court-card:hover { transform: none; }
+  .sport-tile:hover img, .sport-tile:focus-visible img, .court-card:hover .thumb img, .court-card:hover .card-cta { transform: none; }
+}

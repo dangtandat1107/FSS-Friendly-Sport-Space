@@ -11,13 +11,14 @@
 /* ---------- Lịch dạng lưới: sân x khung giờ ---------- */
 .cal-wrap { overflow-x: auto; border: 1px solid var(--mist); border-radius: 12px; background: #fff; }
 .cal-grid { border-collapse: separate; border-spacing: 0; min-width: 100%; }
-.cal-grid th, .cal-grid td { padding: .25rem; text-align: center; }
-.cal-grid thead th { font-size: .8rem; font-weight: 600; color: var(--muted); padding: .55rem .25rem; }
-.cal-grid .cal-court { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 180px; text-align: left; padding: .5rem .75rem; border-right: 1px solid var(--mist); }
-.cal-grid .cal-court a { font-weight: 600; color: var(--ink); text-decoration: none; }
-.cal-grid .cal-court small { display: block; font-weight: 400; color: var(--muted); }
+.cal-grid th, .cal-grid td { padding: .3rem; text-align: center; }
+.cal-grid thead th { font-size: .95rem; font-weight: 600; color: var(--muted); padding: .7rem .35rem; }   /* giờ ở đầu cột to hơn */
+.cal-grid .cal-court { position: sticky; left: 0; z-index: 1; background: #fff; min-width: 210px; text-align: left; padding: .6rem .85rem; border-right: 1px solid var(--mist); }
+.cal-grid .cal-court a { font-weight: 600; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
+.cal-grid .cal-court small { display: block; font-weight: 400; font-size: .88rem; color: var(--muted); }
 .cal-grid tbody tr + tr > * { border-top: 1px solid var(--mist); }
-.cal-cell { display: block; width: 100%; min-width: 64px; padding: .55rem .15rem; border: 0; border-radius: 8px; font-size: .76rem; font-weight: 600; text-align: center; text-decoration: none; line-height: 1.2; }
+/* Ô lịch to hơn: chữ "Còn trống" / "Đã đặt" dễ đọc, ô dễ bấm */
+.cal-cell { display: block; width: 100%; min-width: 84px; padding: .9rem .25rem; border: 0; border-radius: 10px; font-size: .95rem; font-weight: 600; text-align: center; text-decoration: none; line-height: 1.2; }
 .cal-free { background: #bfe8cc; color: #14532d; }
 button.cal-free, a.cal-free { cursor: pointer; }
 button.cal-free:hover, a.cal-free:hover { background: #7fd19b; color: #0b3a1f; }

@@ -11,7 +11,8 @@
   </div>
   <div class="p-3 d-flex flex-column flex-grow-1">
     <div class="small fw-semibold" style="color:var(--sport)">@m.Label</div>
-    <h5 class="mb-1">@Model.Name</h5>
+    @* Tên sân là liên kết duy nhất của thẻ. Class stretched-link của Bootstrap làm liên kết phủ kín cả thẻ, nên bấm đâu trong thẻ cũng vào trang đặt sân *@
+    <h5 class="mb-1"><a class="court-link stretched-link" asp-controller="Courts" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></h5>
     <div class="small mb-1">
       @if (Model.ReviewCount > 0) { <b>@Model.AvgRating.GetValueOrDefault().Stars()</b> <span class="text-muted">(@Model.ReviewCount đánh giá)</span> }
       else { <span class="text-muted">Chưa có đánh giá</span> }
@@ -23,7 +24,7 @@
     <div class="mt-auto pt-3 d-flex align-items-center justify-content-between">
       @if (Model.Status == CourtStatus.Maintenance) { <span class="badge bg-warning text-dark">Đang bảo trì</span> }
       else { <span class="small text-muted">Đang mở đặt</span> }
-      <a class="btn btn-sm btn-outline-success" asp-controller="Courts" asp-action="Details" asp-route-id="@Model.Id">Xem lịch trống</a>
+      <span class="card-cta" aria-hidden="true">Đặt sân &rarr;</span>   @* chỉ là gợi ý bằng chữ, không phải nút; aria-hidden vì đã có liên kết ở tên sân *@
     </div>
   </div>
 </article>

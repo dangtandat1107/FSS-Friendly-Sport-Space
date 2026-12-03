@@ -102,3 +102,9 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .gift-lines .gift-line,
 [data-bs-theme="dark"] .drink-table .free-row { color: #8ce0ad; }
 [data-bs-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+/* Hover thẻ môn và thẻ sân: bóng đậm hơn để còn thấy trên nền tối */
+[data-bs-theme="dark"] .sport-tile:hover, [data-bs-theme="dark"] .sport-tile:focus-visible { box-shadow: 0 14px 28px rgba(0, 0, 0, .6); }
+[data-bs-theme="dark"] .court-card:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, .55); border-color: var(--accent-text); }
+[data-bs-theme="dark"] .court-card .card-cta { color: var(--accent-text); }
+
