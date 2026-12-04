@@ -187,7 +187,7 @@ Mặc định trang thanh toán hiển thị dữ liệu minh họa. Muốn th�
 
 ## Đánh giá sân và lịch dạng lưới
 - **Đánh giá:** sau khi khung giờ của một lịch đã xác nhận kết thúc, khách vào "Lịch của tôi" bấm "Đánh giá" để chấm 1 đến 5 sao và để lại bình luận (không bắt buộc). Mỗi lịch chỉ đánh giá một lần. Dữ liệu lưu ở bảng `Reviews` (`Id, CustomerId, CourtId, BookingId, Rating, Comment, CreatedAt`), điểm trung bình hiện trên thẻ sân (ví dụ `4.8⭐`) và danh sách đánh giá hiện ở trang chi tiết sân.
-- **Lịch dạng lưới:** menu "Lịch trống" (`/Courts/Calendar`) và trang chi tiết sân hiển thị bảng sân x khung giờ. Ô xanh là còn trống, đỏ là đã đặt, vàng là đang có người thanh toán (giữ chỗ tối đa 15 phút). Bấm ô xanh để mở hộp thoại đặt sân.
+- **Lịch dạng lưới:** menu "Lịch trống" (`/Courts/Calendar`) và trang chi tiết sân hiển thị bảng sân x khung giờ. Ô xanh là còn trống, đỏ là đã đặt, vàng là đang có người thanh toán (giữ chỗ tối đa 15 phút). Bấm ô xanh để mở hộp thoại đặt sân. Khi xem hôm nay, các cột giờ đã qua được ẩn (lưới bắt đầu từ giờ hiện tại đến giờ đóng cửa 22:00); xem ngày khác thì hiện đủ từ 6:00 (`CalendarVm.FirstVisibleHour`).
 - Dữ liệu mẫu có sẵn 3 lịch đã qua của `customer@demo.com` (2 lịch đã có đánh giá, 1 lịch chưa) để thử ngay luồng đánh giá. Sau khi pull code, chạy migration `AddReviews` (tự chạy khi khởi động ứng dụng).
 
 ## Thông báo và giao diện tối
