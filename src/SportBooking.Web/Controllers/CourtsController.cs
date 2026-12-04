@@ -69,6 +69,7 @@ public class CourtsController : Controller
             Calendar = new CalendarVm
             {
                 Date = d, Courts = new List<Court> { court },
+                FirstHour = CalendarVm.FirstVisibleHour(d, DateTime.Now),   // xem hôm nay thì bỏ các cột giờ đã qua
                 Grid = await _bookings.GetDayGridAsync(new[] { court }, d)
             }
         });
@@ -87,6 +88,7 @@ public class CourtsController : Controller
         return View(new CalendarVm
         {
             Date = d, Sport = sport, Courts = courts,
+            FirstHour = CalendarVm.FirstVisibleHour(d, DateTime.Now),       // xem hôm nay thì bỏ các cột giờ đã qua
             Grid = await _bookings.GetDayGridAsync(courts, d)
         });
     }

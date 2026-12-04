@@ -48,6 +48,19 @@ public class CalendarVm
     public SportType? Sport { get; set; }
     public List<Court> Courts { get; set; } = new();
     public Dictionary<int, Dictionary<int, SlotState>> Grid { get; set; } = new();
+
+    // Giờ đầu tiên hiện trên lưới. Mặc định từ giờ mở cửa; controller đặt lại bằng FirstVisibleHour để bỏ các cột giờ đã qua khi xem hôm nay
+    public int FirstHour { get; set; } = SportBooking.Web.Services.IBookingService.OpenHour;
+
+    // Xem HÔM NAY: bắt đầu từ giờ hiện tại (không sớm hơn giờ mở cửa). Ví dụ 8:xx thì từ 8:00, 16:xx thì từ 16:00.
+    // Xem ngày khác (mai, hoặc ngày đã qua): hiện đủ cả ngày từ giờ mở cửa. Sau giờ đóng cửa thì trả về đúng giờ đóng cửa, tức không còn cột nào.
+    // Cột của giờ hiện tại có thể đã bắt đầu (ví dụ 16:20) nên hiện màu xám "đã qua" như logic đặt sân vốn có; không đổi quy tắc đặt sân.
+    public static int FirstVisibleHour(DateTime date, DateTime now)
+    {
+        var open = SportBooking.Web.Services.IBookingService.OpenHour;
+        var close = SportBooking.Web.Services.IBookingService.CloseHour;
+        return date.Date == now.Date ? Math.Clamp(now.Hour, open, close) : open;
+    }
 }
 
 public class ReviewFormVm

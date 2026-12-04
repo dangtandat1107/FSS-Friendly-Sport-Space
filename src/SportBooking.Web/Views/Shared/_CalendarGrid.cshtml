@@ -3,74 +3,82 @@
     // Lịch dạng lưới: cột là khung giờ, hàng là sân. Xanh = còn trống, đỏ = đã đặt, vàng = đang có người thanh toán.
     var isCustomer = User.IsInRole("Customer");
     var loggedIn = User.Identity?.IsAuthenticated == true;
-    var hours = Enumerable.Range(IBookingService.OpenHour, IBookingService.CloseHour - IBookingService.OpenHour).ToList();
+    // Chỉ vẽ các cột giờ từ Model.FirstHour đến giờ đóng cửa (controller đã bỏ các giờ đã qua khi xem hôm nay)
+    var hours = Enumerable.Range(Model.FirstHour, Math.Max(0, IBookingService.CloseHour - Model.FirstHour)).ToList();
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
-<div class="legend mb-2">
-  <span><i class="lg"></i>Còn trống</span>
-  <span><i class="lr"></i>Đã đặt</span>
-  <span><i class="ly"></i>Đang thanh toán (giữ chỗ tối đa @IBookingService.PaymentTimeoutMinutes phút)</span>
-  <span><i class="lo"></i>Đã qua hoặc sân bảo trì</span>
-</div>
+@if (hours.Count == 0)
+{
+  <div class="alert alert-info">Hôm nay đã hết giờ hoạt động (sân mở đến @IBookingService.CloseHour:00). Vui lòng chọn ngày khác.</div>
+}
+else
+{
+  <div class="legend mb-2">
+    <span><i class="lg"></i>Còn trống</span>
+    <span><i class="lr"></i>Đã đặt</span>
+    <span><i class="ly"></i>Đang thanh toán (giữ chỗ tối đa @IBookingService.PaymentTimeoutMinutes phút)</span>
+    <span><i class="lo"></i>Đã qua hoặc sân bảo trì</span>
+  </div>
 
-<div class="cal-wrap">
-  <table class="cal-grid">
-    <thead>
-      <tr>
-        <th class="cal-court">Sân</th>
-        @foreach (var h in hours) { <th scope="col">@h.ToString("00"):00</th> }
-      </tr>
-    </thead>
-    <tbody>
-      @foreach (var c in Model.Courts)
-      {
-        var sub = c.PricePerHour.ToString("N0") + " đ/giờ"
-                  + (c.ReviewCount > 0 ? " · " + c.AvgRating.GetValueOrDefault().Stars() : "")
-                  + (c.Status == CourtStatus.Maintenance ? " · Bảo trì" : "");
+  <div class="cal-wrap">
+    <table class="cal-grid">
+      <thead>
         <tr>
-          <th scope="row" class="cal-court">
-            <a asp-controller="Courts" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">@c.Name</a>
-            <small>@sub</small>
-          </th>
-          @foreach (var h in hours)
-          {
-            var state = Model.Grid[c.Id][h];
-            var range = $"{h:00}:00 - {h + 1:00}:00";
-            <td>
-              @if (state == SlotState.Free)
-              {
-                if (isCustomer)
+          <th class="cal-court">Sân</th>
+          @foreach (var h in hours) { <th scope="col">@h.ToString("00"):00</th> }
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var c in Model.Courts)
+        {
+          var sub = c.PricePerHour.ToString("N0") + " đ/giờ"
+                    + (c.ReviewCount > 0 ? " · " + c.AvgRating.GetValueOrDefault().Stars() : "")
+                    + (c.Status == CourtStatus.Maintenance ? " · Bảo trì" : "");
+          <tr>
+            <th scope="row" class="cal-court">
+              <a asp-controller="Courts" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">@c.Name</a>
+              <small>@sub</small>
+            </th>
+            @foreach (var h in hours)
+            {
+              var state = Model.Grid[c.Id][h];
+              var range = $"{h:00}:00 - {h + 1:00}:00";
+              <td>
+                @if (state == SlotState.Free)
                 {
-                  <button type="button" class="cal-cell cal-free" data-court="@c.Id" data-name="@c.Name" data-sport="@c.SportType.Meta().Label" data-hour="@h" data-price="@c.PricePerHour.ToString("0")" title="@c.Name, @range. Bấm để đặt">Trống</button>
+                  if (isCustomer)
+                  {
+                    <button type="button" class="cal-cell cal-free" data-court="@c.Id" data-name="@c.Name" data-sport="@c.SportType.Meta().Label" data-hour="@h" data-price="@c.PricePerHour.ToString("0")" title="@c.Name, @range. Bấm để đặt">Trống</button>
+                  }
+                  else if (!loggedIn)
+                  {
+                    <a class="cal-cell cal-free" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" title="Đăng nhập để đặt sân">Trống</a>
+                  }
+                  else
+                  {
+                    <span class="cal-cell cal-free cal-static" title="Chỉ tài khoản khách hàng mới đặt được">Trống</span>
+                  }
                 }
-                else if (!loggedIn)
+                else if (state == SlotState.Booked)
                 {
-                  <a class="cal-cell cal-free" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" title="Đăng nhập để đặt sân">Trống</a>
+                  <span class="cal-cell cal-booked" title="@range đã có người đặt">Đã đặt</span>
+                }
+                else if (state == SlotState.Held)
+                {
+                  <span class="cal-cell cal-held" title="@range đang có người thanh toán. Nếu họ không thanh toán kịp, ô này sẽ trống lại">Đang giữ</span>
                 }
                 else
                 {
-                  <span class="cal-cell cal-free cal-static" title="Chỉ tài khoản khách hàng mới đặt được">Trống</span>
+                  <span class="cal-cell cal-off" title="@(state == SlotState.Closed ? "Sân đang bảo trì" : "Giờ đã qua")">-</span>
                 }
-              }
-              else if (state == SlotState.Booked)
-              {
-                <span class="cal-cell cal-booked" title="@range đã có người đặt">Đã đặt</span>
-              }
-              else if (state == SlotState.Held)
-              {
-                <span class="cal-cell cal-held" title="@range đang có người thanh toán. Nếu họ không thanh toán kịp, ô này sẽ trống lại">Đang giữ</span>
-              }
-              else
-              {
-                <span class="cal-cell cal-off" title="@(state == SlotState.Closed ? "Sân đang bảo trì" : "Giờ đã qua")">-</span>
-              }
-            </td>
-          }
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
 
 @if (isCustomer)
 {
