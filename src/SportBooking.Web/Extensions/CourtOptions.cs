@@ -23,6 +23,16 @@ public static class CourtOptions
         _                    => Array.Empty<CourtSurface>()
     };
 
+    // Độ dài mỗi slot (phút) theo môn và loại sân: bóng đá 7 người 90, 11 người 120, tennis 90, bóng rổ cả sân 90; còn lại 60
+    public static int DefaultSlotMinutes(SportType sport, CourtFormat format) => (sport, format) switch
+    {
+        (SportType.Football, CourtFormat.Seven)      => 90,
+        (SportType.Football, CourtFormat.Eleven)     => 120,
+        (SportType.Tennis, _)                        => 90,
+        (SportType.Basketball, CourtFormat.FullCourt) => 90,
+        _                                            => 60
+    };
+
     // Bóng đá luôn là sân ngoài trời nên không có lựa chọn trong nhà/ngoài trời (cả bộ lọc lẫn form thêm sân)
     public static bool HasIndoorOption(SportType sport) => sport != SportType.Football;
 

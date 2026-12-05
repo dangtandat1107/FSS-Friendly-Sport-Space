@@ -15,7 +15,7 @@
       <section class="bk-court" aria-label="Thông tin sân">
         <input type="hidden" name="courtId" id="bk-court" />
         <input type="hidden" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
-        <input type="hidden" name="hour" id="bk-hour" />
+        <input type="hidden" name="startMinute" id="bk-hour" />
         <dl class="book-info">
           <dt>Sân</dt><dd id="bk-name"></dd>
           <dt>Môn</dt><dd id="bk-sport"></dd>
@@ -23,8 +23,9 @@
           <dt>Giờ bắt đầu</dt><dd id="bk-start"></dd>
           <dt>Tiền sân</dt><dd id="bk-court-price"></dd>
         </dl>
-        <label class="form-label" for="bk-hours">Thời lượng</label>
-        <select name="hours" id="bk-hours" class="form-select"></select>
+        <label class="form-label" for="bk-hours">Số slot</label>
+        <select name="slots" id="bk-hours" class="form-select"></select>
+        <div class="small text-muted mt-1" id="bk-slotinfo" aria-live="polite"></div>
       </section>
 
       <!-- PHẦN DƯỚI: đồ uống kèm -->

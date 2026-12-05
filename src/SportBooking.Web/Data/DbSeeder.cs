@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SportBooking.Web.Extensions;
 using SportBooking.Web.Models;
 using SportBooking.Web.Services;
 namespace SportBooking.Web.Data;
@@ -68,7 +69,8 @@ public static class DbSeeder
                 db.Courts.Add(new Court
                 {
                     Name = s.Name, SportType = s.Sport, District = s.District, Address = s.Address, PricePerHour = s.Price,
-                    CourtFormat = s.Format, Surface = s.Surface, IsIndoor = s.Indoor, OwnerId = owner.Id
+                    CourtFormat = s.Format, Surface = s.Surface, IsIndoor = s.Indoor, OwnerId = owner.Id,
+                    SlotDurationMinutes = CourtOptions.DefaultSlotMinutes(s.Sport, s.Format)
                 });
             }
             else if (existing.CourtFormat == CourtFormat.None && existing.Surface == CourtSurface.Unspecified && !existing.IsIndoor)

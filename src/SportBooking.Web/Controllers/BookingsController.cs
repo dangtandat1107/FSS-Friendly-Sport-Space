@@ -28,9 +28,9 @@ public class BookingsController : Controller
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(int courtId, DateTime date, int hour, int hours = 1)
+    public async Task<IActionResult> Create(int courtId, DateTime date, int startMinute, int slots = 1)
     {
-        var r = await _svc.CreateAsync(UserId, courtId, date.Date.AddHours(hour), hours);
+        var r = await _svc.CreateAsync(UserId, courtId, date.Date.AddMinutes(startMinute), slots);
         if (r.Success)
         {
             TempData["Toast"] = $"✅ Đặt sân thành công! Mã đơn: {r.Booking!.Code}";
@@ -105,7 +105,7 @@ public class BookingsController : Controller
         var streak = (await _streaks.GetStatsAsync(UserId)).CurrentStreak;
         var lines = model.Items.Select(i => new OrderLine(i.ProductId, i.Quantity)).ToList();
 
-        var r = await _svc.CreateAsync(UserId, model.CourtId, model.Date.Date.AddHours(model.Hour), model.Hours, lines, streak);
+        var r = await _svc.CreateAsync(UserId, model.CourtId, model.Date.Date.AddMinutes(model.StartMinute), model.Slots, lines, streak);
         if (r.Success)
         {
             var b = r.Booking!;

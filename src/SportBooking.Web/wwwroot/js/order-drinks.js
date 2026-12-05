@@ -11,7 +11,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     form: $('bk-form'), court: $('bk-court'), hour: $('bk-hour'), hours: $('bk-hours'),
-    name: $('bk-name'), sport: $('bk-sport'), start: $('bk-start'), courtPrice: $('bk-court-price'),
+    slotInfo: $('bk-slotinfo'), name: $('bk-name'), sport: $('bk-sport'), start: $('bk-start'), courtPrice: $('bk-court-price'),
     drinks: $('bk-drinks'), banners: $('bk-banners'), products: $('bk-products'), msg: $('bk-drinks-msg'),
     items: $('bk-items'), skip: $('bk-skip'), add: $('bk-add'), close: $('bk-close'),
     sumCourt: $('bk-sum-court'), sumDrinks: $('bk-sum-drinks'), sumTotal: $('bk-sum-total'), gifts: $('bk-gifts')
@@ -24,6 +24,7 @@
   var cache = {};         // mã sân -> dữ liệu sản phẩm đã tải (mở lại cùng sân không phải tải lại)
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hm(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }   // phút từ 0:00 -> "18:30"
   function money(n) { return Number(n).toLocaleString('vi-VN') + ' đ'; }
 
   // Tạo phần tử bằng DOM API (textContent) nên dữ liệu từ server không thể chèn HTML vào trang
@@ -41,27 +42,27 @@
 
   function open(btn) {
     state = {
-      courtId: +btn.dataset.court, pricePerHour: +btn.dataset.price, startHour: +btn.dataset.hour,
+      courtId: +btn.dataset.court, pricePerHour: +btn.dataset.price, startMinute: +btn.dataset.start, slotMinutes: +btn.dataset.dur,
       qty: {}, catalog: null, quote: null, seq: 0, timer: null, toasted: {}
     };
 
-    // Cho chọn thêm giờ nếu các ô liền sau cũng còn trống (tối đa 4 giờ)
-    var max = 1, td = btn.closest('td').nextElementSibling;
-    while (max < 4 && td && td.querySelector('button.cal-free')) { max++; td = td.nextElementSibling; }
+    // Cho chọn thêm slot nếu các slot liền sau của cùng sân cũng còn trống (tối đa data-maxslots, tức tối đa 4 giờ)
+    var maxSlots = +btn.dataset.maxslots || 1, max = 1, nx = btn.closest('.cal-slot').nextElementSibling;
+    while (max < maxSlots && nx && nx.querySelector('button.cal-free')) { max++; nx = nx.nextElementSibling; }
     el.hours.innerHTML = '';
     for (var n = 1; n <= max; n++) {
       var o = document.createElement('option');
       o.value = n;
-      o.textContent = n + ' giờ (' + pad(state.startHour) + ':00 - ' + pad(state.startHour + n) + ':00)';
+      o.textContent = n + ' slot (' + n * state.slotMinutes + ' phút: ' + hm(state.startMinute) + ' - ' + hm(state.startMinute + n * state.slotMinutes) + ')';
       el.hours.appendChild(o);
     }
 
     // Phần trên: thông tin sân
     el.court.value = state.courtId;
-    el.hour.value = state.startHour;
+    el.hour.value = state.startMinute;   // gửi lên server dạng phút từ 0:00; server kiểm tra lại có đúng mốc slot không
     el.name.textContent = btn.dataset.name;
     el.sport.textContent = btn.dataset.sport || '';
-    el.start.textContent = pad(state.startHour) + ':00';
+    el.start.textContent = hm(state.startMinute);
 
     // Phần dưới: xóa dữ liệu lần trước, tải sản phẩm
     el.items.innerHTML = '';
@@ -174,7 +175,9 @@
 
   // Tiền nước và quà tặng: ưu tiên số server vừa tính, chưa có thì dùng tạm tính ngay trên trình duyệt
   function refreshSummary() {
-    var court = state.pricePerHour * (+el.hours.value || 1);
+    var slots = +el.hours.value || 1;
+    var court = Math.round(state.pricePerHour * state.slotMinutes * slots / 60);   // (phút mỗi slot / 60) x giá giờ x số slot, làm tròn như server
+    el.slotInfo.textContent = 'Bạn đang đặt ' + slots + ' slot (' + slots * state.slotMinutes + ' phút)';
     var drinks = state.quote ? state.quote.drinksTotal : localDrinks();
     el.courtPrice.textContent = money(court);
     el.sumCourt.textContent = money(court);

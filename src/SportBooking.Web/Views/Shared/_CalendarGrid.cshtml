@@ -1,13 +1,18 @@
 @model CalendarVm
 @{
-    // Lịch dạng lưới: cột là khung giờ, hàng là sân. Xanh = còn trống, đỏ = đã đặt, vàng = đang có người thanh toán.
+    // Lịch dạng lưới: mỗi sân một hàng, mỗi sân có các slot riêng theo SlotDurationMinutes (ví dụ 17:00-18:30), tiêu đề giờ nằm trong từng ô.
+    // Xanh = còn trống, đỏ = đã đặt, vàng = đang có người thanh toán.
     var isCustomer = User.IsInRole("Customer");
     var loggedIn = User.Identity?.IsAuthenticated == true;
-    // Chỉ vẽ các cột giờ từ Model.FirstHour đến giờ đóng cửa (controller đã bỏ các giờ đã qua khi xem hôm nay)
-    var hours = Enumerable.Range(Model.FirstHour, Math.Max(0, IBookingService.CloseHour - Model.FirstHour)).ToList();
+    var now = DateTime.Now;
+    var isToday = Model.Date.Date == now.Date;
+    Func<int, string> hm = m => $"{m / 60:00}:{m % 60:00}";
+    // Slot của từng sân. Xem hôm nay thì bỏ các slot đã kết thúc (slot đang diễn ra vẫn hiện, màu xám "đã qua")
+    var slotsByCourt = Model.Courts.ToDictionary(c => c.Id,
+        c => SlotSchedule.StartMinutes(c).Where(m => !isToday || Model.Date.Date.AddMinutes(m + SlotSchedule.Duration(c)) > now).ToList());
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
-@if (hours.Count == 0)
+@if (!slotsByCourt.Values.Any(l => l.Count > 0))
 {
   <div class="alert alert-info">Hôm nay đã hết giờ hoạt động (sân mở đến @IBookingService.CloseHour:00). Vui lòng chọn ngày khác.</div>
 }
@@ -25,7 +30,7 @@ else
       <thead>
         <tr>
           <th class="cal-court">Sân</th>
-          @foreach (var h in hours) { <th scope="col">@h.ToString("00"):00</th> }
+          <th scope="col">Khung giờ (mỗi slot @(Model.Courts.Count == 1 ? SlotSchedule.Duration(Model.Courts[0]) + " phút" : "theo từng sân"))</th>
         </tr>
       </thead>
       <tbody>
@@ -39,40 +44,46 @@ else
               <a asp-controller="Courts" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">@c.Name</a>
               <small>@sub</small>
             </th>
-            @foreach (var h in hours)
-            {
-              var state = Model.Grid[c.Id][h];
-              var range = $"{h:00}:00 - {h + 1:00}:00";
-              <td>
-                @if (state == SlotState.Free)
+            <td class="cal-slots-cell">
+              <div class="cal-slots">
+                @{ var dur = SlotSchedule.Duration(c); var maxSlots = SlotSchedule.MaxSlots(c); }
+                @foreach (var m in slotsByCourt[c.Id])
                 {
-                  if (isCustomer)
-                  {
-                    <button type="button" class="cal-cell cal-free" data-court="@c.Id" data-name="@c.Name" data-sport="@c.SportType.Meta().Label" data-hour="@h" data-price="@c.PricePerHour.ToString("0")" title="@c.Name, @range. Bấm để đặt">Trống</button>
-                  }
-                  else if (!loggedIn)
-                  {
-                    <a class="cal-cell cal-free" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" title="Đăng nhập để đặt sân">Trống</a>
-                  }
-                  else
-                  {
-                    <span class="cal-cell cal-free cal-static" title="Chỉ tài khoản khách hàng mới đặt được">Trống</span>
-                  }
+                  var state = Model.Grid[c.Id][m];
+                  var range = $"{hm(m)}-{hm(m + dur)}";
+                  <div class="cal-slot">
+                    <span class="cal-time">@range</span>
+                    @if (state == SlotState.Free)
+                    {
+                      if (isCustomer)
+                      {
+                        <button type="button" class="cal-cell cal-free" data-court="@c.Id" data-name="@c.Name" data-sport="@c.SportType.Meta().Label" data-start="@m" data-dur="@dur" data-maxslots="@maxSlots" data-price="@c.PricePerHour.ToString("0")" title="@c.Name, @range. Bấm để đặt">Trống</button>
+                      }
+                      else if (!loggedIn)
+                      {
+                        <a class="cal-cell cal-free" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" title="Đăng nhập để đặt sân">Trống</a>
+                      }
+                      else
+                      {
+                        <span class="cal-cell cal-free cal-static" title="Chỉ tài khoản khách hàng mới đặt được">Trống</span>
+                      }
+                    }
+                    else if (state == SlotState.Booked)
+                    {
+                      <span class="cal-cell cal-booked" title="@range đã có người đặt">Đã đặt</span>
+                    }
+                    else if (state == SlotState.Held)
+                    {
+                      <span class="cal-cell cal-held" title="@range đang có người thanh toán. Nếu họ không thanh toán kịp, ô này sẽ trống lại">Đang giữ</span>
+                    }
+                    else
+                    {
+                      <span class="cal-cell cal-off" title="@(state == SlotState.Closed ? "Sân đang bảo trì" : "Slot đã qua")">-</span>
+                    }
+                  </div>
                 }
-                else if (state == SlotState.Booked)
-                {
-                  <span class="cal-cell cal-booked" title="@range đã có người đặt">Đã đặt</span>
-                }
-                else if (state == SlotState.Held)
-                {
-                  <span class="cal-cell cal-held" title="@range đang có người thanh toán. Nếu họ không thanh toán kịp, ô này sẽ trống lại">Đang giữ</span>
-                }
-                else
-                {
-                  <span class="cal-cell cal-off" title="@(state == SlotState.Closed ? "Sân đang bảo trì" : "Giờ đã qua")">-</span>
-                }
-              </td>
-            }
+              </div>
+            </td>
           </tr>
         }
       </tbody>

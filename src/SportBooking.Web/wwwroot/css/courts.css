@@ -18,6 +18,11 @@
 .cal-grid .cal-court small { display: block; font-weight: 400; font-size: .88rem; color: var(--muted); }
 .cal-grid tbody tr + tr > * { border-top: 1px solid var(--mist); }
 /* Ô lịch to hơn: chữ "Còn trống" / "Đã đặt" dễ đọc, ô dễ bấm */
+/* Lịch theo slot: mỗi sân một hàng, mỗi slot có tiêu đề giờ riêng nằm trong ô */
+.cal-grid .cal-slots-cell { text-align: left; }
+.cal-slots { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cal-slot { flex: 0 0 auto; min-width: 118px; text-align: center; }
+.cal-time { display: block; margin-bottom: .2rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .cal-cell { display: block; width: 100%; min-width: 84px; padding: .9rem .25rem; border: 0; border-radius: 10px; font-size: .95rem; font-weight: 600; text-align: center; text-decoration: none; line-height: 1.2; }
 .cal-free { background: #bfe8cc; color: #14532d; }
 button.cal-free, a.cal-free { cursor: pointer; }

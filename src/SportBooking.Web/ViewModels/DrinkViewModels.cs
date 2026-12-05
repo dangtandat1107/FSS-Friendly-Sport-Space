@@ -15,8 +15,8 @@ public class BookingViewModel
 {
     public int CourtId { get; set; }
     public DateTime Date { get; set; }
-    public int Hour { get; set; }
-    public int Hours { get; set; } = 1;
+    public int StartMinute { get; set; }   // giờ bắt đầu, tính bằng phút từ 0:00 (ví dụ 18:30 = 1110)
+    public int Slots { get; set; } = 1;    // số slot liên tiếp, mỗi slot dài Court.SlotDurationMinutes
     public List<BookingItemViewModel> Items { get; set; } = new();
 }
 

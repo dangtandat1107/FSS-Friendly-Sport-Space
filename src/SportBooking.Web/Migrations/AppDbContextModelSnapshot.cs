@@ -395,6 +395,9 @@ namespace SportBooking.Web.Migrations
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<int>("SlotDurationMinutes")
+                        .HasColumnType("int");
+
                     b.Property<int>("SportType")
                         .HasColumnType("int");
 

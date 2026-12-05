@@ -16,6 +16,7 @@
       <h1>@c.Name</h1>
       <div class="mt-2">@foreach (var t in CourtOptions.Tags(c)) { <span class="tag">@t</span> }</div>
       <div class="mt-2">@c.District, @c.Address. <b>@c.PricePerHour.ToString("N0") đ/giờ</b></div>
+      <div class="mt-1">Thời gian mỗi slot: <b>@SlotSchedule.Duration(c) phút</b></div>
       <div class="mt-1">@if (c.ReviewCount > 0) { <b>@c.AvgRating.GetValueOrDefault().Stars()</b> <span>(@c.ReviewCount đánh giá)</span> } else { <span>Chưa có đánh giá</span> }</div>
     </div>
   </section>

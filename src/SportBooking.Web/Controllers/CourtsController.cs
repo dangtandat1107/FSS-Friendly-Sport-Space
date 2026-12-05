@@ -133,7 +133,8 @@ public class CourtsController : Controller
         {
             Name = vm.Name.Trim(), SportType = vm.SportType, CourtFormat = vm.CourtFormat, Surface = vm.Surface,
             IsIndoor = vm.IsIndoor, District = vm.District.Trim(), Address = vm.Address.Trim(),
-            PricePerHour = vm.PricePerHour, OwnerId = UserId
+            PricePerHour = vm.PricePerHour, OwnerId = UserId,
+            SlotDurationMinutes = CourtOptions.DefaultSlotMinutes(vm.SportType, vm.CourtFormat)
         };
         _db.Courts.Add(court);
         await _db.SaveChangesAsync();
@@ -172,7 +173,10 @@ public class CourtsController : Controller
             return View("Form", vm);
         }
 
+        // Đổi môn hoặc loại sân thì độ dài slot theo luật của loại sân mới; không đổi thì giữ nguyên (booking cũ không bị ảnh hưởng)
+        var formatChanged = c.SportType != vm.SportType || c.CourtFormat != vm.CourtFormat;
         c.Name = vm.Name.Trim(); c.SportType = vm.SportType; c.CourtFormat = vm.CourtFormat; c.Surface = vm.Surface;
+        if (formatChanged) c.SlotDurationMinutes = CourtOptions.DefaultSlotMinutes(vm.SportType, vm.CourtFormat);
         c.IsIndoor = vm.IsIndoor; c.District = vm.District.Trim(); c.Address = vm.Address.Trim(); c.PricePerHour = vm.PricePerHour;
         await _db.SaveChangesAsync();
 

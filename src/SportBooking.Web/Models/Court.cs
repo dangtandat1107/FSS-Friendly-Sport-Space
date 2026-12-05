@@ -9,6 +9,7 @@ public class Court
     public string District { get; set; } = "";
     public string Address { get; set; } = "";
     public decimal PricePerHour { get; set; }
+    public int SlotDurationMinutes { get; set; } = 60;   // độ dài mỗi slot đặt sân (phút), theo thời gian thi đấu của môn / loại sân
     public CourtStatus Status { get; set; } = CourtStatus.Active;
 
     public CourtFormat CourtFormat { get; set; } = CourtFormat.None;       // loại sân theo quy mô

@@ -1,12 +1,13 @@
 @model Booking
 @{
     // Chi tiết thanh toán: Tiền sân + Tiền nước − Khuyến mãi = Tổng cộng. Cần nạp sẵn Items cho Booking
-    var hoursCount = (int)Math.Round((Model.EndTime - Model.StartTime).TotalHours);
+    var minutes = (int)Math.Round((Model.EndTime - Model.StartTime).TotalMinutes);
+    var duration = minutes % 60 == 0 ? (minutes / 60) + " giờ" : minutes + " phút";   // lịch cũ 60 phút vẫn hiện "1 giờ"
     var gross = Model.Items.Sum(i => i.UnitPrice * i.Quantity);                              // giá trị toàn bộ đồ uống theo giá gốc
     var discount = Model.Items.Where(i => i.IsFreeGift).Sum(i => i.UnitPrice * i.Quantity);  // phần được tặng
 }
 <table class="table table-sm drink-table mb-0">
-  <tr><td>Tiền sân (@hoursCount giờ)</td><td class="text-end">@Model.TotalPrice.ToString("N0") đ</td></tr>
+  <tr><td>Tiền sân (@duration)</td><td class="text-end">@Model.TotalPrice.ToString("N0") đ</td></tr>
   @if (Model.Items.Any())
   {
     <tr><td colspan="2" class="fw-semibold pt-3">Đồ uống kèm theo</td></tr>
