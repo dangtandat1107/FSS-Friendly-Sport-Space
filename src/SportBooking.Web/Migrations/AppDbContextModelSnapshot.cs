@@ -371,6 +371,9 @@ namespace SportBooking.Web.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("CloseHour")
+                        .HasColumnType("int");
+
                     b.Property<int>("CourtFormat")
                         .HasColumnType("int");
 
@@ -386,6 +389,9 @@ namespace SportBooking.Web.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("OpenHour")
+                        .HasColumnType("int");
 
                     b.Property<string>("OwnerId")
                         .IsRequired()

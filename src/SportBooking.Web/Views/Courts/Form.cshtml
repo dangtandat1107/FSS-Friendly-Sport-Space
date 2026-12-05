@@ -33,6 +33,10 @@
       <div class="mb-3"><label class="form-label" asp-for="District"></label><input class="form-control" asp-for="District" /></div>
       <div class="mb-3"><label class="form-label" asp-for="Address"></label><input class="form-control" asp-for="Address" /></div>
       <div class="mb-3"><label class="form-label" asp-for="PricePerHour"></label><input class="form-control" asp-for="PricePerHour" /></div>
+      <div class="row">
+        <div class="col-md-6 mb-3"><label class="form-label" asp-for="OpenHour"></label><input type="number" min="0" max="23" class="form-control" asp-for="OpenHour" /><span asp-validation-for="OpenHour" class="text-danger small"></span></div>
+        <div class="col-md-6 mb-3"><label class="form-label" asp-for="CloseHour"></label><input type="number" min="1" max="24" class="form-control" asp-for="CloseHour" /><span asp-validation-for="CloseHour" class="text-danger small"></span></div>
+      </div>
 
       <div class="mb-3">
         <label class="form-label" asp-for="Image"></label>

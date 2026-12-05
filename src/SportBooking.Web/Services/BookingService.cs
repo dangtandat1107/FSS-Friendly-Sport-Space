@@ -46,14 +46,14 @@ public class BookingService : IBookingService
 
             // Giờ bắt đầu phải rơi đúng mốc slot (6:00, 6:00 + dur, 6:00 + 2*dur ...). Các slot liên tiếp được tạo từ mốc này
             // nên không thể chồng lấn nhau, ví dụ sân 90 phút (slot 16:30 - 18:00, 18:00 - 19:30) không nhận đặt 17:00 - 18:30.
-            var offset = (start - start.Date.AddHours(IBookingService.OpenHour)).TotalMinutes;
+            var offset = (start - start.Date.AddHours(court.OpenHour)).TotalMinutes;
             if (offset < 0 || offset % dur != 0)
                 return new(false, $"Giờ bắt đầu không đúng khung slot {dur} phút của sân này.");
 
             var end = start.AddMinutes(slots * dur);
             if (start < DateTime.Now) return new(false, "Không thể đặt giờ trong quá khứ.");
-            if (end > start.Date.AddHours(IBookingService.CloseHour))
-                return new(false, $"Sân mở cửa từ {IBookingService.OpenHour}h đến {IBookingService.CloseHour}h.");
+            if (end > start.Date.AddHours(court.CloseHour))
+                return new(false, $"Sân mở cửa từ {court.OpenHour}h đến {court.CloseHour}h.");
 
             // Serializable: 2 người cùng đặt 1 slot thì chỉ 1 người thành công
             await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
@@ -150,7 +150,7 @@ public class BookingService : IBookingService
     }
 }
 
-// Lịch slot của một sân: bắt đầu từ giờ mở cửa, nối tiếp nhau theo SlotDurationMinutes, slot cuối phải kết thúc trước giờ đóng cửa.
+// Lịch slot của một sân: bắt đầu từ giờ mở cửa của sân (Court.OpenHour), nối tiếp nhau theo SlotDurationMinutes, slot cuối phải kết thúc trước giờ đóng cửa.
 // Ví dụ sân 90 phút: 6:00, 7:30, 9:00 ... 19:30 (slot 21:00 bị bỏ vì kết thúc 22:30)
 public static class SlotSchedule
 {
@@ -164,7 +164,7 @@ public static class SlotSchedule
     {
         var dur = Duration(c);
         var list = new List<int>();
-        for (var m = IBookingService.OpenHour * 60; m + dur <= IBookingService.CloseHour * 60; m += dur) list.Add(m);
+        for (var m = c.OpenHour * 60; m + dur <= c.CloseHour * 60; m += dur) list.Add(m);
         return list;
     }
 }

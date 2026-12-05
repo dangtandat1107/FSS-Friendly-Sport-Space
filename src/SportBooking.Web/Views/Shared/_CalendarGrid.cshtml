@@ -14,7 +14,7 @@
 }
 @if (!slotsByCourt.Values.Any(l => l.Count > 0))
 {
-  <div class="alert alert-info">Hôm nay đã hết giờ hoạt động (sân mở đến @IBookingService.CloseHour:00). Vui lòng chọn ngày khác.</div>
+  <div class="alert alert-info">Hôm nay đã hết giờ hoạt động (sân mở đến @(Model.Courts.Select(c => c.CloseHour).DefaultIfEmpty(IBookingService.CloseHour).Max()):00). Vui lòng chọn ngày khác.</div>
 }
 else
 {

@@ -27,6 +27,8 @@ public class CourtFormVm
     [Required, Display(Name = "Quận")] public string District { get; set; } = "";
     [Required, Display(Name = "Địa chỉ")] public string Address { get; set; } = "";
     [Range(1000, 10000000), Display(Name = "Giá / giờ (VNĐ)")] public decimal PricePerHour { get; set; } = 80000;
+    [Range(0, 23, ErrorMessage = "Giờ mở cửa từ 0 đến 23."), Display(Name = "Giờ mở cửa")] public int OpenHour { get; set; } = 6;
+    [Range(1, 24, ErrorMessage = "Giờ đóng cửa từ 1 đến 24."), Display(Name = "Giờ đóng cửa")] public int CloseHour { get; set; } = 22;
 
     [Display(Name = "Ảnh sân")] public IFormFile? Image { get; set; }
     public bool RemoveImage { get; set; }

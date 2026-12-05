@@ -207,6 +207,7 @@ public class CourtsController : Controller
             Name = vm.Name.Trim(), SportType = vm.SportType, CourtFormat = vm.CourtFormat, Surface = vm.Surface,
             IsIndoor = vm.IsIndoor, District = vm.District.Trim(), Address = vm.Address.Trim(),
             PricePerHour = vm.PricePerHour, OwnerId = UserId,
+            OpenHour = vm.OpenHour, CloseHour = vm.CloseHour,
             SlotDurationMinutes = CourtOptions.DefaultSlotMinutes(vm.SportType, vm.CourtFormat)
         };
         _db.Courts.Add(court);
@@ -228,6 +229,7 @@ public class CourtsController : Controller
         {
             Id = c.Id, Name = c.Name, SportType = c.SportType, CourtFormat = c.CourtFormat, Surface = c.Surface,
             IsIndoor = c.IsIndoor, District = c.District, Address = c.Address, PricePerHour = c.PricePerHour,
+            OpenHour = c.OpenHour, CloseHour = c.CloseHour,
             ImageUrl = _images.GetUrl(ImageFolder, c.Id.ToString())
         });
     }
@@ -251,6 +253,7 @@ public class CourtsController : Controller
         c.Name = vm.Name.Trim(); c.SportType = vm.SportType; c.CourtFormat = vm.CourtFormat; c.Surface = vm.Surface;
         if (formatChanged) c.SlotDurationMinutes = CourtOptions.DefaultSlotMinutes(vm.SportType, vm.CourtFormat);
         c.IsIndoor = vm.IsIndoor; c.District = vm.District.Trim(); c.Address = vm.Address.Trim(); c.PricePerHour = vm.PricePerHour;
+        c.OpenHour = vm.OpenHour; c.CloseHour = vm.CloseHour;   // đổi giờ hoạt động: booking cũ giữ nguyên, chỉ ảnh hưởng lịch và lượt đặt mới
         await _db.SaveChangesAsync();
 
         if (vm.RemoveImage) _images.Delete(ImageFolder, c.Id.ToString());
@@ -287,6 +290,12 @@ public class CourtsController : Controller
         if (!CourtOptions.HasIndoorOption(vm.SportType)) vm.IsIndoor = false;
 
         if (!CourtOptions.SurfacesFor(vm.SportType).Contains(vm.Surface)) vm.Surface = CourtSurface.Unspecified;
+
+        // Giờ hoạt động: giờ đóng phải sau giờ mở, và đủ chứa ít nhất một slot của loại sân này (kiểm tra ở server, không chỉ ở form)
+        if (vm.CloseHour <= vm.OpenHour)
+            ModelState.AddModelError(nameof(vm.CloseHour), "Giờ đóng cửa phải sau giờ mở cửa.");
+        else if ((vm.CloseHour - vm.OpenHour) * 60 < CourtOptions.DefaultSlotMinutes(vm.SportType, vm.CourtFormat))
+            ModelState.AddModelError(nameof(vm.CloseHour), "Khoảng giờ hoạt động phải đủ chứa ít nhất một slot của loại sân này.");
 
         if (vm.Image is { Length: > 0 })
         {

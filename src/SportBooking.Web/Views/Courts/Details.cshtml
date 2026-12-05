@@ -45,7 +45,7 @@
     </form>
   </div>
 
-  @if (Model.Date.Date == DateTime.Today && now > DateTime.Today.AddHours(IBookingService.CloseHour - 1))
+  @if (Model.Date.Date == DateTime.Today && now > DateTime.Today.AddHours(c.CloseHour - 1))
   {
     <div class="alert alert-info">Hôm nay đã hết khung giờ có thể đặt. Hãy chọn một ngày khác ở phía trên.</div>
   }

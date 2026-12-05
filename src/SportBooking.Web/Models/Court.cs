@@ -9,6 +9,8 @@ public class Court
     public string District { get; set; } = "";
     public string Address { get; set; } = "";
     public decimal PricePerHour { get; set; }
+    public int OpenHour { get; set; } = 6;     // giờ mở cửa (0-23), mặc định 6:00 như cấu hình cũ
+    public int CloseHour { get; set; } = 22;   // giờ đóng cửa (1-24), slot cuối phải kết thúc trước giờ này
     public int SlotDurationMinutes { get; set; } = 60;   // độ dài mỗi slot đặt sân (phút), theo thời gian thi đấu của môn / loại sân
     public CourtStatus Status { get; set; } = CourtStatus.Active;
 

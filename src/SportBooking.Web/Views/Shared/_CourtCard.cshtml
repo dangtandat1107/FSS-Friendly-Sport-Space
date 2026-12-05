@@ -17,7 +17,13 @@
       @if (Model.ReviewCount > 0) { <b>@Model.AvgRating.GetValueOrDefault().Stars()</b> <span class="text-muted">(@Model.ReviewCount đánh giá)</span> }
       else { <span class="text-muted">Chưa có đánh giá</span> }
     </div>
-    <div class="text-muted small mb-2">@Model.District, @Model.Address</div>
+    <div class="text-muted small mb-1">@Model.District, @Model.Address</div>
+    @* Giờ hoạt động và độ dài slot; sân bảo trì không hiện giờ (đã có nhãn "Đang bảo trì" ở cuối thẻ) *@
+    @if (Model.Status != CourtStatus.Maintenance)
+    {
+      <div class="small text-muted mb-2">⏰ @($"{Model.OpenHour:D2}:00 - {Model.CloseHour:D2}:00") (slot @Model.SlotDurationMinutes phút)</div>
+    }
+    else { <div class="mb-2"></div> }
     <div>
       @foreach (var t in CourtOptions.Tags(Model)) { <span class="tag">@t</span> }
     </div>
