@@ -75,6 +75,79 @@ public class CourtsController : Controller
         });
     }
 
+    // ---------- Dashboard số liệu (Chủ sân / Nhân viên / Admin) ----------
+    // Admin xem mọi sân; Chủ sân chỉ sân của mình; Nhân viên chỉ sân được giao (đang làm việc). Không đủ quyền thì trả 404 như FindManageable
+    [Authorize(Roles = "Owner,Staff,Admin")]
+    public async Task<IActionResult> Dashboard(int id)
+    {
+        var court = await _db.Courts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
+        if (court == null) return NotFound();
+
+        var allowed = User.IsInRole("Admin")
+            || (User.IsInRole("Owner") && court.OwnerId == UserId)
+            || (User.IsInRole("Staff") && await _db.Staffs.AnyAsync(s => s.UserId == UserId && s.CourtId == id && s.IsActive));
+        if (!allowed) return NotFound();
+
+        var today = DateTime.Today;
+        var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));   // thứ Hai của tuần này
+        var weekEnd = weekStart.AddDays(7);
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+        var monthEnd = monthStart.AddMonths(1);
+        // Tuần có thể nằm vắt qua hai tháng, nên lấy khoảng bao cả hai rồi chia trong bộ nhớ
+        var from = weekStart < monthStart ? weekStart : monthStart;
+        var to = weekEnd > monthEnd ? weekEnd : monthEnd;
+
+        // Chỉ tính lịch đã xác nhận; doanh thu là tổng các giao dịch Paid của lịch đó (gồm tiền sân + tiền nước, vì Payment.Amount = GrandTotal)
+        var raw = await _db.Bookings.AsNoTracking()
+            .Where(b => b.CourtId == id && b.Status == BookingStatus.Confirmed && b.StartTime >= from && b.StartTime < to)
+            .Select(b => new
+            {
+                b.StartTime, b.EndTime,
+                Revenue = b.Payments.Where(p => p.Status == PaymentStatus.Paid).Sum(p => p.Amount)
+            }).ToListAsync();
+        var rows = raw.Select(x => (Start: x.StartTime, End: x.EndTime, Revenue: x.Revenue)).ToList();
+
+        var week = rows.Where(r => r.Start >= weekStart && r.Start < weekEnd).ToList();
+        var month = rows.Where(r => r.Start >= monthStart && r.Start < monthEnd).ToList();
+
+        return View(new CourtDashboardViewModel
+        {
+            CourtId = court.Id, CourtName = court.Name,
+            WeekStart = weekStart, MonthStart = monthStart,
+            WeeklyRevenue = week.Sum(r => r.Revenue), MonthlyRevenue = month.Sum(r => r.Revenue),
+            WeeklyHours = week.Sum(r => (r.End - r.Start).TotalHours), MonthlyHours = month.Sum(r => (r.End - r.Start).TotalHours),
+            WeeklyBookings = week.Count, MonthlyBookings = month.Count,
+            PeakHour = PeakWindow(week), MonthlyPeakHour = PeakWindow(month),
+            DailyBookings = CountByWeekday(week), MonthlyDailyBookings = CountByWeekday(month)
+        });
+    }
+
+    // Đếm số lịch theo thứ: chỉ số 0 = Thứ Hai ... 6 = Chủ nhật
+    private static List<int> CountByWeekday(List<(DateTime Start, DateTime End, decimal Revenue)> list)
+    {
+        var counts = new int[7];
+        foreach (var b in list) counts[((int)b.Start.DayOfWeek + 6) % 7]++;
+        return counts.ToList();
+    }
+
+    // Giờ cao điểm = khung 2 giờ liên tiếp có tổng số phút được đặt nhiều nhất (hòa thì lấy khung sớm hơn). Không có lịch thì trả "—"
+    private static string PeakWindow(List<(DateTime Start, DateTime End, decimal Revenue)> list)
+    {
+        if (list.Count == 0) return "—";
+        var minutes = new double[24];   // số phút được đặt trong từng giờ 0..23
+        foreach (var b in list)
+            for (var h = b.Start.Date.AddHours(b.Start.Hour); h < b.End; h = h.AddHours(1))
+            {
+                var hEnd = h.AddHours(1);
+                var overlap = ((b.End < hEnd ? b.End : hEnd) - (b.Start > h ? b.Start : h)).TotalMinutes;
+                if (overlap > 0) minutes[h.Hour] += overlap;
+            }
+        var best = 0;
+        for (var h = 1; h <= 22; h++)
+            if (minutes[h] + minutes[h + 1] > minutes[best] + minutes[best + 1]) best = h;
+        return $"{best:00}:00-{best + 2:00}:00";
+    }
+
     // Lịch dạng lưới: hàng là sân, cột là khung giờ, xem được nhiều sân của một môn trong cùng một ngày
     public async Task<IActionResult> Calendar(SportType? sport, DateTime? date)
     {

@@ -21,6 +21,11 @@
     </div>
   </section>
 
+  @if (User.IsInRole("Owner") || User.IsInRole("Staff") || User.IsInRole("Admin"))
+  {
+    <div class="mb-3"><a class="btn btn-outline-success" asp-action="Dashboard" asp-route-id="@c.Id">📊 Xem Dashboard</a></div>
+  }
+
   @if (c.Status == CourtStatus.Maintenance)
   {
     <div class="alert alert-warning">Sân đang bảo trì, tạm thời không nhận đặt.</div>

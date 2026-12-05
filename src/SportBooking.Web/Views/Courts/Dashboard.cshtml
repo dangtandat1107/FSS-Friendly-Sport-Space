@@ -1,0 +1,80 @@
+@model CourtDashboardViewModel
+@{
+    ViewData["Title"] = "Thống kê - " + Model.CourtName;
+    // Gửi sẵn số liệu cả tuần và tháng xuống trình duyệt, nút chuyển chỉ đổi dữ liệu hiển thị bằng JS (không cần tải lại trang)
+    var dash = new
+    {
+        week = new { revenue = Model.WeeklyRevenue, hours = Math.Round(Model.WeeklyHours, 1), bookings = Model.WeeklyBookings, peak = Model.PeakHour, daily = Model.DailyBookings,
+                     label = $"{Model.WeekStart:dd/MM} - {Model.WeekStart.AddDays(6):dd/MM/yyyy}" },
+        month = new { revenue = Model.MonthlyRevenue, hours = Math.Round(Model.MonthlyHours, 1), bookings = Model.MonthlyBookings, peak = Model.MonthlyPeakHour, daily = Model.MonthlyDailyBookings,
+                      label = $"Tháng {Model.MonthStart:MM/yyyy}" }
+    };
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="mb-0">Thống kê: @Model.CourtName</h2>
+    <div class="text-muted small" id="range-label"></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <div class="btn-group" role="group" aria-label="Chọn khoảng thời gian">
+      <button type="button" class="btn btn-success" data-range="week" aria-pressed="true">Tuần này</button>
+      <button type="button" class="btn btn-outline-success" data-range="month" aria-pressed="false">Tháng này</button>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.CourtId">Xem lịch sân</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="panel-card p-3 h-100"><div class="text-muted small">Tổng doanh thu</div><div class="fs-4 fw-bold" id="stat-revenue">0 đ</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel-card p-3 h-100"><div class="text-muted small">Tổng giờ đã đặt</div><div class="fs-4 fw-bold" id="stat-hours">0 giờ</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel-card p-3 h-100"><div class="text-muted small">Số lượt booking</div><div class="fs-4 fw-bold" id="stat-bookings">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel-card p-3 h-100"><div class="text-muted small">Giờ cao điểm nhất</div><div class="fs-4 fw-bold" id="stat-peak">—</div></div></div>
+</div>
+
+<div class="panel-card p-3">
+  <h5 class="mb-3">Số booking theo thứ trong tuần</h5>
+  <div style="position:relative;height:320px"><canvas id="daily-chart" aria-label="Biểu đồ số booking theo thứ trong tuần" role="img"></canvas></div>
+</div>
+<div class="small text-muted mt-2">Chỉ tính các lịch đã xác nhận, theo ngày chơi. Doanh thu gồm tiền sân và tiền nước của các giao dịch đã thanh toán.</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  var data = @Json.Serialize(dash);
+  var labels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var $ = function (id) { return document.getElementById(id); };
+
+  Chart.defaults.color = getComputedStyle(document.body).color;   // chữ biểu đồ theo màu giao diện (sáng/tối)
+  var chart = new Chart($('daily-chart'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Số booking', data: data.week.daily, backgroundColor: 'rgba(25,135,84,.75)', borderRadius: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+
+  function show(range) {
+    var d = data[range];
+    $('stat-revenue').textContent = Number(d.revenue).toLocaleString('vi-VN') + ' đ';
+    $('stat-hours').textContent = d.hours.toLocaleString('vi-VN') + ' giờ';
+    $('stat-bookings').textContent = d.bookings;
+    $('stat-peak').textContent = d.peak;
+    $('range-label').textContent = d.label;
+    chart.data.datasets[0].data = d.daily;
+    chart.update();
+    document.querySelectorAll('[data-range]').forEach(function (b) {
+      var on = b.dataset.range === range;
+      b.classList.toggle('btn-success', on);
+      b.classList.toggle('btn-outline-success', !on);
+      b.setAttribute('aria-pressed', on);
+    });
+  }
+
+  document.querySelectorAll('[data-range]').forEach(function (b) {
+    b.addEventListener('click', function () { show(b.dataset.range); });
+  });
+  show('week');
+})();
+</script>
