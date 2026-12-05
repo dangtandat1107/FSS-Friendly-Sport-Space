@@ -41,6 +41,7 @@ public class CourtDetailsVm
     public DateTime Date { get; set; }
     public CalendarVm Calendar { get; set; } = new();
     public List<Review> Reviews { get; set; } = new();   // các đánh giá mới nhất, kèm thông tin người đánh giá
+    public bool CanViewDashboard { get; set; }           // chủ sân của sân này, nhân viên được giao hoặc Admin: hiện nút Thống kê
 }
 
 // Dữ liệu cho lịch dạng lưới: hàng là sân, cột là khung giờ

@@ -5,6 +5,8 @@
     var m = c.SportType.Meta();
     var now = DateTime.Now;
     ViewData["Title"] = c.Name;
+    // Đang ở chế độ "xem lịch" của nhân viên/chủ sân thì giữ tham số này khi đổi ngày, nếu không sẽ bị chuyển về Dashboard
+    string? calView = Context.Request.Query["view"] == "calendar" ? "calendar" : null;
     string[] dow = { "CN", "T2", "T3", "T4", "T5", "T6", "T7" };
     var image = Images.GetUrl("courts", c.Id.ToString()) ?? m.Image;   // ảnh riêng của sân, không có thì dùng ảnh của môn
 }
@@ -21,9 +23,10 @@
     </div>
   </section>
 
-  @if (User.IsInRole("Owner") || User.IsInRole("Staff") || User.IsInRole("Admin"))
+  @* Chỉ người có quyền xem Dashboard của sân này mới thấy nút; khách hàng không thấy *@
+  @if (Model.CanViewDashboard)
   {
-    <div class="mb-3"><a class="btn btn-outline-success" asp-action="Dashboard" asp-route-id="@c.Id">📊 Xem Dashboard</a></div>
+    <div class="mb-3"><a class="btn btn-outline-success" asp-action="Dashboard" asp-route-id="@c.Id">📊 Thống kê</a></div>
   }
 
   @if (c.Status == CourtStatus.Maintenance)
@@ -36,11 +39,12 @@
     @for (var i = 0; i < 7; i++)
     {
       var d = DateTime.Today.AddDays(i);
-      <a class="day-chip @(d == Model.Date.Date ? "active" : "")" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@d.ToString("yyyy-MM-dd")">
+      <a class="day-chip @(d == Model.Date.Date ? "active" : "")" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@d.ToString("yyyy-MM-dd")" asp-route-view="@calView">
         <b>@(i == 0 ? "Nay" : dow[(int)d.DayOfWeek])</b><small>@d.ToString("dd/MM")</small>
       </a>
     }
     <form method="get" class="ms-md-2">
+      @if (calView != null) { <input type="hidden" name="view" value="calendar" /> }
       <input type="date" name="date" class="form-control form-control-sm" value="@Model.Date.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" aria-label="Chọn ngày khác" onchange="this.form.submit()" />
     </form>
   </div>

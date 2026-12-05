@@ -53,10 +53,16 @@ public class CourtsController : Controller
         return View(vm);
     }
 
-    public async Task<IActionResult> Details(int id, DateTime? date)
+    // view=calendar: Chủ sân / Nhân viên / Admin chủ động xem lịch đặt sân (nút "Xem lịch đặt sân" ở Dashboard). Không có thì họ được chuyển thẳng sang Dashboard
+    public async Task<IActionResult> Details(int id, DateTime? date, string? view)
     {
         var court = await _db.Courts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
         if (court == null) return NotFound();
+
+        // Khách và Guest không có quyền nên canDashboard = false, giữ nguyên luồng xem lịch và đặt sân
+        var canDashboard = await CanViewDashboardAsync(court);
+        if (canDashboard && view != "calendar")
+            return RedirectToAction(nameof(Dashboard), new { id });
         await _db.LoadRatingsAsync(new[] { court });
 
         var d = date?.Date ?? DefaultDate();
@@ -65,7 +71,7 @@ public class CourtsController : Controller
 
         return View(new CourtDetailsVm
         {
-            Court = court, Date = d, Reviews = reviews,
+            Court = court, Date = d, Reviews = reviews, CanViewDashboard = canDashboard,
             Calendar = new CalendarVm
             {
                 Date = d, Courts = new List<Court> { court },
@@ -83,10 +89,7 @@ public class CourtsController : Controller
         var court = await _db.Courts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
         if (court == null) return NotFound();
 
-        var allowed = User.IsInRole("Admin")
-            || (User.IsInRole("Owner") && court.OwnerId == UserId)
-            || (User.IsInRole("Staff") && await _db.Staffs.AnyAsync(s => s.UserId == UserId && s.CourtId == id && s.IsActive));
-        if (!allowed) return NotFound();
+        if (!await CanViewDashboardAsync(court)) return NotFound();
 
         var today = DateTime.Today;
         var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));   // thứ Hai của tuần này
@@ -275,6 +278,15 @@ public class CourtsController : Controller
     }
 
     // Chủ sân chỉ sửa được sân của mình; Admin sửa được tất cả
+    // Quyền xem Dashboard của một sân, dùng chung cho Details (để chuyển hướng) và Dashboard (để chặn truy cập)
+    private async Task<bool> CanViewDashboardAsync(Court court)
+    {
+        if (User.Identity?.IsAuthenticated != true) return false;
+        return User.IsInRole("Admin")
+            || (User.IsInRole("Owner") && court.OwnerId == UserId)
+            || (User.IsInRole("Staff") && await _db.Staffs.AnyAsync(s => s.UserId == UserId && s.CourtId == court.Id && s.IsActive));
+    }
+
     private Task<Court?> FindManageable(int id) =>
         _db.Courts.FirstOrDefaultAsync(c => c.Id == id && (User.IsInRole("Admin") || c.OwnerId == UserId));
 

@@ -41,7 +41,7 @@ else
                     + (c.Status == CourtStatus.Maintenance ? " · Bảo trì" : "");
           <tr>
             <th scope="row" class="cal-court">
-              <a asp-controller="Courts" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">@c.Name</a>
+              <a asp-controller="Courts" asp-action="Details" asp-route-id="@c.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")" asp-route-view="@(Context.Request.Query["view"] == "calendar" ? "calendar" : null)">@c.Name</a>
               <small>@sub</small>
             </th>
             <td class="cal-slots-cell">
