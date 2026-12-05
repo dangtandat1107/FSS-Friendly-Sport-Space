@@ -1,5 +1,3 @@
-Dưới đây là README.md mới, cập nhật đến tuần 8, thay VietQR/MoMo thành QR VCB (Vietcombank), ghi nhận đầy đủ những gì anh em mình đã làm qua các prompt. Bạn copy nguyên khối này đè lên README cũ trên GitHub là xong.
-
 ```markdown
 # FSS - Friendly Sport Space
 
