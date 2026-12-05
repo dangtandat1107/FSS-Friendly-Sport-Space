@@ -1,3 +1,6 @@
+Dưới đây là README.md mới, cập nhật đến tuần 8, thay VietQR/MoMo thành QR VCB (Vietcombank), ghi nhận đầy đủ những gì anh em mình đã làm qua các prompt. Bạn copy nguyên khối này đè lên README cũ trên GitHub là xong.
+
+```markdown
 # FSS - Friendly Sport Space
 
 Hệ thống đặt lịch sân thể thao (cầu lông, bóng đá, tennis, pickleball, bóng rổ) - Đồ án chuyên ngành Công nghệ phần mềm, HUTECH.
@@ -142,7 +145,9 @@ Yêu cầu: Visual Studio với workload *ASP.NET and web development*, SQL Serv
 
 1. Mở `src/SportBooking.Web/SportBooking.Web.csproj`.
 2. Sửa chuỗi kết nối `ConnectionStrings:Default` trong `appsettings.json` cho đúng máy của bạn, ví dụ:
-Server=localhost;Database=SportBooking;Trusted_Connection=True;TrustServerCertificate=True
+   ```
+   Server=localhost;Database=SportBooking;Trusted_Connection=True;TrustServerCertificate=True
+   ```
 3. Nhấn F5. Ứng dụng tự áp dụng migration và tạo dữ liệu mẫu ở lần chạy đầu.
 
 Nếu sửa Model, tạo migration mới trong Package Manager Console: `Add-Migration TenMigration` rồi `Update-Database`.
@@ -151,5 +156,148 @@ Nếu sửa Model, tạo migration mới trong Package Manager Console: `Add-Mig
 ```bash
 cp .env.example .env     # điền SA_PASSWORD (và SMTP nếu cần gửi mail)
 docker compose up --build
-
+```
 Mở http://localhost:8080. Health check: http://localhost:8080/health
+
+## Tài khoản demo
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Admin | admin@demo.com | Admin@123 |
+| Chủ sân | owner@demo.com | Owner@123 |
+| Khách hàng | customer@demo.com | Customer@123 |
+| Nhân viên sân | staff@demo.com | Staff@123 |
+
+Bạn cũng có thể tự đăng ký tài khoản Khách hàng hoặc Chủ sân ở trang Đăng ký. Tài khoản khách demo có sẵn 3 lịch đã qua (2 lịch đã đánh giá, 1 lịch chưa) để thử luồng đánh giá.
+
+## Cấu hình gửi email (quên mật khẩu)
+Dùng Gmail SMTP với **App Password** của Google (không dùng mật khẩu Gmail thật).
+
+- Chạy local: dùng User Secrets (chuột phải project, *Manage User Secrets*):
+  ```json
+  { "Email": { "User": "your@gmail.com", "Password": "app-password-16-ky-tu" } }
+  ```
+- Chạy Docker: đặt `SMTP_USER` và `SMTP_PASSWORD` trong file `.env`.
+
+Không commit mật khẩu hay file `.env` lên GitHub. Nếu chưa cấu hình, ở môi trường Development nội dung email (có mã xác nhận) sẽ được ghi ra log.
+
+## Loại sân, mặt sân và slot duration theo từng môn
+Mỗi sân có loại sân, mặt sân, vị trí (trong nhà hoặc ngoài trời; riêng Bóng đá luôn là ngoài trời) và **slot duration** (thời lượng một lần đặt, theo thời gian thi đấu chuẩn của môn). Các lựa chọn phụ thuộc vào môn:
+
+| Môn | Loại sân | Mặt sân | Slot duration |
+|---|---|---|---|
+| Bóng đá | Sân 5, sân 7, sân 11 người | Cỏ nhân tạo, cỏ tự nhiên | 60 / 90 / 120 phút |
+| Bóng rổ | Nửa sân (3x3), cả sân (5x5) | Sàn gỗ, sân cứng | 60 / 90 phút |
+| Tennis | Không chia | Sân cứng, đất nện | 90 phút |
+| Cầu lông | Không chia | Thảm nhựa PVC, sàn gỗ | 60 phút |
+| Pickleball | Không chia (đánh đơn hay đôi đều dùng chung một loại sân) | Sân cứng, sàn gỗ | 60 phút |
+
+Khách tìm sân theo từng bước: chọn môn, rồi chọn loại sân, mặt sân, trong nhà hoặc ngoài trời (trừ bóng đá). Chủ sân chọn các thuộc tính này và tải ảnh riêng cho từng sân khi thêm hoặc sửa sân (ảnh lưu tại `wwwroot/uploads/courts`, không có ảnh riêng thì dùng ảnh chung của môn).
+
+Lịch dạng lưới hiển thị cột theo slot duration của sân. Ví dụ sân bóng đá 7 người (90 phút/slot): 17:00, 18:30, 20:00, 21:30. Sân cầu lông (60 phút/slot): 17:00, 18:00, 19:00, 20:00, 21:00.
+
+## Ảnh môn thể thao và ảnh đại diện
+- Mỗi môn có ảnh minh họa mặc định trong `wwwroot/images/sports`. Muốn dùng ảnh thật, đặt ảnh vào cùng thư mục với tên `photo-badminton.jpg`, `photo-football.jpg`, `photo-tennis.jpg`, `photo-pickleball.jpg`, `photo-basketball.jpg` (cũng nhận `.png`, `.webp`). Hệ thống tự ưu tiên ảnh thật. Chỉ dùng ảnh có bản quyền cho phép (ví dụ Unsplash, Pexels, Pixabay).
+- Người dùng đổi ảnh đại diện ở trang hồ sơ (JPG, PNG, WEBP, tối đa 2 MB). Ảnh lưu tại `wwwroot/uploads/avatars` (đã nằm trong `.gitignore`), chạy Docker thì được giữ trong volume `avatars`.
+
+## Cấu hình tài khoản nhận tiền (thanh toán)
+Mặc định trang thanh toán hiển thị dữ liệu minh họa. Muốn thử với tài khoản thật, đặt trong User Secrets (chạy local) hoặc file `.env` (Docker), không ghi vào code:
+
+```json
+{ "Payment": { "Bank": { "BankName": "Vietcombank", "BankBin": "970436", "AccountNumber": "...", "AccountName": "..." } } }
+```
+
+`BankBin` 970436 là mã BIN của Vietcombank, dùng để tạo mã QR VCB tự điền số tiền và nội dung chuyển khoản. Tên service trong code vẫn là `VietQrService` (chưa đổi tên cho khớp thực tế, sẽ refactor ở phiên bản sau).
+
+**Luồng thanh toán tự động** (từ tuần 8): khách quét QR → chuyển khoản → bấm "Đã chuyển khoản" → hệ thống tự động xác nhận `Payment.Status = Paid`, `Booking.Status = Confirmed`, gọi `PromotionService.QuoteAsync` để áp khuyến mãi và `StreakService.UpdateStreakAsync` để cộng chuỗi. Chủ sân không cần đối soát thủ công, chỉ nhận thông báo "Có sân mới được đặt".
+
+## Đánh giá sân và lịch dạng lưới
+- **Đánh giá:** sau khi khung giờ của một lịch đã xác nhận kết thúc, khách vào "Lịch của tôi" bấm "Đánh giá" để chấm 1 đến 5 sao và để lại bình luận (không bắt buộc). Mỗi lịch chỉ đánh giá một lần. Dữ liệu lưu ở bảng `Reviews` (`Id, CustomerId, CourtId, BookingId, Rating, Comment, CreatedAt`), điểm trung bình hiện trên thẻ sân (ví dụ `4.8⭐`) và danh sách đánh giá hiện ở trang chi tiết sân.
+- **Lịch dạng lưới:** trang chi tiết sân hiển thị bảng sân × khung giờ. Ô xanh là còn trống, đỏ là đã đặt, vàng là đang có người thanh toán (giữ chỗ tối đa 15 phút). Bấm ô xanh để mở hộp thoại đặt sân. Khi xem hôm nay, các cột giờ đã qua được ẩn (lưới bắt đầu từ giờ hiện tại đến giờ đóng cửa 22:00); xem ngày khác thì hiện đủ từ 6:00 (`CalendarVm.FirstVisibleHour`).
+- Dữ liệu mẫu có sẵn 3 lịch đã qua của `customer@demo.com` (2 lịch đã có đánh giá, 1 lịch chưa) để thử ngay luồng đánh giá.
+
+## Thông báo, giao diện tối và hover ảnh
+- **Toast:** đặt sân thành công thì góc phải trên hiện "✅ Đặt sân thành công! Mã đơn: FSS-00042", tự ẩn sau 4 giây (bấm để đóng sớm). Mã đơn là `FSS-` cộng Id lịch đặt 5 chữ số (thuộc tính `Booking.Code`, không thêm cột). Server đặt `TempData["Toast"]`, `wwwroot/js/site.js` hiển thị; trong JS gọi `showToast("nội dung")` để dùng cho chỗ khác.
+- **Giao diện tối:** nút mặt trăng/mặt trời ở thanh trên cùng (kích thước đã tăng ở tuần 7), lưu lựa chọn trong `localStorage` (khóa `fss-theme`), áp dụng cho cả khách hàng, chủ sân và admin. Màu nằm ở `wwwroot/css/dark.css`.
+- **Hover ảnh trang chủ:** card môn thể thao phóng to nhẹ (scale 1.05) khi di chuột, transition 0.3s, có shadow. Toàn bộ card sân click được → vào thẳng trang đặt sân (bỏ nút "Xem lịch trống" nhỏ bất tiện).
+- **Bóng đá:** môn Bóng đá không có bộ lọc và lựa chọn trong nhà/ngoài trời (luôn là ngoài trời). Quy tắc nằm ở `CourtOptions.HasIndoorOption`.
+
+## Ghi nhận sự cố
+Một bảng `Incidents` cho cả hai luồng, phân biệt bằng `IsRealTime`. Server tự xác định luồng bằng cách so giờ hiện tại với khung giờ của lịch đã xác nhận (`IncidentService.CreateIncidentAsync`), không tin dữ liệu client.
+
+| | Luồng 1: SOS | Luồng 2: Phản hồi, khiếu nại |
+|---|---|---|
+| Khi nào | Đang trong giờ chơi | Trong 48 giờ sau khi hết giờ chơi |
+| Khách nhập | Loại sự cố, mô tả, ảnh | Lý do (danh sách chọn), mô tả, ảnh |
+| Mức độ và hạn tiếp nhận | Y tế, an ninh: Critical 5 phút. Còn lại: High 15 phút | Medium 24 hoặc 48 giờ, Low 72 giờ |
+| Thông báo | Toast trên màn hình nhân viên và chủ sân (cập nhật mỗi 15 giây), nút gọi 115 | Email cho chủ sân; chủ sân phản hồi và đề xuất bồi thường, khách nhận email |
+
+- **Trạng thái:** Mới báo, Đã tiếp nhận, Đang xử lý, Đã xử lý xong, Đã đóng. Thêm Đã leo thang (hệ thống tự đặt) và Bị từ chối. Tiến trình nền quét mỗi 30 giây: báo cáo còn "Mới báo" quá hạn tiếp nhận thì tự chuyển "Đã leo thang" và gửi email Admin. Mọi thay đổi ghi vào `IncidentLogs` (ai, làm gì, lúc nào).
+- **Phân quyền:** nhân viên chỉ thấy sân được giao; chỉ chủ sân và Admin được từ chối, đóng và phản hồi bồi thường.
+- **Chống lạm dụng:** mỗi lịch tối đa 1 SOS và 1 phản hồi (chỉ mục duy nhất trong database), tối đa 3 báo cáo mỗi khách trong 24 giờ, quá 48 giờ sau giờ chơi thì không nhận. Điểm uy tín `TrustScore` của khách (mặc định 100): báo cáo bị từ chối trừ 10, được xử lý xong cộng 2, dưới 50 thì không gửi được (trừ SOS y tế).
+- **Báo trùng:** chỉ gộp sự cố cơ sở vật chất của cùng một sân trong cùng khoảng thời gian (60 phút với SOS, 24 giờ với phản hồi); báo cáo gốc được xử lý, các báo cáo trùng đi theo (`DuplicateOfId` self-referencing). Sự cố y tế, an ninh, mất đồ, thanh toán là việc riêng của từng người nên không bao giờ gộp.
+- **Liên kết với tính năng khác:** trang Quản lý sân hiện cảnh báo sự cố cơ sở vật chất chưa xử lý của từng sân.
+
+## Chuỗi tập luyện (Streak) và huy hiệu
+- **Hạn giữ chuỗi:** người tập cần ngày nghỉ để phục hồi nên không bắt buộc đặt sân mỗi ngày. Chuỗi chỉ bị mất khi khoảng cách giữa 2 ngày đặt sân lớn hơn 3 ngày (tức nghỉ liền từ 3 ngày). Nghỉ 1 hoặc 2 ngày thì chuỗi giữ nguyên, không tăng, không giảm; ngày đặt kế tiếp lại tăng thêm 1. Mốc 3 ngày là `StreakPolicy.MaxGapDays`.
+- **Ví dụ:** đặt T2, T3, T4 thì chuỗi là 3. Nghỉ T5, T6 thì chuỗi vẫn là 3 (còn 1 ngày để giữ chuỗi). Đặt T7 thì chuỗi là 4. Nghỉ liền 4 ngày thì chuỗi về 0 (chuỗi dài nhất vẫn giữ); đặt lại thì chuỗi bắt đầu từ 1.
+- **Thông báo khi đang nghỉ:** trang Hồ sơ báo còn bao nhiêu ngày để giữ chuỗi. Còn 1 ngày thì cảnh báo "⚠️ Bạn còn 1 ngày để giữ chuỗi. Hãy đặt sân ngày mai nhé!"; ngày cuối thì báo đỏ.
+- **Cách tính:** chuỗi tính lại từ bảng `Bookings` (nguồn thật) mỗi khi lịch được xác nhận hoặc hủy và mỗi khi khách mở Hồ sơ hoặc Lịch của tôi, nên đúng cả khi các lịch được xác nhận không theo thứ tự ngày hay có lịch bị hủy (`StreakService`, hàm thuần `StreakCalculator.Compute` để dễ viết unit test). Nhiều lượt trong cùng một ngày chỉ tính là 1 ngày.
+- **Lịch đặt trước:** chỉ tính các ngày đã tới (từ hôm nay trở về trước), để không thể đặt trước nhiều ngày rồi lấy huy hiệu.
+- **Hủy lịch:** lịch đã hủy không được tính, ngày đó trở thành ngày nghỉ và vẫn nằm trong hạn giữ chuỗi, hệ thống không phạt thêm.
+- **Sự cố y tế:** khách báo sự cố y tế (SOS hoặc đau nhức sau buổi chơi, trừ báo cáo bị từ chối) không bị tính là bỏ tập: ngày báo làm mới hạn giữ chuỗi, không làm chuỗi tăng thêm.
+- **Huy hiệu:** 🌱 Người mới bắt đầu (chuỗi 3 ngày), ⚔️ Chiến binh (7 ngày), 🛡️ Kỷ luật thép (chuỗi dài nhất từ 14 ngày), 👑 Huyền thoại (30 ngày). Danh mục lưu trong bảng `Badges`; đạt rồi thì giữ mãi, huy hiệu mới được báo bằng toast.
+- **Liên kết với tính năng khác:** `IStreakService.GetStatsAsync(userId)` trả về thống kê đã làm mới, là nơi các tính năng sau (ưu đãi nước uống khi chuỗi từ 7 ngày) đọc `CurrentStreak`, không đọc thẳng bảng `UserStats` vì giá trị lưu sẵn có thể cũ nếu chuỗi vừa đứt.
+
+## Đặt nước uống kèm khi đặt sân (Upselling)
+- **Luồng khách hàng:** bấm ô xanh trên lịch lưới thì mở hộp thoại hai phần. Phần trên là thông tin sân (tên, môn, giờ, tiền sân, chọn thời lượng theo slot duration). Phần dưới là "Bạn có muốn đặt nước uống kèm?" với thẻ sản phẩm (hình, tên, giá, tồn kho, nút + và -). Tổng tiền cập nhật ngay khi đổi số lượng. "Bỏ qua, chỉ đặt sân" đi thẳng tới thanh toán; "Thêm vào đơn và thanh toán" đi tới thanh toán với tổng = tiền sân + tiền nước. Mã QR VCB tự dựng theo tổng mới.
+- **Khuyến mãi tự động** (bảng `Promotions`, đổi ngưỡng trực tiếp trong bảng): đặt từ 6 chai trở lên thì tặng 1 chai (loại rẻ nhất trong đơn); chuỗi tập luyện từ 7 ngày thì free 1 nước suối mỗi lần đặt sân. Giá, quà tặng và tồn kho do server tính lại ở lúc tạo đơn (`PromotionService.QuoteAsync`), không tin dữ liệu từ trình duyệt.
+- **Tồn kho:** hết hàng thì hiện "Hết hàng" và khóa nút. Hàng được giữ trong lúc khách thanh toán (đơn quá hạn tự hết giữ), kho thật bị trừ khi lịch được xác nhận thanh toán, hủy lịch thì hoàn kho nếu chưa chuẩn bị. Giới hạn mỗi sản phẩm tối đa 10 trong một đơn.
+- **Trạng thái đơn nước:** Chờ thanh toán, Chờ chuẩn bị, Đã chuẩn bị, Đã giao do nhân viên hoặc chủ sân cập nhật ở trang "Đơn nước". Quá 2 giờ sau giờ chơi mà chưa giao thì tự chuyển "Không nhận hàng" (tiến trình nền). Khách xem đơn trong "Lịch của tôi, Chi tiết" và có nút "Tôi chưa nhận được nước đã đặt", tự tạo báo cáo sự cố gửi chủ sân.
+- **Hủy lịch đã thanh toán:** đơn nước chuyển "Đã hủy", tiền nước được ghi nhận hoàn tiền cùng đơn (hệ thống chỉ ghi nhận trạng thái, không hoàn tiền thật).
+- **Chủ sân:** menu "Đồ uống" để thêm, sửa, xóa sản phẩm của từng sân (kèm ảnh) và xem báo cáo doanh thu bán nước theo ngày, tuần, tháng. Sản phẩm đã có trong đơn thì chỉ ẩn, không xóa.
+- **Số tiền:** `Booking.TotalPrice` vẫn là tiền sân; tiền nước nằm ở `Booking.DrinksTotal`; số phải thanh toán là `Booking.GrandTotal`.
+
+## Dashboard số liệu cho Staff/Owner/Admin (tuần 8)
+- Route `/Courts/Dashboard/{id}`, `[Authorize(Roles = "CourtOwner,Staff,Admin")]`. Customer vẫn xem lịch trống như cũ.
+- Khi Staff/Owner/Admin bấm vào sân → hiện dashboard thay vì lịch trống (vì họ không đặt sân).
+- Số liệu: tổng doanh thu, tổng giờ đã đặt, số lượt booking, giờ cao điểm nhất (ví dụ 18:00-20:00), bar chart số booking theo 7 ngày trong tuần (Chart.js).
+- Toggle "Tuần này" / "Tháng này" (AJAX reload).
+- Query từ `Bookings` (Status = Confirmed) + `Payments` (Status = Paid) + `BookingItems`. Không tạo bảng mới.
+
+## Tài liệu thiết kế
+Thư mục `docs/` chứa toàn bộ hồ sơ phân tích thiết kế:
+- `erd.png` - Sơ đồ thực thể kết hợp 16 bảng, 23 quan hệ (vẽ trên Case Studio)
+- `usecase.png` - Use Case Diagram tổng quát (PlantUML)
+- `usecase_datsan.png` - Use Case phân rã nhóm Đặt sân (PlantUML)
+- `class.png` - Class Diagram 16 entity + 6 service (PlantUML)
+- `activity_booking.png` - Activity Diagram luồng đặt sân multi-slot (PlantUML, 3 swimlane)
+- `activity_sos.png` - Activity Diagram luồng báo cáo sự cố SOS (PlantUML, 4 swimlane)
+- `activity_streak.png` - Activity Diagram thuật toán cập nhật Streak (PlantUML, 3 swimlane)
+- `BaoCao_DoAnChuyenNganh_FSS.docx` - Báo cáo ĐACN hoàn chỉnh 5 chương
+
+## Cấu trúc thư mục
+```
+src/SportBooking.Web
+├── Controllers/   Account, Profile, Home, Courts, Bookings, Payments, Reviews, Incidents, Staff, Products, DrinkOrders, Admin
+├── Models/        Court, Booking, Payment, Review, Staff, Incident, UserStats (Badge, UserBadge), Product (BookingItem, Promotion), ApplicationUser, Enums
+├── Data/          AppDbContext, DbSeeder
+├── Services/      BookingService, PaymentService, IncidentService, IncidentEscalationWorker, StreakService, ProductService, PromotionService, DrinkOrderService, VietQrService (thực tế là QR VCB), EmailService, AvatarService, ImageStore, AppClaimsFactory
+├── Extensions/    CourtOptions, ReviewExtensions, SportInfo, EnumExtensions
+├── ViewModels/    Các model cho form và trang (CourtDashboardViewModel, BookingMultiSlotViewModel, ...)
+├── Views/         Razor Views (Shared/_CalendarGrid là lịch dạng lưới, Courts/Dashboard cho dashboard số liệu)
+├── wwwroot/       css (site, courts, dark), js (site.js, order-drinks.js), images, uploads
+└── Migrations/    EF Core migrations (AddSlotDurationToCourts mới nhất)
+```
+
+## Quy ước commit
+Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`
+
+Ví dụ commit gần đây:
+- `feat: slot đặt sân theo thời gian thi đấu từng môn (SlotDurationMinutes)`
+- `feat: dashboard số liệu cho staff/owner/admin`
+- `feat: thanh toán tự động qua QR VCB`
+- `docs: thêm sơ đồ ERD và UML vào docs/`
+
+## Thành viên
+- Đặng Tấn Đạt - MSSV 2380600411 - Lớp 23DTHA6
+```
