@@ -34,7 +34,11 @@
           <tr>
             <td>
               @if (Model.ImageUrls.TryGetValue(p.Id, out var img)) { <img class="product-thumb" src="@img" alt="@p.Name" /> }
-              else { <span class="product-thumb-icon">@DrinkPolicy.Icon(p.Category)</span> }
+              else
+              {
+                var icon = DrinkPolicy.Icon(p.Category);   // "bi-xxx" = Bootstrap Icons, còn lại là emoji
+                <span class="product-thumb-icon">@if (icon.StartsWith("bi-")) { <i class="bi @icon" aria-hidden="true"></i> } else { @icon }</span>
+              }
             </td>
             <td class="fw-semibold">@p.Name @if (!string.IsNullOrWhiteSpace(p.Description)) { <div class="small text-muted fw-normal">@p.Description</div> }</td>
             <td>@p.Category.DisplayName()</td>

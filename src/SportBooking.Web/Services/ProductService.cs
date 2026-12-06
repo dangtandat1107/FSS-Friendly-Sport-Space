@@ -13,13 +13,13 @@ public static class DrinkPolicy
     // Các loại tính là "chai" khi xét khuyến mãi mua nhiều (khăn lạnh và phụ kiện không tính)
     public static bool IsBottle(ProductCategory c) => c is ProductCategory.Water or ProductCategory.Electrolyte or ProductCategory.SoftDrink;
 
-    // Biểu tượng dùng khi sản phẩm chưa có ảnh
+    // Biểu tượng dùng khi sản phẩm chưa có ảnh. Giá trị bắt đầu bằng "bi-" là tên icon Bootstrap Icons, còn lại là emoji
     public static string Icon(ProductCategory c) => c switch
     {
         ProductCategory.Water => "💧",
         ProductCategory.Electrolyte => "⚡",
         ProductCategory.SoftDrink => "🥤",
-        ProductCategory.Towel => "🧻",
+        ProductCategory.Towel => "bi-snow",   // khăn lạnh: bông tuyết, tránh emoji cuộn giấy vệ sinh
         _ => "🎽"
     };
 }

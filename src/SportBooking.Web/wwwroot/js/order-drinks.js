@@ -124,7 +124,13 @@
       i.src = p.imageUrl; i.alt = p.name; i.loading = 'lazy';
       img.appendChild(i);
     } else {
-      img.appendChild(h('span', 'drink-icon', p.icon));
+      // icon dạng "bi-xxx" là Bootstrap Icons (vẽ bằng thẻ <i>), còn lại là emoji (chèn như chữ)
+      if (/^bi-/.test(p.icon)) {
+        var bi = document.createElement('i');
+        bi.className = 'bi ' + p.icon + ' drink-icon';
+        bi.setAttribute('aria-hidden', 'true');
+        img.appendChild(bi);
+      } else img.appendChild(h('span', 'drink-icon', p.icon));
     }
     c.appendChild(img);
 

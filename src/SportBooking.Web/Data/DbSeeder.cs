@@ -111,10 +111,10 @@ public static class DbSeeder
         {
             var menu = new[]
             {
-                (Name: "Nước suối 500ml", Desc: "Chai 500ml, mát lạnh", Cat: ProductCategory.Water, Price: 8000m, Stock: 100),
-                (Name: "Nước suối 1,5L", Desc: "Chai lớn dùng chung cả nhóm", Cat: ProductCategory.Water, Price: 15000m, Stock: 60),
-                (Name: "Nước điện giải 500ml", Desc: "Bù nước và khoáng sau khi chơi", Cat: ProductCategory.Electrolyte, Price: 15000m, Stock: 80),
-                (Name: "Nước ngọt lon 330ml", Desc: "Lon 330ml", Cat: ProductCategory.SoftDrink, Price: 12000m, Stock: 80),
+                (Name: "Nước suối Lavie 500ml", Desc: "Chai 500ml, mát lạnh", Cat: ProductCategory.Water, Price: 8000m, Stock: 100),
+                (Name: "Nước suối Aquafina 1,5L", Desc: "Chai lớn dùng chung cả nhóm", Cat: ProductCategory.Water, Price: 15000m, Stock: 60),
+                (Name: "Nước điện giải Revive 500ml", Desc: "Bù nước và khoáng sau khi chơi", Cat: ProductCategory.Electrolyte, Price: 15000m, Stock: 80),
+                (Name: "Pepsi lon 330ml", Desc: "Lon 330ml", Cat: ProductCategory.SoftDrink, Price: 12000m, Stock: 80),
                 (Name: "Khăn lạnh", Desc: "Khăn lạnh dùng một lần", Cat: ProductCategory.Towel, Price: 5000m, Stock: 100)
             };
             foreach (var courtId in await db.Courts.Select(c => c.Id).ToListAsync())
