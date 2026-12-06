@@ -125,6 +125,58 @@ public class CourtsController : Controller
         });
     }
 
+    // ---------- Xem đánh giá sân (Chủ sân / Nhân viên / Admin) ----------
+    // Cùng quy tắc quyền với Dashboard (CanViewDashboardAsync); không đủ quyền thì trả 404 để không lộ sân có tồn tại hay không
+    [Authorize(Roles = "Owner,Staff,Admin")]
+    public async Task<IActionResult> Reviews(int id)
+    {
+        var court = await _db.Courts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
+        if (court == null || !await CanViewDashboardAsync(court)) return NotFound();
+
+        // Điểm trung bình và tổng số tính trên toàn bộ đánh giá bằng 1 câu truy vấn (GroupBy tránh lỗi Average trên tập rỗng)
+        var stats = await _db.Reviews.AsNoTracking().Where(r => r.CourtId == id)
+            .GroupBy(r => 1)
+            .Select(g => new { Avg = g.Average(r => (double)r.Rating), Count = g.Count() })
+            .FirstOrDefaultAsync();
+
+        var list = await _db.Reviews.AsNoTracking().Include(r => r.Customer)
+            .Where(r => r.CourtId == id).OrderByDescending(r => r.CreatedAt).Take(20).ToListAsync();
+
+        return View(new CourtReviewsVm
+        {
+            CourtId = court.Id, CourtName = court.Name,
+            AverageRating = stats?.Avg ?? 0, TotalReviews = stats?.Count ?? 0,
+            Reviews = list.Select(r => new ReviewVm
+            {
+                CustomerName = r.Customer?.FullName ?? "Khách", Rating = r.Rating, Comment = r.Comment, CreatedAt = r.CreatedAt
+            }).ToList()
+        });
+    }
+
+    // Thông báo đánh giá mới cho Chủ sân / Nhân viên: trình duyệt gọi mỗi 15 giây (js/site.js), giống Incidents/Poll.
+    // Trả các đánh giá tạo trong 30 phút gần đây của sân mình quản lý; trình duyệt tự bỏ qua đánh giá đã báo trong phiên
+    [Authorize(Roles = "Owner,Staff")]
+    public async Task<IActionResult> ReviewPoll()
+    {
+        Response.Headers.CacheControl = "no-store";
+        var since = DateTime.Now.AddMinutes(-30);
+        var mine = _db.Courts.Where(c => c.OwnerId == UserId).Select(c => c.Id)
+            .Union(_db.Staffs.Where(s => s.UserId == UserId && s.IsActive).Select(s => s.CourtId));
+
+        var items = await _db.Reviews.AsNoTracking()
+            .Where(r => r.CreatedAt >= since && mine.Contains(r.CourtId))
+            .OrderByDescending(r => r.CreatedAt).Take(5)
+            .Select(r => new { r.Id, r.CourtId, CourtName = r.Court!.Name, r.Rating })
+            .ToListAsync();
+
+        return Json(items.Select(i => new
+        {
+            id = i.Id,
+            text = $"⭐ Sân {i.CourtName} vừa được đánh giá {i.Rating} sao",
+            url = Url.Action(nameof(Reviews), new { id = i.CourtId })
+        }));
+    }
+
     // Đếm số lịch theo thứ: chỉ số 0 = Thứ Hai ... 6 = Chủ nhật
     private static List<int> CountByWeekday(List<(DateTime Start, DateTime End, decimal Revenue)> list)
     {

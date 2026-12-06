@@ -1,0 +1,40 @@
+@model CourtReviewsVm
+@{
+    ViewData["Title"] = "Đánh giá - " + Model.CourtName;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="mb-1">Đánh giá sân @Model.CourtName</h2>
+    @if (Model.TotalReviews > 0)
+    {
+      @* Điểm trung bình + tổng số đánh giá *@
+      <span class="badge bg-success fs-6">@Model.AverageRating.Stars() (@Model.TotalReviews đánh giá)</span>
+    }
+  </div>
+  <a class="btn btn-outline-secondary" asp-action="Dashboard" asp-route-id="@Model.CourtId">← Quay lại Dashboard</a>
+</div>
+
+@if (Model.Reviews.Count == 0)
+{
+  <div class="panel-card p-3 text-muted">Chưa có đánh giá nào. Sau khi khách chơi xong, họ có thể đánh giá sân trong mục "Lịch của tôi".</div>
+}
+else
+{
+  <div class="d-grid gap-2">
+    @foreach (var r in Model.Reviews)
+    {
+      <div class="panel-card p-3">
+        <div class="d-flex justify-content-between">
+          <b>@r.CustomerName</b>
+          <span class="text-muted small">@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+        <div class="rating-stars" aria-label="@r.Rating trên 5 sao">@(new string('★', r.Rating))<span class="off">@(new string('★', 5 - r.Rating))</span></div>
+        @if (!string.IsNullOrWhiteSpace(r.Comment)) { <div class="mt-1" style="white-space:pre-line">@r.Comment</div> }
+      </div>
+    }
+  </div>
+  @if (Model.TotalReviews > Model.Reviews.Count)
+  {
+    <div class="small text-muted mt-2">Đang hiển thị @Model.Reviews.Count đánh giá mới nhất trong tổng số @Model.TotalReviews.</div>
+  }
+}

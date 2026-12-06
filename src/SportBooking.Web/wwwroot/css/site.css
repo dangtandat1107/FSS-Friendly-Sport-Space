@@ -239,3 +239,17 @@ body, .card, .panel-card, .navbar, .badge { transition: background-color .3s eas
   body, .card, .panel-card, .navbar, .badge, .btn, .form-control, .form-select,
   .stat-card, .profile-hero, .chip, .day-chip, .method-card, .cal-wrap, .cal-grid .cal-court, .book-dialog, .modal-content, .dropdown-menu, .list-group-item, .input-group-text, .fss-toast { transition: none; }
 }
+
+/* FSS Footer v8 */
+.fss-footer { background: #f8f9fa; padding: 40px 0 20px; margin-top: 60px; border-top: 1px solid #dee2e6; transition: background-color .3s ease-in-out, border-color .3s ease-in-out; }
+.fss-footer h5 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: #1a1a1a; }
+.fss-footer p, .fss-footer li { font-size: 14px; color: #6c757d; line-height: 1.6; }
+.fss-footer a { color: #16A34A; text-decoration: none; }
+.fss-footer a:hover { text-decoration: underline; }
+.fss-footer .social-icons a { font-size: 20px; margin-right: 12px; color: #495057; }
+.fss-footer .social-icons a:hover { color: #16A34A; }
+.fss-footer .footer-bottom { text-align: center; padding-top: 20px; margin-top: 30px; border-top: 1px solid #dee2e6; font-size: 13px; color: #6c757d; }
+@media (max-width: 768px) {
+  .fss-footer .row > div { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .fss-footer { transition: none; } }

@@ -115,3 +115,12 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .court-card:hover { border-color: color-mix(in srgb, var(--sport-color) 65%, #fff); box-shadow: 0 12px 32px -8px var(--sport-color-glow); }
 [data-bs-theme="dark"] .court-card:hover .thumb::after { opacity: .6; }
 [data-bs-theme="dark"] .court-card:hover .price { box-shadow: 0 0 14px color-mix(in srgb, var(--sport-color) 55%, transparent); }
+
+/* FSS Footer dark v8 */
+[data-bs-theme="dark"] .fss-footer { background: #1a1a1a; border-top-color: #2d2d2d; }
+[data-bs-theme="dark"] .fss-footer h5 { color: #f8f9fa; }
+[data-bs-theme="dark"] .fss-footer p,
+[data-bs-theme="dark"] .fss-footer li { color: #adb5bd; }
+[data-bs-theme="dark"] .fss-footer .social-icons a { color: #adb5bd; }
+[data-bs-theme="dark"] .fss-footer .social-icons a:hover { color: #16A34A; }
+[data-bs-theme="dark"] .fss-footer .footer-bottom { border-top-color: #2d2d2d; color: #adb5bd; }

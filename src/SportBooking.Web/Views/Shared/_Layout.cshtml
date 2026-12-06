@@ -98,9 +98,41 @@
   @if (TempData["Err"] != null) { <div class="alert alert-danger">@TempData["Err"]</div> }
   @RenderBody()
 </main>
-<footer class="container text-center site-footer py-4">FSS - Friendly Sport Space. Đồ án chuyên ngành, HUTECH.</footer>
-@{ var pollsIncidents = User.IsInRole("Staff") || User.IsInRole("Owner") || User.IsInRole("Admin"); }
-<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true" data-incident-poll="@(pollsIncidents ? Url.Action("Poll", "Incidents") : null)"></div>
+<footer class="fss-footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 col-md-6 col-lg-3">
+        <h5 class="brand-name mb-2">FSS</h5>
+        <p>Friendly Sport Space - Nền tảng đặt sân thể thao thông minh</p>
+      </div>
+      <div class="col-12 col-md-6 col-lg-5">
+        <h5>Về chúng tôi</h5>
+        <p>FSS (Friendly Sport Space) bắt đầu từ một chuyện rất đời thường: đặt sân ở Việt Nam đến giờ vẫn chủ yếu qua điện thoại, tin nhắn Zalo hay bình luận trên fanpage. FSS là một trang web để bạn tìm sân, xem lịch trống theo thời gian thực, đặt nhiều khung giờ liên tiếp và thanh toán nhanh bằng mã QR ngân hàng.</p>
+        <p>Ngoài đặt sân, FSS còn có báo sự cố khẩn cấp (SOS) với thời hạn tiếp nhận từ 5 đến 15 phút, chuỗi tập luyện (Streak) để giữ thói quen vận động, và đặt kèm nước uống với khuyến mãi tự động. Hệ thống có giao diện và chức năng riêng cho người chơi, chủ sân, nhân viên trực sân và quản trị viên.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h5>Liên hệ</h5>
+        <ul class="list-unstyled mb-0">
+          <li><a href="mailto:support@fss.com">support@fss.com</a></li>
+          <li><a href="https://github.com/dangtandat1107/FSS-Friendly-Sport-Space" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h5>Theo dõi</h5>
+        <div class="social-icons">
+          <a href="https://github.com/dangtandat1107/FSS-Friendly-Sport-Space" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="bi bi-github"></i></a>
+          <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 FSS. Đồ án chuyên ngành, HUTECH.</div>
+  </div>
+</footer>
+@{
+    var pollsIncidents = User.IsInRole("Staff") || User.IsInRole("Owner") || User.IsInRole("Admin");
+    var pollsReviews = User.IsInRole("Staff") || User.IsInRole("Owner");   // đánh giá mới chỉ báo cho chủ sân và nhân viên của sân đó
+}
+<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true" data-incident-poll="@(pollsIncidents ? Url.Action("Poll", "Incidents") : null)" data-review-poll="@(pollsReviews ? Url.Action("ReviewPoll", "Courts") : null)"></div>
 @if (TempData["Toast"] is string toastMessage)
 {
   <div id="toast-data" data-message="@toastMessage" hidden></div>

@@ -12,6 +12,24 @@ public class CourtListVm
     public Dictionary<CourtFormat, int> FormatCounts { get; set; } = new();   // số sân đang mở theo từng loại, trong môn đang chọn
 }
 
+// Trang xem đánh giá của một sân cho Chủ sân / Nhân viên / Admin
+public class CourtReviewsVm
+{
+    public int CourtId { get; set; }
+    public string CourtName { get; set; } = "";
+    public double AverageRating { get; set; }     // tính trên TẤT CẢ đánh giá của sân, không chỉ phần đang hiển thị
+    public int TotalReviews { get; set; }
+    public List<ReviewVm> Reviews { get; set; } = new();   // tối đa 20 đánh giá mới nhất
+}
+
+public class ReviewVm
+{
+    public string CustomerName { get; set; } = "";
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
 // Số liệu thống kê của một sân cho Chủ sân / Nhân viên / Admin. Tuần = thứ Hai đến Chủ nhật; tháng = từ ngày 1 đến cuối tháng
 public class CourtDashboardViewModel
 {

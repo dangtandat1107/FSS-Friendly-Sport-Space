@@ -87,6 +87,30 @@
     setInterval(poll, 15000);
   }
 
+  // Chủ sân, nhân viên: cứ 15 giây hỏi server có đánh giá mới cho sân của mình không và hiện toast (bấm vào để xem danh sách)
+  var reviewUrl = toastRoot && toastRoot.getAttribute('data-review-poll');
+  if (reviewUrl) {
+    var REVIEW_SEEN_KEY = 'fss-review-seen';
+    var reviewSeen = [];
+    try { reviewSeen = JSON.parse(sessionStorage.getItem(REVIEW_SEEN_KEY) || '[]'); } catch (e) { reviewSeen = []; }
+    var pollReviews = function () {
+      fetch(reviewUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (items) {
+          items.forEach(function (it) {
+            if (reviewSeen.indexOf(it.id) !== -1) return;   // mỗi đánh giá chỉ báo một lần trong một phiên làm việc
+            reviewSeen.push(it.id);
+            window.showToast(it.text, 8000, it.url);
+          });
+          reviewSeen = reviewSeen.slice(-50);
+          try { sessionStorage.setItem(REVIEW_SEEN_KEY, JSON.stringify(reviewSeen)); } catch (e) { }
+        })
+        .catch(function () { /* mất mạng tạm thời: lần sau thử lại */ });
+    };
+    pollReviews();
+    setInterval(pollReviews, 15000);
+  }
+
   /* ---------- Đồng hồ đếm ngược SLA ---------- */
   // Server gửi số giây còn lại (không gửi giờ tuyệt đối) nên không bị lệch múi giờ giữa server và trình duyệt
   var slaEls = document.querySelectorAll('[data-sla]');
