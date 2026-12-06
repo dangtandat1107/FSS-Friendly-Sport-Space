@@ -92,13 +92,13 @@ public class AdminDashboardVm
 
 public class ForgotPasswordVm
 {
-    [Required(ErrorMessage = "Vui lòng nhập email"), EmailAddress(ErrorMessage = "Email không hợp lệ")]
+    [Required(ErrorMessage = "Vui lòng nhập email"), EmailAddress(ErrorMessage = "Email không hợp lệ"), StringLength(256, ErrorMessage = "Email quá dài")]
     public string Email { get; set; } = "";
 }
 
 public class ResetPasswordVm
 {
-    [Required, EmailAddress] public string Email { get; set; } = "";
+    [Required, EmailAddress, StringLength(256)] public string Email { get; set; } = "";
 
     [Required(ErrorMessage = "Vui lòng nhập mã"), StringLength(6, MinimumLength = 6, ErrorMessage = "Mã gồm 6 chữ số")]
     [Display(Name = "Mã xác nhận")] public string Code { get; set; } = "";

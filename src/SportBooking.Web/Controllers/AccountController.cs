@@ -80,7 +80,9 @@ public class AccountController : Controller
         _cache.Set(sendKey, sent + 1, TimeSpan.FromMinutes(15));
 
         var user = await _um.FindByEmailAsync(vm.Email.Trim());
-        if (user != null)
+        if (user == null)
+            _log.LogWarning("Quên mật khẩu: email {Email} không tồn tại trong hệ thống (không báo cho người dùng)", vm.Email.Trim());
+        else
         {
             // Mã 6 chữ số do Identity sinh ra, gắn với tài khoản và hết hạn sau vài phút
             var code = await _um.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, ResetPurpose);

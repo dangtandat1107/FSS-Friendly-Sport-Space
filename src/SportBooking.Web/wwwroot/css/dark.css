@@ -108,3 +108,10 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .court-card:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, .55); border-color: var(--accent-text); }
 [data-bs-theme="dark"] .court-card .card-cta { color: var(--accent-text); }
 
+
+/* FSS UI v8 - hover dark */
+/* Nền tối: glow nhẹ hơn (25%), viền sáng hơn, lớp phủ gradient giảm còn 0.6. Màu lấy từ --sport-color nên không hardcode */
+[data-bs-theme="dark"] .court-card { --sport-color-glow: color-mix(in srgb, var(--sport-color) 25%, transparent); }
+[data-bs-theme="dark"] .court-card:hover { border-color: color-mix(in srgb, var(--sport-color) 65%, #fff); box-shadow: 0 12px 32px -8px var(--sport-color-glow); }
+[data-bs-theme="dark"] .court-card:hover .thumb::after { opacity: .6; }
+[data-bs-theme="dark"] .court-card:hover .price { box-shadow: 0 0 14px color-mix(in srgb, var(--sport-color) 55%, transparent); }

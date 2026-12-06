@@ -4,15 +4,19 @@
     var m = Model.SportType.Meta();
     var image = Images.GetUrl("courts", Model.Id.ToString()) ?? m.Image;   // ảnh riêng của sân, không có thì dùng ảnh của môn
 }
-<article class="court-card" style="--sport:@m.Color">
+<article class="court-card sport-@Model.SportType.ToString().ToLowerInvariant()" style="--sport:@m.Color">
   <div class="thumb">
     <img src="@image" alt="Sân @Model.Name" loading="lazy" />
+    @* Ba icon trang trí bay lên khi rê chuột (emoji nằm trong CSS theo class môn). Đặt trong .thumb để không đè lên chữ *@
+    <span class="sport-icon sport-icon-1" aria-hidden="true"></span>
+    <span class="sport-icon sport-icon-2" aria-hidden="true"></span>
+    <span class="sport-icon sport-icon-3" aria-hidden="true"></span>
     <span class="price">@Model.PricePerHour.ToString("N0") đ/giờ</span>
   </div>
   <div class="p-3 d-flex flex-column flex-grow-1">
-    <div class="small fw-semibold" style="color:var(--sport)">@m.Label</div>
+    <div class="court-sport small fw-semibold" style="color:var(--sport)">@m.Label</div>
     @* Tên sân là liên kết duy nhất của thẻ. Class stretched-link của Bootstrap làm liên kết phủ kín cả thẻ, nên bấm đâu trong thẻ cũng vào trang đặt sân *@
-    <h5 class="mb-1"><a class="court-link stretched-link" asp-controller="Courts" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></h5>
+    <h5 class="mb-1"><a class="court-link stretched-link" asp-controller="Courts" asp-action="Details" asp-route-id="@Model.Id"><span class="court-name">@Model.Name</span></a></h5>
     <div class="small mb-1">
       @if (Model.ReviewCount > 0) { <b>@Model.AvgRating.GetValueOrDefault().Stars()</b> <span class="text-muted">(@Model.ReviewCount đánh giá)</span> }
       else { <span class="text-muted">Chưa có đánh giá</span> }

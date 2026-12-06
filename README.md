@@ -176,7 +176,7 @@ Dùng Gmail SMTP với **App Password** của Google (không dùng mật khẩu 
   ```
 - Chạy Docker: đặt `SMTP_USER` và `SMTP_PASSWORD` trong file `.env`.
 
-Không commit mật khẩu hay file `.env` lên GitHub. Nếu chưa cấu hình, ở môi trường Development nội dung email (có mã xác nhận) sẽ được ghi ra log.
+Không commit mật khẩu hay file `.env` lên GitHub. Nếu chưa cấu hình, ở môi trường Development nội dung email (có mã xác nhận) sẽ được ghi ra Console (tìm dòng `[DEV] SMTP chưa cấu hình`). Ngoài Development, nếu chưa cấu hình SMTP thì trang Quên mật khẩu báo lỗi thay vì báo đã gửi.
 
 ## Loại sân, mặt sân và slot duration theo từng môn
 Mỗi sân có loại sân, mặt sân, vị trí (trong nhà hoặc ngoài trời; riêng Bóng đá luôn là ngoài trời) và **slot duration** (thời lượng một lần đặt, theo thời gian thi đấu chuẩn của môn). Các lựa chọn phụ thuộc vào môn:

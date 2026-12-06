@@ -30,17 +30,23 @@ public class SmtpEmailSender : IAppEmailSender
     {
         if (string.IsNullOrWhiteSpace(_opt.User) || string.IsNullOrWhiteSpace(_opt.Password))
         {
-            // Chưa cấu hình SMTP: ở môi trường Development thì in nội dung ra log để test
+            // Chưa cấu hình SMTP: Development thì in nội dung (đã bỏ thẻ HTML) ra Console để lấy mã test
             if (_env.IsDevelopment())
-                _log.LogWarning("SMTP chưa cấu hình. Email tới {To} | {Subject} | {Body}", to, subject, htmlBody);
-            else
-                _log.LogError("SMTP chưa cấu hình, không gửi được email tới {To}", to);
-            return;
+            {
+                var text = System.Text.RegularExpressions.Regex.Replace(htmlBody, "<[^>]+>", " ");
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Trim();
+                _log.LogWarning("[DEV] SMTP chưa cấu hình, KHÔNG gửi email thật. Tới: {To} | Tiêu đề: {Subject} | Nội dung: {Body}", to, subject, text);
+                return;
+            }
+            // Môi trường khác: báo lỗi thật để nơi gọi không tưởng là đã gửi
+            _log.LogError("SMTP chưa cấu hình (Email:User / Email:Password), không gửi được email tới {To}", to);
+            throw new InvalidOperationException("SMTP chưa được cấu hình.");
         }
 
         using var client = new SmtpClient(_opt.Host, _opt.Port)
         {
             EnableSsl = true,
+            Timeout = 15000,
             Credentials = new NetworkCredential(_opt.User, _opt.Password.Replace(" ", ""))
         };
         using var msg = new MailMessage
