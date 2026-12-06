@@ -46,6 +46,10 @@
           <a class="btn btn-success" asp-controller="Bookings" asp-action="Manage">Duyệt lịch đặt</a>
           <a class="btn btn-outline-success" asp-controller="Courts" asp-action="Manage">Quản lý sân</a>
         }
+        else if (Model.Role == "Staff")
+        {
+          <a class="btn btn-success" asp-controller="Incidents" asp-action="Manage">Xử lý sự cố</a>
+        }
         else
         {
           <a class="btn btn-success" asp-controller="Admin" asp-action="Index">Trang quản trị</a>
@@ -81,6 +85,10 @@
         @if (Model.Role == "Owner")
         {
           <li class="nav-item"><button class="nav-link @(Model.ActiveTab == "courts" ? "active" : "")" data-bs-toggle="tab" data-bs-target="#tab-courts" type="button">Sân của tôi</button></li>
+        }
+        @if (Model.Role == "Staff")
+        {
+          <li class="nav-item"><button class="nav-link @(Model.ActiveTab == "courts" ? "active" : "")" data-bs-toggle="tab" data-bs-target="#tab-courts" type="button">Sân tôi phụ trách</button></li>
         }
       </ul>
 
@@ -150,6 +158,33 @@
                 }
               </table>
               <a asp-controller="Courts" asp-action="Manage">Quản lý sân</a>
+            }
+          </div>
+        }
+
+        @if (Model.Role == "Staff")
+        {
+          <div class="tab-pane fade @(Model.ActiveTab == "courts" ? "show active" : "")" id="tab-courts">
+            @if (!Model.AssignedCourts.Any())
+            {
+              <p class="text-muted">Bạn chưa được giao sân nào. Hãy liên hệ chủ sân để được phân công.</p>
+            }
+            else
+            {
+              <ul class="list-group">
+                @foreach (var c in Model.AssignedCourts)
+                {
+                  var m = c.SportType.Meta();
+                  <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                      <span class="fw-semibold">@c.CourtName</span>
+                      <span class="badge ms-1" style="background:@m.Color">@m.Label</span>
+                      <div class="small text-muted">@c.District</div>
+                    </div>
+                    <a class="btn btn-sm btn-outline-success" asp-controller="Courts" asp-action="Dashboard" asp-route-id="@c.CourtId">📊 Thống kê</a>
+                  </li>
+                }
+              </ul>
             }
           </div>
         }

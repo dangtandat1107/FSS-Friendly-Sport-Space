@@ -133,6 +133,9 @@ public class ChangePasswordVm
 
 public record StatItem(string Label, string Value);
 
+// Một sân mà nhân viên được giao phụ trách
+public record AssignedCourtVm(int CourtId, string CourtName, string District, SportType SportType);
+
 public class ProfilePageVm
 {
     public string Email { get; set; } = "";
@@ -144,10 +147,11 @@ public class ProfilePageVm
     public List<StatItem> Stats { get; set; } = new();
     public List<Booking> Upcoming { get; set; } = new();
     public List<Court> MyCourts { get; set; } = new();
+    public List<AssignedCourtVm> AssignedCourts { get; set; } = new();   // chỉ có với nhân viên: các sân được giao
     public string? AvatarUrl { get; set; }
     public StreakSummary? Streak { get; set; }   // chỉ có với khách hàng
 
-    public string RoleLabel => Role switch { "Admin" => "Quản trị viên", "Owner" => "Chủ sân", _ => "Khách hàng" };
+    public string RoleLabel => Role switch { "Admin" => "Quản trị viên", "Owner" => "Chủ sân", "Staff" => "Nhân viên", _ => "Khách hàng" };
     public string Initial => string.IsNullOrWhiteSpace(FullName) ? "?"
         : FullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).Last()[..1].ToUpper();
 }

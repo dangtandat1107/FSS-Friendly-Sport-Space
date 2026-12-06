@@ -25,7 +25,8 @@ public class ProfileController : Controller
     {
         var user = await _um.GetUserAsync(User);
         if (user == null) return Challenge();
-        var active = tab is "password" or "upcoming" or "courts" ? tab : "info";
+        // Nhân viên mở hồ sơ thì thấy ngay danh sách sân được giao
+        var active = tab is "password" or "upcoming" or "courts" ? tab : (User.IsInRole("Staff") ? "courts" : "info");
         return View(await BuildAsync(user, active));
     }
 
@@ -164,6 +165,16 @@ public class ProfileController : Controller
             vm.Stats.Add(new("Số sân của tôi", courts.Count.ToString()));
             vm.Stats.Add(new("Chờ xác nhận chuyển khoản", awaiting.ToString()));
             vm.Stats.Add(new("Doanh thu đã xác nhận", revenue.ToString("N0") + " đ"));
+        }
+        else if (role == "Staff")
+        {
+            // Chỉ lấy sân đang được giao (IsActive), cùng điều kiện với quyền vào Dashboard
+            vm.AssignedCourts = await _db.Staffs.AsNoTracking()
+                .Where(s => s.UserId == user.Id && s.IsActive)
+                .OrderBy(s => s.Court!.Name)
+                .Select(s => new AssignedCourtVm(s.CourtId, s.Court!.Name, s.Court.District, s.Court.SportType))
+                .ToListAsync();
+            vm.Stats.Add(new("Số sân phụ trách", vm.AssignedCourts.Count.ToString()));
         }
         return vm;
     }

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportBooking.Web.Data;
 using SportBooking.Web.Models;
+using SportBooking.Web.Services;
 using SportBooking.Web.ViewModels;
 namespace SportBooking.Web.Controllers;
 
@@ -14,8 +16,11 @@ public class StaffController : Controller
 {
     private readonly AppDbContext _db;
     private readonly UserManager<ApplicationUser> _um;
+    private readonly IAppEmailSender _email;
+    private readonly ILogger<StaffController> _log;
 
-    public StaffController(AppDbContext db, UserManager<ApplicationUser> um) { _db = db; _um = um; }
+    public StaffController(AppDbContext db, UserManager<ApplicationUser> um, IAppEmailSender email, ILogger<StaffController> log)
+    { _db = db; _um = um; _email = email; _log = log; }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -64,7 +69,22 @@ public class StaffController : Controller
         foreach (var cid in courtIds) _db.Staffs.Add(new Staff { UserId = user.Id, CourtId = cid });
         await _db.SaveChangesAsync();
 
-        TempData["Msg"] = $"Đã tạo tài khoản nhân viên {user.FullName}. Hãy gửi email đăng nhập và mật khẩu tạm cho họ.";
+        // Báo cho nhân viên biết mình được giao sân nào. Gửi lỗi thì không hoàn tác việc giao sân. Mật khẩu không đưa vào email
+        var assigned = await _db.Courts.AsNoTracking().Where(c => courtIds.Contains(c.Id)).OrderBy(c => c.Name).ToListAsync();
+        var items = string.Join("", assigned.Select(c => $"<li>{WebUtility.HtmlEncode(c.Name)} ({WebUtility.HtmlEncode(c.District)})</li>"));
+        var loginUrl = Url.Action("Login", "Account", null, Request.Scheme);
+        var body = $@"<div style='font-family:Arial,sans-serif'>
+            <h2>FSS - Friendly Sport Space</h2>
+            <p>Xin chào {WebUtility.HtmlEncode(user.FullName)},</p>
+            <p>Bạn được giao phụ trách {(assigned.Count == 1 ? "sân" : "các sân")}:</p>
+            <ul>{items}</ul>
+            <p>Đăng nhập để xem thống kê: <a href='{loginUrl}'>{loginUrl}</a></p></div>";
+        var emailed = true;
+        try { await _email.SendAsync(user.Email!, "Bạn được giao phụ trách sân tại FSS", body); }
+        catch (Exception ex) { emailed = false; _log.LogError(ex, "Gửi email giao sân cho nhân viên {Email} thất bại", user.Email); }
+
+        TempData["Msg"] = $"Đã giao sân cho {user.FullName}. " + (emailed ? "Email thông báo đã được gửi." : "Chưa gửi được email thông báo.")
+            + " Hãy gửi mật khẩu tạm cho họ qua kênh riêng.";
         return RedirectToAction(nameof(Index));
     }
 

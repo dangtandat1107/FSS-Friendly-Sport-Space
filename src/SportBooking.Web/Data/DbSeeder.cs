@@ -86,6 +86,9 @@ public static class DbSeeder
 
         // Nhân viên demo phụ trách 3 sân (cầu lông A1, bóng đá mini B1, tennis C1) để thử luồng sự cố
         var staff = await EnsureUser(userMgr, "staff@demo.com", "Nhân viên Demo", "Staff@123", "Staff");
+        // Sửa tài khoản demo tạo từ DB cũ: EnsureUser không đổi role của user đã tồn tại
+        if (!await userMgr.IsInRoleAsync(staff, "Staff")) await userMgr.AddToRoleAsync(staff, "Staff");
+        if (await userMgr.IsInRoleAsync(staff, "Customer")) await userMgr.RemoveFromRoleAsync(staff, "Customer");
         if (!await db.Staffs.AnyAsync(s => s.UserId == staff.Id))
         {
             var names = new[] { "Sân cầu lông A1", "Sân bóng đá mini B1", "Sân tennis C1" };
