@@ -72,14 +72,24 @@ public class PaymentsController : Controller
         return View(BuildGatewayVm(p));
     }
 
-    // Bước 3: khách báo đã chuyển khoản, chờ chủ sân xác nhận
+    // Bước 3: khách báo đã chuyển khoản, hệ thống tự xác nhận ngay
     [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ReportTransfer(int paymentId)
     {
         var r = await _svc.ReportTransferAsync(UserId, paymentId);
         if (!r.Success) { TempData["Err"] = r.Error; return RedirectToAction("My", "Bookings"); }
-        TempData["Msg"] = "Đã ghi nhận. Chủ sân sẽ kiểm tra và xác nhận khi nhận được tiền.";
-        return RedirectToAction(nameof(Gateway), new { id = paymentId });
+
+        // Ghép thông báo: thành công + quà tặng (nếu có) + chuỗi tập luyện (nếu có)
+        var booking = r.Payment!.Booking!;
+        var toast = "✅ Thanh toán thành công!";
+        var gifts = booking.Items.Where(i => i.IsFreeGift).ToList();
+        if (gifts.Count > 0)
+            toast += " 🎉 Bạn được tặng " + string.Join(", ", gifts.Select(g => $"{g.Quantity} x {g.ProductName}")) + ".";
+        if (r.Stats is { CurrentStreak: > 0 } stats)
+            toast += $" 🔥 Chuỗi tập luyện: {stats.CurrentStreak} ngày!";
+        TempData["Toast"] = toast;
+        // Về trang chi tiết (không về "Lịch của tôi") vì My() có thể ghi đè TempData["Toast"] bằng toast huy hiệu mới
+        return RedirectToAction("Detail", "Bookings", new { id = booking.Id });
     }
 
     // ---------- Chủ sân / Admin ----------

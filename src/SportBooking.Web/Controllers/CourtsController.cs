@@ -177,6 +177,27 @@ public class CourtsController : Controller
         }));
     }
 
+    // Thông báo lịch mới được đặt và thanh toán cho Chủ sân: trình duyệt gọi mỗi 15 giây (js/site.js), giống ReviewPoll.
+    // Không dùng TempData vì TempData chỉ gửi tới người vừa thao tác (khách), không tới Chủ sân. Chỉ lấy sân của chính Chủ sân này
+    [Authorize(Roles = "Owner")]
+    public async Task<IActionResult> BookingPoll()
+    {
+        Response.Headers.CacheControl = "no-store";
+        var since = DateTime.Now.AddMinutes(-30);
+        var items = await _db.Payments.AsNoTracking()
+            .Where(p => p.Status == PaymentStatus.Paid && p.PaidAt >= since && p.Booking!.Court!.OwnerId == UserId)
+            .OrderByDescending(p => p.PaidAt).Take(5)
+            .Select(p => new { p.Id, CourtName = p.Booking!.Court!.Name, Start = p.Booking!.StartTime })
+            .ToListAsync();
+
+        return Json(items.Select(i => new
+        {
+            id = i.Id,   // mỗi giao dịch chỉ báo một lần trong một phiên
+            text = $"📢 Sân {i.CourtName} ngày {i.Start:dd/MM/yyyy HH:mm} đã được đặt và thanh toán",
+            url = Url.Action("Manage", "Bookings")
+        }));
+    }
+
     // Đếm số lịch theo thứ: chỉ số 0 = Thứ Hai ... 6 = Chủ nhật
     private static List<int> CountByWeekday(List<(DateTime Start, DateTime End, decimal Revenue)> list)
     {

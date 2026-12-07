@@ -131,8 +131,9 @@
 @{
     var pollsIncidents = User.IsInRole("Staff") || User.IsInRole("Owner") || User.IsInRole("Admin");
     var pollsReviews = User.IsInRole("Staff") || User.IsInRole("Owner");   // đánh giá mới chỉ báo cho chủ sân và nhân viên của sân đó
+    var pollsBookings = User.IsInRole("Owner");   // lịch mới đặt và đã thanh toán chỉ báo cho chủ sân
 }
-<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true" data-incident-poll="@(pollsIncidents ? Url.Action("Poll", "Incidents") : null)" data-review-poll="@(pollsReviews ? Url.Action("ReviewPoll", "Courts") : null)"></div>
+<div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true" data-incident-poll="@(pollsIncidents ? Url.Action("Poll", "Incidents") : null)" data-review-poll="@(pollsReviews ? Url.Action("ReviewPoll", "Courts") : null)" data-booking-poll="@(pollsBookings ? Url.Action("BookingPoll", "Courts") : null)"></div>
 @if (TempData["Toast"] is string toastMessage)
 {
   <div id="toast-data" data-message="@toastMessage" hidden></div>

@@ -111,6 +111,30 @@
     setInterval(pollReviews, 15000);
   }
 
+  // Chủ sân: cứ 15 giây hỏi server có lịch mới được đặt và thanh toán không và hiện toast (bấm vào để mở trang Duyệt lịch)
+  var bookingUrl = toastRoot && toastRoot.getAttribute('data-booking-poll');
+  if (bookingUrl) {
+    var BOOKING_SEEN_KEY = 'fss-booking-seen';
+    var bookingSeen = [];
+    try { bookingSeen = JSON.parse(sessionStorage.getItem(BOOKING_SEEN_KEY) || '[]'); } catch (e) { bookingSeen = []; }
+    var pollBookings = function () {
+      fetch(bookingUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (items) {
+          items.forEach(function (it) {
+            if (bookingSeen.indexOf(it.id) !== -1) return;   // mỗi giao dịch chỉ báo một lần trong một phiên làm việc
+            bookingSeen.push(it.id);
+            window.showToast(it.text, 8000, it.url);
+          });
+          bookingSeen = bookingSeen.slice(-50);
+          try { sessionStorage.setItem(BOOKING_SEEN_KEY, JSON.stringify(bookingSeen)); } catch (e) { }
+        })
+        .catch(function () { /* mất mạng tạm thời: lần sau thử lại */ });
+    };
+    pollBookings();
+    setInterval(pollBookings, 15000);
+  }
+
   /* ---------- Đồng hồ đếm ngược SLA ---------- */
   // Server gửi số giây còn lại (không gửi giờ tuyệt đối) nên không bị lệch múi giờ giữa server và trình duyệt
   var slaEls = document.querySelectorAll('[data-sla]');

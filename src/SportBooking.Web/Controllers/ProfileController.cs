@@ -156,14 +156,16 @@ public class ProfileController : Controller
         else if (role == "Owner")
         {
             var courts = await _db.Courts.AsNoTracking().Where(c => c.OwnerId == user.Id).OrderBy(c => c.Name).ToListAsync();
-            var awaiting = await _db.Payments.CountAsync(p => p.Status == PaymentStatus.AwaitingConfirmation && p.Booking!.Court!.OwnerId == user.Id);
+            // Thanh toán đã tự xác nhận nên không còn "chờ xác nhận"; thay bằng số lịch mới đặt và đã thanh toán trong 24 giờ qua
+            var since24h = DateTime.Now.AddHours(-24);
+            var newPaid = await _db.Payments.CountAsync(p => p.Status == PaymentStatus.Paid && p.PaidAt >= since24h && p.Booking!.Court!.OwnerId == user.Id);
             var revenue = await _db.Bookings
                 .Where(b => b.Court!.OwnerId == user.Id && b.Status == BookingStatus.Confirmed)
                 .SumAsync(b => (decimal?)b.TotalPrice) ?? 0;
 
             vm.MyCourts = courts;
             vm.Stats.Add(new("Số sân của tôi", courts.Count.ToString()));
-            vm.Stats.Add(new("Chờ xác nhận chuyển khoản", awaiting.ToString()));
+            vm.Stats.Add(new("Lịch mới đặt (24 giờ qua)", newPaid.ToString()));
             vm.Stats.Add(new("Doanh thu đã xác nhận", revenue.ToString("N0") + " đ"));
         }
         else if (role == "Staff")

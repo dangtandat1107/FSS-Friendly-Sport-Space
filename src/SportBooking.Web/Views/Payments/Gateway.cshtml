@@ -13,7 +13,7 @@
   }
   else if (Model.IsDemo)
   {
-    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền. Khi demo, chủ sân (owner@demo.com) vào mục Duyệt lịch để xác nhận.</div>
+    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền. Khi demo, bấm "Tôi đã chuyển khoản" thì hệ thống tự xác nhận ngay.</div>
   }
 
   <div class="card panel-card"><div class="card-body p-4">
@@ -59,7 +59,7 @@
         <input type="hidden" name="paymentId" value="@p.Id" />
         <button class="btn btn-success w-100">Tôi đã chuyển khoản</button>
       </form>
-      <div class="small text-muted mt-2">Chỉ bấm sau khi bạn đã chuyển tiền. Chủ sân sẽ đối chiếu với tài khoản ngân hàng rồi xác nhận.</div>
+      <div class="small text-muted mt-2">Chỉ bấm sau khi bạn đã chuyển tiền. Hệ thống sẽ xác nhận lịch ngay sau khi bạn bấm.</div>
       <div class="text-center mt-3"><a asp-action="Pay" asp-route-bookingId="@p.BookingId">Đổi phương thức</a></div>
     }
     else

@@ -3,14 +3,14 @@ using SportBooking.Web.Data;
 using SportBooking.Web.Models;
 namespace SportBooking.Web.Services;
 
-public record PaymentResult(bool Success, string? Error = null, Payment? Payment = null);
+public record PaymentResult(bool Success, string? Error = null, Payment? Payment = null, UserStats? Stats = null);   // Stats: chuỗi tập luyện sau khi tự xác nhận (null nếu chưa tính)
 
 public interface IPaymentService
 {
     /// <summary>Khách chọn phương thức: tạo giao dịch chờ thanh toán (hoặc trả về giao dịch đang chờ xác nhận).</summary>
     Task<PaymentResult> StartAsync(string customerId, int bookingId, PaymentMethod method);
 
-    /// <summary>Khách bấm "Tôi đã chuyển khoản": giao dịch chuyển sang chờ chủ sân xác nhận.</summary>
+    /// <summary>Khách bấm "Tôi đã chuyển khoản": hệ thống tự xác nhận ngay (giao dịch Paid, lịch Confirmed, cập nhật chuỗi, đơn nước sang "Chờ chuẩn bị").</summary>
     Task<PaymentResult> ReportTransferAsync(string customerId, int paymentId);
 
     /// <summary>Chủ sân (hoặc Admin) xác nhận đã nhận tiền: giao dịch thành "Đã thanh toán", lịch thành "Đã xác nhận".</summary>
@@ -73,10 +73,11 @@ public class PaymentService : IPaymentService
 
     public async Task<PaymentResult> ReportTransferAsync(string customerId, int paymentId)
     {
-        var payment = await _db.Payments.Include(p => p.Booking)
-            .FirstOrDefaultAsync(p => p.Id == paymentId && p.Booking!.CustomerId == customerId);
+        // Include Items để controller đọc được quà tặng (BookingItem.IsFreeGift) đã tạo lúc đặt sân
+        var payment = await _db.Payments.Include(p => p.Booking).ThenInclude(b => b!.Items)
+            .FirstOrDefaultAsync(p => p.Id == paymentId && p.Booking!.CustomerId == customerId);   // chỉ giao dịch của chính khách này
         if (payment == null) return new(false, "Không tìm thấy giao dịch.");
-        if (payment.Status == PaymentStatus.AwaitingConfirmation) return new(true, null, payment);   // bấm lặp lại thì bỏ qua
+        if (payment.Status == PaymentStatus.Paid) return new(true, null, payment);   // bấm lặp lại thì bỏ qua, không xác nhận lần 2
         if (payment.Status != PaymentStatus.Pending) return new(false, "Giao dịch này đã được xử lý.");
 
         var booking = payment.Booking!;
@@ -87,14 +88,11 @@ public class PaymentService : IPaymentService
             return new(false, "Đã quá hạn thanh toán, lịch đặt đã bị hủy.");
         }
 
-        payment.Status = PaymentStatus.AwaitingConfirmation;
-        // Kéo dài thời gian giữ chỗ để chủ sân kịp kiểm tra, nhưng không vượt quá giờ bắt đầu chơi
-        var until = DateTime.Now.AddMinutes(OwnerConfirmWindowMinutes);
-        booking.ExpiresAt = until < booking.StartTime ? until : booking.StartTime;
-        await _db.SaveChangesAsync();
+        // Giả lập tự động: khách báo đã chuyển thì hệ thống tin và xác nhận ngay (chưa có webhook ngân hàng)
+        var stats = await CompleteAsync(payment, booking);
 
-        _log.LogInformation("Payment {Code} reported by customer, awaiting owner confirmation", payment.TransactionCode);
-        return new(true, null, payment);
+        _log.LogInformation("Payment {Code} tự động xác nhận sau khi khách báo đã chuyển khoản", payment.TransactionCode);
+        return new(true, null, payment, stats);
     }
 
     public async Task<PaymentResult> ConfirmAsync(string staffId, bool isAdmin, int paymentId)
@@ -120,16 +118,7 @@ public class PaymentService : IPaymentService
                 return new(false, "Khung giờ này đã có người khác đặt sau khi hết hạn giữ chỗ. Hãy hoàn tiền cho khách.");
         }
 
-        payment.Status = PaymentStatus.Paid;
-        payment.PaidAt = DateTime.Now;
-        booking.Status = BookingStatus.Confirmed;
-        await _db.SaveChangesAsync();
-
-        // Lịch vừa được xác nhận: cập nhật chuỗi tập luyện của khách (lỗi ở đây chỉ ghi log, không làm hỏng việc xác nhận)
-        await _streaks.UpdateStreakAsync(booking.CustomerId, booking.StartTime);
-
-        // Đơn nước đi kèm: trừ kho thật và chuyển sang "Chờ chuẩn bị" để nhân viên sân thấy
-        await _drinks.OnConfirmedAsync(booking);
+        await CompleteAsync(payment, booking);   // dùng chung với luồng tự động (giao dịch cũ còn AwaitingConfirmation vẫn xác nhận được)
 
         _log.LogInformation("Payment {Code} confirmed by staff {Staff}", payment.TransactionCode, staffId);
         return new(true, null, payment);
@@ -153,6 +142,22 @@ public class PaymentService : IPaymentService
 
         _log.LogInformation("Payment {Code} rejected by staff {Staff}", payment.TransactionCode, staffId);
         return new(true, null, payment);
+    }
+
+    // Hoàn tất thanh toán: giao dịch Paid, lịch Confirmed, cập nhật chuỗi tập luyện, đơn nước sang "Chờ chuẩn bị".
+    // Dùng chung cho tự xác nhận (ReportTransferAsync) và xác nhận thủ công (ConfirmAsync). Khuyến mãi/quà tặng đã được tính và lưu
+    // ở BookingService.CreateAsync lúc đặt sân nên ở đây không tính lại (tránh tặng trùng).
+    private async Task<UserStats?> CompleteAsync(Payment payment, Booking booking)
+    {
+        payment.Status = PaymentStatus.Paid;
+        payment.PaidAt = DateTime.Now;
+        booking.Status = BookingStatus.Confirmed;
+        await _db.SaveChangesAsync();
+
+        // Lỗi ở 2 bước dưới chỉ ghi log, không làm hỏng việc xác nhận
+        var stats = await _streaks.UpdateStreakAsync(booking.CustomerId, booking.StartTime);   // null nếu lịch cho ngày chưa tới
+        await _drinks.OnConfirmedAsync(booking);                                               // trừ kho thật, nhân viên sân thấy đơn nước
+        return stats;
     }
 
     // Chủ sân chỉ thao tác được với giao dịch của sân mình; Admin thao tác được tất cả
