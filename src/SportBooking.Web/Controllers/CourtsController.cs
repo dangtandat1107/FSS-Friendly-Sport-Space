@@ -148,9 +148,33 @@ public class CourtsController : Controller
             AverageRating = stats?.Avg ?? 0, TotalReviews = stats?.Count ?? 0,
             Reviews = list.Select(r => new ReviewVm
             {
-                CustomerName = r.Customer?.FullName ?? "Khách", Rating = r.Rating, Comment = r.Comment, CreatedAt = r.CreatedAt
+                Id = r.Id, CustomerName = r.Customer?.FullName ?? "Khách", Rating = r.Rating, Comment = r.Comment, CreatedAt = r.CreatedAt,
+                OwnerResponse = r.OwnerResponse, OwnerResponseAt = r.OwnerResponseAt, OwnerResponseRole = r.OwnerResponseRole
             }).ToList()
         });
+    }
+
+    // Chủ sân / Nhân viên / Admin phản hồi một đánh giá. Đặt ở CourtsController (không phải ReviewsController) vì ReviewsController
+    // có [Authorize(Roles = "Customer")] trên cả lớp, nếu thêm [Authorize] ở action thì hai điều kiện cùng áp dụng và không ai vào được.
+    // Quyền dùng chung CanViewDashboardAsync: Admin, Chủ sân của sân này, hoặc Nhân viên đang được giao sân này. Không đủ quyền thì 404 như Reviews
+    [Authorize(Roles = "Owner,Staff,Admin"), HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Respond(int reviewId, string? response)
+    {
+        var review = await _db.Reviews.Include(r => r.Court).FirstOrDefaultAsync(r => r.Id == reviewId);
+        if (review == null || !await CanViewDashboardAsync(review.Court!)) return NotFound();
+
+        var text = response?.Trim();
+        if (string.IsNullOrEmpty(text)) TempData["Err"] = "Vui lòng nhập nội dung phản hồi.";
+        else if (text.Length > 500) TempData["Err"] = "Phản hồi tối đa 500 ký tự.";
+        else
+        {
+            review.OwnerResponse = text;
+            review.OwnerResponseAt = DateTime.Now;
+            review.OwnerResponseRole = User.IsInRole("Staff") ? "Staff" : "Owner";   // Admin phản hồi thay chủ sân nên hiện là "Chủ sân"
+            await _db.SaveChangesAsync();
+            TempData["Toast"] = "Đã gửi phản hồi";
+        }
+        return RedirectToAction(nameof(Reviews), new { id = review.CourtId });
     }
 
     // Thông báo đánh giá mới cho Chủ sân / Nhân viên: trình duyệt gọi mỗi 15 giây (js/site.js), giống Incidents/Poll.

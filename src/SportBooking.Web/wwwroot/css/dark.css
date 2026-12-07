@@ -124,3 +124,8 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .fss-footer .social-icons a { color: #adb5bd; }
 [data-bs-theme="dark"] .fss-footer .social-icons a:hover { color: #16A34A; }
 [data-bs-theme="dark"] .fss-footer .footer-bottom { border-top-color: #2d2d2d; color: #adb5bd; }
+
+/* FSS Review Response dark v8 */
+[data-bs-theme="dark"] .review-response { background: #1F2937; }
+[data-bs-theme="dark"] .review-response .response-content { color: #F3F4F6; }
+[data-bs-theme="dark"] .review-response .response-time { color: #9CA3AF; }

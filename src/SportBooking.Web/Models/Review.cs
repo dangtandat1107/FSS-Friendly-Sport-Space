@@ -17,4 +17,9 @@ public class Review
     public int Rating { get; set; }                  // 1 đến 5 sao
     public string? Comment { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    // Phản hồi của chủ sân hoặc nhân viên (mỗi đánh giá tối đa một phản hồi, gửi lại thì ghi đè)
+    public string? OwnerResponse { get; set; }
+    public DateTime? OwnerResponseAt { get; set; }
+    public string? OwnerResponseRole { get; set; }   // "Owner" hoặc "Staff": quyết định màu badge khi hiển thị
 }

@@ -59,6 +59,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             // Quan hệ 1-1 với lịch đặt: BookingId có chỉ mục duy nhất nên mỗi lịch chỉ có một đánh giá
             e.HasOne(x => x.Booking).WithOne(x => x.Review).HasForeignKey<Review>(x => x.BookingId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => x.CourtId);
+            e.Property(x => x.OwnerResponse).HasMaxLength(500);
+            e.Property(x => x.OwnerResponseRole).HasMaxLength(10);
             e.ToTable(t => t.HasCheckConstraint("CK_Reviews_Rating", "[Rating] BETWEEN 1 AND 5"));
         });
 

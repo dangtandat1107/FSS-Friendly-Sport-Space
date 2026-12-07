@@ -253,3 +253,36 @@ body, .card, .panel-card, .navbar, .badge { transition: background-color .3s eas
   .fss-footer .row > div { margin-bottom: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .fss-footer { transition: none; } }
+
+/* FSS Review Response v8 */
+.review-response {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-left: 3px solid;
+  border-radius: 6px;
+  background: #F9FAFB;
+}
+.review-response.owner { border-left-color: #EF4444; }
+.review-response.staff { border-left-color: #3B82F6; }
+.review-response .role-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: white;
+  margin-right: 8px;
+}
+.review-response.owner .role-badge { background: #EF4444; }
+.review-response.staff .role-badge { background: #3B82F6; }
+.review-response .response-time {
+  font-size: 12px;
+  color: #6B7280;
+  margin-left: 8px;
+}
+.review-response .response-content {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #1F2937;
+}

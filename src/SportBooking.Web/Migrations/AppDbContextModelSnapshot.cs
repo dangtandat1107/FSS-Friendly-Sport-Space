@@ -708,6 +708,17 @@ namespace SportBooking.Web.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("OwnerResponse")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("OwnerResponseAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OwnerResponseRole")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 

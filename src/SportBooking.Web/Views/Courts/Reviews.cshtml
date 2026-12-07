@@ -30,6 +30,8 @@ else
         </div>
         <div class="rating-stars" aria-label="@r.Rating trên 5 sao">@(new string('★', r.Rating))<span class="off">@(new string('★', 5 - r.Rating))</span></div>
         @if (!string.IsNullOrWhiteSpace(r.Comment)) { <div class="mt-1" style="white-space:pre-line">@r.Comment</div> }
+        @* Trang này đã giới hạn Owner/Staff/Admin, và Respond kiểm tra lại quyền theo từng sân *@
+        <partial name="_ReviewResponse" model="@(new ReviewResponseVm { ReviewId = r.Id, Text = r.OwnerResponse, At = r.OwnerResponseAt, Role = r.OwnerResponseRole, CanRespond = true })" />
       </div>
     }
   </div>

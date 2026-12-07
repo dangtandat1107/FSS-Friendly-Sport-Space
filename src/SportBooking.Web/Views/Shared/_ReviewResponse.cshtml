@@ -1,0 +1,19 @@
+@model ReviewResponseVm
+@* Khối phản hồi của chủ sân / nhân viên (nếu có) và form phản hồi (nếu người xem được phép). Dùng chung cho Courts/Reviews và Courts/Details *@
+@{ var has = !string.IsNullOrWhiteSpace(Model.Text); var staff = Model.Role == "Staff"; }
+@if (has)
+{
+  <div class="review-response @(staff ? "staff" : "owner")">
+    <span class="role-badge">@(staff ? "Nhân viên" : "Chủ sân")</span>
+    @if (Model.At != null) { <span class="response-time" title="@Model.At.Value.ToString("dd/MM/yyyy HH:mm")">@Model.At.Value.TimeAgo()</span> }
+    <div class="response-content"><i class="bi bi-reply-fill me-1"></i><span style="white-space:pre-line">@Model.Text</span></div>
+  </div>
+}
+@if (Model.CanRespond)
+{
+  <form asp-controller="Courts" asp-action="Respond" method="post" class="mt-2">
+    <input type="hidden" name="reviewId" value="@Model.ReviewId" />
+    <textarea name="response" class="form-control form-control-sm mb-2" rows="2" maxlength="500" required placeholder="Phản hồi tới khách (tối đa 500 ký tự)">@Model.Text</textarea>
+    <button class="btn btn-sm btn-outline-success">@(has ? "Cập nhật phản hồi" : "Gửi phản hồi")</button>
+  </form>
+}

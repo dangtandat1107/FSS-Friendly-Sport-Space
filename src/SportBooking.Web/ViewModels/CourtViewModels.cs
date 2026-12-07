@@ -24,6 +24,10 @@ public class CourtReviewsVm
 
 public class ReviewVm
 {
+    public int Id { get; set; }
+    public string? OwnerResponse { get; set; }
+    public DateTime? OwnerResponseAt { get; set; }
+    public string? OwnerResponseRole { get; set; }
     public string CustomerName { get; set; } = "";
     public int Rating { get; set; }
     public string? Comment { get; set; }
@@ -31,6 +35,16 @@ public class ReviewVm
 }
 
 // Số liệu thống kê của một sân cho Chủ sân / Nhân viên / Admin. Tuần = thứ Hai đến Chủ nhật; tháng = từ ngày 1 đến cuối tháng
+// Dữ liệu cho partial _ReviewResponse: khối phản hồi (nếu đã có) và form phản hồi (nếu người xem được phép)
+public class ReviewResponseVm
+{
+    public int ReviewId { get; set; }
+    public string? Text { get; set; }
+    public DateTime? At { get; set; }
+    public string? Role { get; set; }     // "Owner" hoặc "Staff"
+    public bool CanRespond { get; set; }
+}
+
 public class CourtDashboardViewModel
 {
     public int CourtId { get; set; }
