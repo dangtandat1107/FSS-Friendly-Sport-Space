@@ -32,5 +32,9 @@ public class ChatReply
 
 // ----- Kết quả của recommendation engine -----
 public record BookingHistory(SportType Sport, int PlayCount);
-public record SportPick(SportType Sport, string Label, string Reason);
+// Format/Doubles dùng để hạ cấp hoặc nâng cấp môn theo phản hồi; Minutes là độ dài buổi nên chọn (chỉ có khi hạ cấp)
+public record SportPick(SportType Sport, string Label, string Reason, CourtFormat Format = CourtFormat.None, bool Doubles = false, int? Minutes = null);
+
+// Phản hồi mức độ gần nhất của khách: mức đã chọn, độ dài buổi chơi đó (phút) và thời điểm buổi chơi kết thúc
+public record WorkoutFeedbackInfo(WorkoutLevel Level, int Minutes, DateTime At);
 public record Recommendation(List<SportPick> Picks, List<string> Notes);

@@ -16,17 +16,22 @@
     widget: panel.getAttribute('data-widget-url'),
     send: panel.getAttribute('data-send-url'),
     onboard: panel.getAttribute('data-onboard-url'),
-    sos: panel.getAttribute('data-sos-url')
+    sos: panel.getAttribute('data-sos-url'),
+    feedback: panel.getAttribute('data-feedback-url'),
+    injury: panel.getAttribute('data-injury-url'),
+    comeback: panel.getAttribute('data-comeback-url'),
+    nudge: panel.getAttribute('data-nudge-url')   // chỉ có khi đăng nhập bằng tài khoản Customer
   };
   var started = false;
   var busy = false;
 
   function scrollDown() { body.scrollTop = body.scrollHeight; }
 
-  function openPanel() {
+  function openPanel(skipWelcome) {
     panel.classList.add('open');
     fab.setAttribute('aria-expanded', 'true');
-    if (!started) { started = true; loadWelcome(); }   // chưa có tin nhắn: hiện lời chào và 5 chip gợi ý
+    removeNudge();
+    if (!started) { started = true; if (skipWelcome !== true) loadWelcome(); }   // chưa có tin nhắn: hiện lời chào và 5 chip gợi ý
     setTimeout(function () { input.focus(); }, 50);
   }
   function closePanel() {
@@ -135,4 +140,96 @@
     var sos = e.target.closest('.fss-chat-sos');
     if (sos) run('POST', urls.sos, { bookingId: sos.getAttribute('data-sos') }, '🚨 Báo SOS khẩn cấp');
   });
+
+  // ===== Vòng phản hồi sau buổi chơi (khối .fss-fb trong Views/Bookings/My) =====
+  // Trả về {ok, status, data}; redirected nghĩa là hết phiên đăng nhập
+  function postJson(url, data) {
+    var fd = new FormData();
+    for (var k in data) if (Object.prototype.hasOwnProperty.call(data, k)) fd.append(k, data[k]);
+    fd.append('__RequestVerificationToken', tokenInput ? tokenInput.value : '');
+    return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) {
+      if (r.redirected) return { ok: false, data: { message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' } };
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok !== false, data: j }; });
+    });
+  }
+
+  function submitFeedback(btn) {
+    var box = btn.closest('.fss-fb');
+    var result = box.querySelector('.fss-fb-result');
+    var buttons = box.querySelectorAll('.fss-fb-btn');
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+    var level = btn.getAttribute('data-level');
+    postJson(urls.feedback, { bookingId: box.getAttribute('data-booking'), level: level }).then(function (res) {
+      if (!res.ok) {
+        for (var j = 0; j < buttons.length; j++) buttons[j].disabled = false;   // cho chọn lại khi lỗi
+        result.hidden = false; result.textContent = res.data.message || 'Chưa gửi được, bạn thử lại nhé.';
+        return;
+      }
+      box.querySelector('.fss-fb-q').hidden = true;
+      box.querySelector('.fss-fb-options').hidden = true;
+      result.hidden = false;
+      result.textContent = res.data.message;
+      if (res.data.offerIncident) {   // 🤕: gợi ý báo sự cố y tế, nối với tính năng sự cố có sẵn
+        var warn = document.createElement('div');
+        warn.className = 'fss-fb-warn';
+        warn.textContent = 'Nếu còn đau, hãy hỏi nhân viên sân. Bạn muốn báo sự cố y tế không?';
+        var inc = document.createElement('button');
+        inc.type = 'button'; inc.className = 'btn btn-sm btn-outline-danger fss-fb-incident'; inc.textContent = '🚑 Báo sự cố y tế';
+        inc.setAttribute('data-booking', box.getAttribute('data-booking'));
+        result.appendChild(warn); result.appendChild(inc);
+      }
+    });
+  }
+
+  function reportInjury(btn) {
+    btn.disabled = true;
+    postJson(urls.injury, { bookingId: btn.getAttribute('data-booking') }).then(function (res) {
+      var holder = btn.parentNode;
+      if (!res.ok) { btn.disabled = false; var e = document.createElement('div'); e.className = 'fss-fb-warn'; e.textContent = res.data.message || 'Chưa gửi được báo cáo.'; holder.appendChild(e); return; }
+      holder.textContent = res.data.message + ' ';
+      if (res.data.url) { var a = document.createElement('a'); a.href = res.data.url; a.textContent = 'Xem báo cáo'; holder.appendChild(a); }
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var fb = e.target.closest('.fss-fb-btn');
+    if (fb) { submitFeedback(fb); return; }
+    var inc = e.target.closest('.fss-fb-incident');
+    if (inc) reportInjury(inc);
+  });
+
+  // ===== Nhắc quay lại khi đứt chuỗi: chip nhỏ phía trên nút chat, kiểm tra tối đa một lần mỗi phiên =====
+  var nudgeEl = null;
+  function removeNudge() { if (nudgeEl) { nudgeEl.remove(); nudgeEl = null; } }
+
+  function showNudge(text) {
+    nudgeEl = document.createElement('div');
+    nudgeEl.className = 'fss-chat-nudge';
+    nudgeEl.setAttribute('role', 'status');
+    var go = document.createElement('button');
+    go.type = 'button'; go.className = 'fss-chat-nudge-text'; go.textContent = text;
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'fss-chat-nudge-x'; x.setAttribute('aria-label', 'Đóng'); x.textContent = '×';
+    go.addEventListener('click', function () {
+      openPanel(true);   // bỏ lời chào, vào thẳng gợi ý
+      run('POST', urls.comeback, {}, 'Gợi ý môn nhẹ để mình quay lại');
+    });
+    x.addEventListener('click', removeNudge);
+    nudgeEl.appendChild(go); nudgeEl.appendChild(x);
+    document.body.appendChild(nudgeEl);
+  }
+
+  if (urls.nudge) {
+    var checked = null;
+    try { checked = sessionStorage.getItem('fss-bot-nudge'); } catch (e) { checked = 'none'; }   // không dùng được sessionStorage thì thôi, không nhắc
+    if (!checked) {
+      fetch(urls.nudge, { credentials: 'same-origin' }).then(function (r) {
+        if (r.redirected || !r.ok) throw new Error('skip');
+        return r.json();
+      }).then(function (j) {
+        try { sessionStorage.setItem('fss-bot-nudge', j.show ? 'shown' : 'none'); } catch (e) { /* bỏ qua */ }
+        if (j.show && !panel.classList.contains('open')) showNudge(j.text);
+      }).catch(function () { /* nudge lỗi thì im lặng, không ảnh hưởng trang */ });
+    }
+  }
 })();

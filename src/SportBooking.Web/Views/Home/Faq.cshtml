@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Câu hỏi thường gặp";
+    // Nội dung dựa trên quy tắc thật trong code (BookingService, PaymentService, BookingsController, ReviewsController,
+    // IncidentService, StreakService, PromotionService). Sửa quy tắc nghiệp vụ thì nhớ cập nhật câu trả lời tương ứng.
+    var groups = new (string Title, (string Q, string A)[] Items)[]
+    {
+        ("Về việc đặt sân", new[]
+        {
+            ("Đặt sân có cần đăng ký tài khoản không?",
+             "Xem sân, giá và lịch trống thì không cần tài khoản. Để đặt sân, bạn cần đăng ký và đăng nhập bằng tài khoản Khách hàng."),
+            ("Đặt được bao nhiêu khung giờ liên tiếp? Có phải đặt liền không?",
+             "Bạn có thể đặt nhiều khung giờ liền nhau trong một lần, tối đa 4 giờ mỗi lần đặt (ví dụ sân 60 phút đặt được tối đa 4 khung, sân 90 phút tối đa 2 khung). Muốn chơi hai buổi cách quãng thì đặt thành hai lần riêng."),
+            ("Mỗi lần đặt bóng đá 11 người là mấy tiếng? Sao khác môn?",
+             "Mỗi khung bóng đá sân 11 là 120 phút, sân 7 là 90 phút, sân 5 là 60 phút vì thời gian thi đấu mỗi loại sân khác nhau. Tennis cũng là 90 phút, các môn còn lại thường 60 phút; độ dài chính xác hiển thị ở trang chi tiết từng sân."),
+            ("Sân mở cửa mấy giờ?",
+             "Mặc định từ 6:00 đến 22:00, nhưng mỗi sân có thể có giờ riêng, bạn xem ở trang chi tiết sân. Khung giờ cuối phải kết thúc trước giờ đóng cửa."),
+            ("Tôi đặt xong có bị ai đặt trùng giờ không?",
+             "Không. Mỗi khung giờ chỉ một người đặt thành công, và khung đang được giữ chỗ hoặc đã xác nhận sẽ không nhận thêm người khác.")
+        }),
+        ("Về thanh toán", new[]
+        {
+            ("Giữ chỗ 15 phút nghĩa là gì? Quá 15 phút không thanh toán thì sao?",
+             "Sau khi đặt, khung giờ của bạn được giữ 15 phút để thanh toán. Quá thời gian này mà chưa thanh toán thì lịch bị hủy và khung giờ mở lại cho người khác."),
+            ("Thanh toán thế nào? Có cần chủ sân duyệt không?",
+             "Bạn quét mã QR chuyển khoản ngân hàng rồi bấm \"Tôi đã chuyển khoản\". Không cần chủ sân duyệt, hệ thống xác nhận tự động."),
+            ("Tôi chuyển khoản xong rồi, bao lâu thì lịch xác nhận?",
+             "Lịch chuyển sang \"Đã xác nhận\" ngay khi bạn bấm \"Tôi đã chuyển khoản\". Vì hệ thống không đối soát ngân hàng, bạn chỉ nên bấm sau khi đã chuyển thật nhé."),
+            ("Muốn hủy lịch thì làm sao? Hủy lịch đã thanh toán có hoàn tiền không?",
+             "Vào \"Lịch của tôi\" và bấm hủy. Lịch chưa thanh toán hủy tự do; lịch đã thanh toán chỉ hủy được trước giờ chơi ít nhất 2 giờ. Hệ thống ghi nhận trạng thái hoàn tiền nhưng không tự chuyển tiền lại, bạn hãy liên hệ chủ sân để nhận lại tiền.")
+        }),
+        ("Về tài khoản & ưu đãi", new[]
+        {
+            ("Order nước kèm khi nào? Có khuyến mãi gì?",
+             "Bạn chọn nước uống ngay khi đặt sân, tiền nước tính chung vào đơn thanh toán. Hiện đang có ưu đãi đặt từ 6 chai tặng 1 chai, và khi chuỗi tập luyện đạt 7 ngày bạn được tặng 1 nước suối mỗi lần đặt sân (khi còn hàng)."),
+            ("Chuỗi tập luyện (Streak) tính sao? Nghỉ mấy ngày thì mất?",
+             "Chuỗi tính theo những ngày bạn có lịch đặt sân. Khoảng cách giữa hai ngày chơi quá 3 ngày thì chuỗi bắt đầu lại, còn trong 3 ngày thì chuỗi vẫn giữ. Lịch đã hủy không được tính."),
+            ("Đánh giá sân ở đâu? Mỗi lần chơi đánh giá mấy lần?",
+             "Sau khi hết giờ chơi, vào \"Lịch của tôi\" và bấm \"Đánh giá\" để chấm từ 1 đến 5 sao. Mỗi lịch đã xác nhận chỉ đánh giá được một lần."),
+            ("Tôi chưa biết chơi môn nào thì hỏi ai?",
+             "Hãy hỏi trợ lý AI của FSS. Chỉ cần trả lời vài câu hỏi nhanh về mục tiêu, tần suất tập và tình trạng khớp, trợ lý sẽ gợi ý môn phù hợp (mang tính tham khảo) kèm link đặt sân.")
+        }),
+        ("Về sự cố & hỗ trợ", new[]
+        {
+            ("Sân bị hỏng hoặc tôi bị chấn thương thì báo ai?",
+             "Trong giờ chơi, vào \"Lịch của tôi\" và bấm \"Báo sự cố\" (SOS) để nhân viên sân nhận được ngay; sự cố y tế hoặc an ninh được tiếp nhận trong 5 phút, các loại khác trong 15 phút. Sau buổi chơi, bạn còn 48 giờ để gửi phản hồi. Nếu nguy hiểm đến tính mạng, hãy gọi 115 ngay.")
+        })
+    };
+    var n = 0;
+}
+
+<div class="container py-4 faq-page">
+  <h1 class="h2 mb-1">Câu hỏi thường gặp</h1>
+  <p class="text-muted mb-0">Những điều người chơi hay hỏi nhất khi đặt sân trên FSS.</p>
+
+  @for (var g = 0; g < groups.Length; g++)
+  {
+    var gid = $"faq-group-{g}";
+    <h2 class="faq-group-title">@groups[g].Title</h2>
+    <div class="accordion faq-accordion" id="@gid">
+      @foreach (var (q, a) in groups[g].Items)
+      {
+        n++;
+        var open = n == 1;   // mở sẵn câu đầu tiên
+        <div class="accordion-item">
+          <h3 class="accordion-header">
+            <button class="accordion-button @(open ? null : "collapsed")" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#faq-@n" aria-expanded="@(open ? "true" : "false")" aria-controls="faq-@n">@q</button>
+          </h3>
+          <div id="faq-@n" class="accordion-collapse collapse @(open ? "show" : null)" data-bs-parent="#@gid">
+            <div class="accordion-body">@a</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button type="button" class="btn btn-lime" id="faq-open-chat">💬 Cần thêm hỗ trợ? Hỏi trợ lý AI</button>
+    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">← Về trang chủ</a>
+  </div>
+</div>
+
+<script>
+  // Mở widget trợ lý AI có sẵn trong _Layout (bấm nút nổi); nếu đã mở thì giữ nguyên
+  document.getElementById('faq-open-chat').addEventListener('click', function () {
+    var panel = document.getElementById('fss-chat-panel'), fab = document.getElementById('fss-chat-fab');
+    if (panel && fab && !panel.classList.contains('open')) fab.click();
+  });
+</script>

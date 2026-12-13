@@ -149,3 +149,22 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .fss-chat-input { background: #1F2937; border-top-color: #374151; }
 [data-bs-theme="dark"] .fss-chat-input input[type="text"] { background: #111827; color: #F3F4F6; border-color: #4B5563; }
 [data-bs-theme="dark"] .fss-chat-typing span { background: #9CA3AF; }
+
+
+/* FSS Chatbot dark v9: feedback + nudge */
+[data-bs-theme="dark"] .fss-fb-hint { color: #9CA3AF; }
+[data-bs-theme="dark"] .fss-fb-btn { background: #1F2937; color: #F3F4F6; border-color: #374151; }
+[data-bs-theme="dark"] .fss-fb-btn:hover:not(:disabled) { background: #14532D; border-color: #16A34A; }
+[data-bs-theme="dark"] .fss-fb-result { color: #4ADE80; }
+[data-bs-theme="dark"] .fss-fb-warn { color: #F87171; }
+[data-bs-theme="dark"] .fss-chat-nudge { background: #1F2937; color: #F3F4F6; border-color: #374151; box-shadow: 0 8px 24px rgba(0, 0, 0, .55); }
+[data-bs-theme="dark"] .fss-chat-nudge-text:hover { background: #374151; }
+[data-bs-theme="dark"] .fss-chat-nudge-x { color: #9CA3AF; }
+[data-bs-theme="dark"] .fss-chat-nudge-x:hover { color: #F3F4F6; }
+
+/* FSS FAQ dark v9 */
+[data-bs-theme="dark"] .faq-group-title { color: #9CA3AF; }
+[data-bs-theme="dark"] .faq-accordion .accordion-item { background: #1F2937; border-color: #374151; }
+[data-bs-theme="dark"] .faq-accordion .accordion-button { background: #1F2937; color: #F3F4F6; }
+[data-bs-theme="dark"] .faq-accordion .accordion-button:not(.collapsed) { background: #14532D; color: #F0FDF4; box-shadow: none; }
+[data-bs-theme="dark"] .faq-accordion .accordion-body { background: #1F2937; color: #D1D5DB; }

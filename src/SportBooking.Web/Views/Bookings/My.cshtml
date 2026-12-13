@@ -9,6 +9,7 @@
   </h3>
   <a class="btn btn-sm btn-outline-secondary" asp-controller="Incidents" asp-action="My">Báo cáo sự cố của tôi</a>
 </div>
+@{ var fbDone = ViewData["FeedbackDone"] as HashSet<int> ?? new HashSet<int>(); }
 <table class="table align-middle">
 <tr><th>Sân</th><th>Thời gian</th><th>Tiền</th><th>Trạng thái</th><th>Thanh toán</th><th></th></tr>
 @foreach (var b in Model)
@@ -72,5 +73,10 @@
       }
     </td>
   </tr>
+  @* Gợi ý (không bắt buộc) hỏi mức độ buổi chơi đã qua, dùng để điều chỉnh gợi ý môn của trợ lý AI *@
+  @if (b.Status == BookingStatus.Confirmed && b.EndTime <= DateTime.Now && b.EndTime >= DateTime.Now.AddDays(-ChatbotPolicy.FeedbackPromptDays) && !fbDone.Contains(b.Id))
+  {
+    <tr class="fss-fb-row"><td colspan="6"><partial name="_WorkoutFeedback" model="b" /></td></tr>
+  }
 }
 </table>

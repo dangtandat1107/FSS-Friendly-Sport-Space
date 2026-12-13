@@ -65,8 +65,39 @@ public class ChatbotController : Controller
         _db.WorkoutFeedback.Add(new WorkoutFeedback { BookingId = bookingId, UserId = uid, Level = level, Note = note });
         try { await _db.SaveChangesAsync(); }
         catch (DbUpdateException) { return Conflict(new { ok = false, message = "Bạn đã đánh giá mức độ cho buổi này rồi." }); }   // chỉ mục duy nhất BookingId chặn bấm hai lần cùng lúc
-        return Json(new { ok = true, message = "Cảm ơn bạn đã phản hồi!" });
+        // Chọn "Đau mỏi / chấn thương": gợi ý báo sự cố y tế (nút gọi ReportInjury), chỉ khi còn trong thời hạn báo sự cố
+        var offerIncident = level == WorkoutLevel.Injured && DateTime.Now <= booking.EndTime.AddHours(IncidentPolicy.FeedbackWindowHours);
+        return Json(new { ok = true, message = "Cảm ơn bạn, gợi ý lần sau sẽ phù hợp hơn.", offerIncident });
     }
+
+    // Nút "Báo sự cố y tế" sau khi khách chọn "Đau mỏi / chấn thương". Dùng lại IncidentService nên các kiểm tra
+    // (chủ lịch, thời hạn báo, chống trùng) vẫn do service đảm nhiệm. Chỉ nhận khi khách đã phản hồi Injured cho đúng lịch này
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReportInjury(int bookingId)
+    {
+        var uid = UserId!;
+        if (!await _db.WorkoutFeedback.AnyAsync(f => f.BookingId == bookingId && f.UserId == uid && f.Level == WorkoutLevel.Injured))
+            return BadRequest(new { ok = false, message = "Bạn chưa báo đau mỏi cho lịch này." });
+
+        var res = await _incidents.CreateIncidentAsync(uid, new CreateIncidentRequest(
+            bookingId, IncidentCategory.Medical, ComplaintReason.LateSymptoms,
+            "Phản hồi từ trợ lý FSS: người chơi báo đau mỏi hoặc chấn thương sau buổi chơi."));
+        if (!res.Ok) return BadRequest(new { ok = false, message = res.Error });
+        return Json(new { ok = true, message = $"Đã gửi báo cáo {res.Incident!.Code}. Chủ sân sẽ xem xét và liên hệ bạn.",
+                          url = Url.Action("Details", "Incidents", new { id = res.Incident.Id }) });
+    }
+
+    // Trang nào cũng có thể gọi (JS kiểm tra sessionStorage trước nên chỉ gọi một lần mỗi phiên). Khách không thấy nudge
+    [Authorize(Roles = "Customer"), HttpGet]
+    public async Task<IActionResult> Nudge()
+    {
+        var show = await _chat.ShouldNudgeAsync(UserId!);
+        return Json(new { show, text = ChatbotPolicy.NudgeText });
+    }
+
+    // Bấm vào lời nhắc: gợi ý ngay môn để quay lại dựa trên môn khách chơi nhiều nhất
+    [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Comeback() => PartialView("_ChatBotMessage", await _chat.ComebackAsync(UserId!));
 
     // Nút "Báo SOS khẩn cấp": nối trợ lý với tính năng sự cố có sẵn. IncidentService tự kiểm tra quyền sở hữu lịch,
     // tự xác định luồng SOS theo giờ hiện tại và chống lạm dụng, nên controller không tự tạo Incident.

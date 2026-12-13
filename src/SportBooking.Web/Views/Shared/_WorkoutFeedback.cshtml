@@ -1,0 +1,12 @@
+@model Booking
+@* Khối hỏi mức độ buổi chơi (4 nút). Xử lý bằng chatbot.js, gửi POST /Chatbot/Feedback *@
+<div class="fss-fb" data-booking="@Model.Id">
+  <div class="fss-fb-q">Buổi vừa rồi thế nào? <span class="fss-fb-hint">Không bắt buộc, giúp trợ lý gợi ý môn phù hợp hơn</span></div>
+  <div class="fss-fb-options">
+    <button type="button" class="fss-fb-btn" data-level="@((int)WorkoutLevel.JustRight)"><span class="fss-fb-emoji">😌</span>Vừa sức</button>
+    <button type="button" class="fss-fb-btn" data-level="@((int)WorkoutLevel.TooEasy)"><span class="fss-fb-emoji">😅</span>Quá dễ</button>
+    <button type="button" class="fss-fb-btn" data-level="@((int)WorkoutLevel.TooHard)"><span class="fss-fb-emoji">😰</span>Quá nặng</button>
+    <button type="button" class="fss-fb-btn" data-level="@((int)WorkoutLevel.Injured)"><span class="fss-fb-emoji">🤕</span>Đau mỏi / chấn thương</button>
+  </div>
+  <div class="fss-fb-result" hidden></div>
+</div>

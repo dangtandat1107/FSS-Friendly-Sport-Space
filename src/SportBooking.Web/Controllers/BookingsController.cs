@@ -157,6 +157,9 @@ public class BookingsController : Controller
         var list = await _db.Bookings.AsNoTracking().Include(b => b.Court).Include(b => b.Payments).Include(b => b.Review)
             .Where(b => b.CustomerId == UserId).OrderByDescending(b => b.StartTime).ToListAsync();
 
+        // Các lịch đã trả lời "Buổi vừa rồi thế nào?" (ẩn khối hỏi mức độ tập)
+        ViewData["FeedbackDone"] = (await _db.WorkoutFeedback.AsNoTracking().Where(f => f.UserId == UserId).Select(f => f.BookingId).ToListAsync()).ToHashSet();
+
         // Chuỗi tập luyện hiện ở đầu trang; huy hiệu mới đạt thì báo bằng toast
         var streak = await _streaks.GetSummaryAsync(UserId);
         ViewData["Streak"] = streak;

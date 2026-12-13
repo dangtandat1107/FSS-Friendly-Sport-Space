@@ -113,6 +113,7 @@
       <div class="col-6 col-lg-2">
         <h5>Liên hệ</h5>
         <ul class="list-unstyled mb-0">
+          <li><a asp-controller="Home" asp-action="Faq">Câu hỏi thường gặp</a></li>
           <li><a href="mailto:support@fss.com">support@fss.com</a></li>
           <li><a href="https://github.com/dangtandat1107/FSS-Friendly-Sport-Space" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
@@ -142,7 +143,10 @@
 <button type="button" id="fss-chat-fab" class="fss-chat-fab" aria-label="Mở trợ lý FSS" aria-expanded="false" aria-controls="fss-chat-panel"><i class="bi bi-chat-dots"></i></button>
 <section id="fss-chat-panel" class="fss-chat-panel" role="dialog" aria-label="Trợ lý FSS"
          data-widget-url="@Url.Action("Widget", "Chatbot")" data-send-url="@Url.Action("Send", "Chatbot")"
-         data-onboard-url="@Url.Action("Onboard", "Chatbot")" data-sos-url="@Url.Action("Sos", "Chatbot")">
+         data-onboard-url="@Url.Action("Onboard", "Chatbot")" data-sos-url="@Url.Action("Sos", "Chatbot")"
+         data-feedback-url="@Url.Action("Feedback", "Chatbot")" data-injury-url="@Url.Action("ReportInjury", "Chatbot")"
+         data-comeback-url="@Url.Action("Comeback", "Chatbot")"
+         data-nudge-url="@(User.IsInRole("Customer") ? Url.Action("Nudge", "Chatbot") : null)">
   <header class="fss-chat-header">
     <span>🤖 Trợ lý FSS</span>
     <button type="button" id="fss-chat-close" class="fss-chat-close" aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>

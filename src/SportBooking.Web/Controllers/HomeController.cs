@@ -11,6 +11,10 @@ public class HomeController : Controller
     private readonly AppDbContext _db;
     public HomeController(AppDbContext db) { _db = db; }
 
+    // Trang câu hỏi thường gặp: nội dung tĩnh, không đọc database
+    [HttpGet]
+    public IActionResult Faq() => View();
+
     public async Task<IActionResult> Index()
     {
         var courts = await _db.Courts.AsNoTracking()

@@ -346,3 +346,35 @@ body, .card, .panel-card, .navbar, .badge { transition: background-color .3s eas
   .fss-chat-panel { left: 0; right: 0; bottom: 0; width: auto; height: 75vh; max-height: calc(100vh - 20px); border-radius: 16px 16px 0 0; }
   .fss-chat-fab { right: 14px; bottom: 14px; }
 }
+
+
+/* FSS Chatbot v9: feedback sau buổi chơi + chip nhắc quay lại */
+.fss-fb { padding: 10px 4px 6px; }
+.fss-fb-q { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.fss-fb-hint { font-weight: 400; font-size: 12px; color: #6B7280; margin-left: 6px; }
+.fss-fb-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 640px; }
+.fss-fb-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1px solid var(--mist); border-radius: 12px;
+  background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.fss-fb-btn:hover:not(:disabled) { border-color: var(--brand); background: #F0FDF4; transform: translateY(-2px); }
+.fss-fb-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.fss-fb-btn:disabled { opacity: .6; cursor: default; }
+.fss-fb-emoji { font-size: 24px; line-height: 1; }
+.fss-fb-result { font-size: 14px; font-weight: 600; color: var(--brand-dark); }
+.fss-fb-warn { margin: 6px 0; font-weight: 500; color: #B91C1C; }
+.fss-chat-nudge { position: fixed; right: 20px; bottom: 84px; z-index: 1041; display: flex; align-items: stretch; max-width: 300px;
+  background: #fff; color: var(--ink); border: 1px solid var(--mist); border-radius: 16px; box-shadow: 0 8px 24px rgba(16, 36, 28, .22); animation: fss-nudge-in .3s ease; }
+.fss-chat-nudge-text { flex: 1; border: 0; background: transparent; color: inherit; text-align: left; padding: 10px 6px 10px 14px; font-size: 13px; line-height: 1.4; cursor: pointer; border-radius: 16px 0 0 16px; }
+.fss-chat-nudge-text:hover { background: #F0FDF4; }
+.fss-chat-nudge-x { border: 0; background: transparent; color: #6B7280; font-size: 18px; padding: 0 12px; cursor: pointer; border-radius: 0 16px 16px 0; }
+.fss-chat-nudge-x:hover { color: var(--ink); }
+@keyframes fss-nudge-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .fss-chat-nudge { animation: none; } .fss-fb-btn { transition: none; } }
+@media (max-width: 575.98px) { .fss-fb-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fss-chat-nudge { right: 14px; bottom: 76px; max-width: calc(100% - 28px); } }
+
+/* FSS FAQ v9 */
+.faq-page { max-width: 860px; }
+.faq-group-title { font-size: 14px; font-weight: 700; color: #6B7280; text-transform: uppercase; letter-spacing: .5px; margin: 24px 0 8px; }
+.faq-accordion .accordion-button { font-weight: 600; color: #113E2B; }
+.faq-accordion .accordion-button:not(.collapsed) { background: #F0FDF4; color: #113E2B; box-shadow: none; }
+.faq-accordion .accordion-button:focus { box-shadow: 0 0 0 .2rem rgba(197, 232, 77, .45); }
+.faq-accordion .accordion-body { color: #374151; line-height: 1.7; }
