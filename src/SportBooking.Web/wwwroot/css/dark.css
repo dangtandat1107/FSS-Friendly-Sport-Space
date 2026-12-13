@@ -129,3 +129,23 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .review-response { background: #1F2937; }
 [data-bs-theme="dark"] .review-response .response-content { color: #F3F4F6; }
 [data-bs-theme="dark"] .review-response .response-time { color: #9CA3AF; }
+
+
+/* FSS Chatbot dark v9 */
+[data-bs-theme="dark"] .fss-chat-panel { background: #1F2937; color: #F3F4F6; border-color: #374151; box-shadow: 0 16px 48px rgba(0, 0, 0, .55); }
+[data-bs-theme="dark"] .fss-chat-header { background: #111827; }
+[data-bs-theme="dark"] .fss-chat-disclaimer { background: #111827; color: #9CA3AF; border-bottom-color: #374151; }
+[data-bs-theme="dark"] .fss-chat-msg.bot { background: #374151; color: #F3F4F6; }
+[data-bs-theme="dark"] .fss-chat-msg.user { background: #16A34A; }
+[data-bs-theme="dark"] .fss-chat-danger { color: #F87171; }
+[data-bs-theme="dark"] .fss-chat-link { background: transparent; border-color: #16A34A; color: #4ADE80; }
+[data-bs-theme="dark"] .fss-chat-link:hover { background: #16A34A; color: #fff; }
+[data-bs-theme="dark"] .fss-chat-prices td { border-bottom-color: #4B5563; }
+[data-bs-theme="dark"] .fss-chat-prices a { color: #4ADE80; }
+[data-bs-theme="dark"] .fss-chat-chip { background: #374151; color: #F3F4F6; }
+[data-bs-theme="dark"] .fss-chat-chip:hover { background: #4B5563; }
+[data-bs-theme="dark"] .fss-chat-quick { background: transparent; border-color: #16A34A; color: #4ADE80; }
+[data-bs-theme="dark"] .fss-chat-quick:hover { background: #16A34A; color: #fff; }
+[data-bs-theme="dark"] .fss-chat-input { background: #1F2937; border-top-color: #374151; }
+[data-bs-theme="dark"] .fss-chat-input input[type="text"] { background: #111827; color: #F3F4F6; border-color: #4B5563; }
+[data-bs-theme="dark"] .fss-chat-typing span { background: #9CA3AF; }

@@ -1,0 +1,36 @@
+@model ChatReply
+@* Một tin nhắn của bot. Razor tự mã hóa HTML mọi chuỗi nên an toàn *@
+<div class="fss-chat-msg bot">
+  @for (var i = 0; i < Model.Lines.Count; i++)
+  {
+    <p class="@(Model.Danger && i == 0 ? "fss-chat-danger" : null)">@Model.Lines[i]</p>
+  }
+  @if (Model.Prices.Count > 0)
+  {
+    <table class="fss-chat-prices">
+      <tbody>
+      @foreach (var p in Model.Prices)
+      {
+        <tr><td><a href="@Url.Content(p.Path)">@p.Sport</a></td><td>@p.Range</td></tr>
+      }
+      </tbody>
+    </table>
+  }
+  @if (Model.Links.Count > 0)
+  {
+    <div class="fss-chat-links">
+      @foreach (var l in Model.Links)
+      {
+        <a class="fss-chat-link" href="@Url.Content(l.Path)">@l.Text</a>
+      }
+    </div>
+  }
+  @if (Model.SosBookingId != null)
+  {
+    <button type="button" class="fss-chat-sos" data-sos="@Model.SosBookingId">🚨 Báo SOS khẩn cấp</button>
+  }
+</div>
+@if (Model.Group != null)
+{
+  <partial name="_ChatQuickReplies" model="Model.Group" />
+}

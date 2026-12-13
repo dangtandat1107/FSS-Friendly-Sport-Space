@@ -138,7 +138,25 @@
 {
   <div id="toast-data" data-message="@toastMessage" hidden></div>
 }
+@* Trợ lý AI tư vấn chọn môn (rule-based, không gọi API ngoài). Logic ở ChatbotService, giao diện ở chatbot.js *@
+<button type="button" id="fss-chat-fab" class="fss-chat-fab" aria-label="Mở trợ lý FSS" aria-expanded="false" aria-controls="fss-chat-panel"><i class="bi bi-chat-dots"></i></button>
+<section id="fss-chat-panel" class="fss-chat-panel" role="dialog" aria-label="Trợ lý FSS"
+         data-widget-url="@Url.Action("Widget", "Chatbot")" data-send-url="@Url.Action("Send", "Chatbot")"
+         data-onboard-url="@Url.Action("Onboard", "Chatbot")" data-sos-url="@Url.Action("Sos", "Chatbot")">
+  <header class="fss-chat-header">
+    <span>🤖 Trợ lý FSS</span>
+    <button type="button" id="fss-chat-close" class="fss-chat-close" aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>
+  </header>
+  <div class="fss-chat-disclaimer">Bạn đang trò chuyện với trợ lý AI. Thông tin có thể chưa chính xác, hãy kiểm tra trước khi quyết định.</div>
+  <div id="fss-chat-body" class="fss-chat-body" aria-live="polite"></div>
+  <form id="fss-chat-form" class="fss-chat-input" autocomplete="off">
+    @Html.AntiForgeryToken()
+    <input type="text" id="fss-chat-text" maxlength="300" placeholder="Nhập câu hỏi của bạn..." aria-label="Nhập tin nhắn" />
+    <button type="submit" class="fss-chat-send" aria-label="Gửi"><i class="bi bi-send-fill"></i></button>
+  </form>
+</section>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/chatbot.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+@model QuickReplyGroup
+@* Một nhóm nút chọn nhanh: chip gợi ý (Kind = chip) hoặc một bước của trắc nghiệm onboarding (Kind = quiz) *@
+<div class="fss-chat-group @(Model.Kind == "chip" ? "is-chips" : "is-quiz")" data-kind="@Model.Kind">
+  @if (!string.IsNullOrEmpty(Model.Title))
+  {
+    <div class="fss-chat-quiz-title">@Model.Title</div>
+  }
+  <div class="fss-chat-options">
+    @foreach (var o in Model.Options)
+    {
+      if (Model.Kind == "chip")
+      {
+        <button type="button" class="fss-chat-chip" data-chip="@o.Value">@o.Label</button>
+      }
+      else
+      {
+        <button type="button" class="fss-chat-quick" data-step="@Model.Step" data-answer="@o.Value">@o.Label</button>
+      }
+    }
+  </div>
+</div>

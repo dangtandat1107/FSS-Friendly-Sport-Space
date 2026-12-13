@@ -20,6 +20,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<BookingItem> BookingItems => Set<BookingItem>();
     public DbSet<Promotion> Promotions => Set<Promotion>();
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
+    public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
+    public DbSet<WorkoutFeedback> WorkoutFeedback => Set<WorkoutFeedback>();
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -133,6 +136,30 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         });
 
         b.Entity<Promotion>(e => e.Property(x => x.Name).HasMaxLength(100).IsRequired());
+
+        // Trợ lý AI tư vấn chọn môn
+        b.Entity<UserPreferences>(e =>
+        {
+            e.HasKey(x => x.UserId);
+            e.HasOne(x => x.User).WithOne().HasForeignKey<UserPreferences>(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<WorkoutFeedback>(e =>
+        {
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasOne(x => x.Booking).WithMany().HasForeignKey(x => x.BookingId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.BookingId).IsUnique();   // mỗi lịch đặt chỉ có một phản hồi mức độ
+            e.HasIndex(x => x.UserId);
+        });
+
+        b.Entity<ChatMessage>(e =>
+        {
+            e.Property(x => x.Content).HasMaxLength(1000).IsRequired();
+            e.Property(x => x.Intent).HasMaxLength(50);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.SetNull);   // khách vãng lai: UserId null
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+        });
 
         b.Entity<IncidentLog>(e =>
         {
