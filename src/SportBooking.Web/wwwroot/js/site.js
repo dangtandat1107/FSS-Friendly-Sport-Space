@@ -111,7 +111,7 @@
     setInterval(pollReviews, 15000);
   }
 
-  // Chủ sân: cứ 15 giây hỏi server có lịch mới được đặt và thanh toán không và hiện toast (bấm vào để mở trang Duyệt lịch)
+  // Chủ sân: cứ 15 giây hỏi server có lịch mới được đặt và thanh toán không và hiện toast (bấm vào để mở trang Quản lý đặt sân)
   var bookingUrl = toastRoot && toastRoot.getAttribute('data-booking-poll');
   if (bookingUrl) {
     var BOOKING_SEEN_KEY = 'fss-booking-seen';

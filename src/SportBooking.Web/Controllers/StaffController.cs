@@ -10,7 +10,7 @@ using SportBooking.Web.Services;
 using SportBooking.Web.ViewModels;
 namespace SportBooking.Web.Controllers;
 
-// Chủ sân tạo và quản lý nhân viên cho các sân của mình. Nhân viên chỉ xử lý sự cố, không có quyền duyệt lịch, thanh toán hay quản lý sân.
+// Chủ sân tạo và quản lý nhân viên cho các sân của mình. Nhân viên chỉ xử lý sự cố, không có quyền xem danh sách đặt sân, thanh toán hay quản lý sân.
 [Authorize(Roles = "Owner,Admin")]
 public class StaffController : Controller
 {

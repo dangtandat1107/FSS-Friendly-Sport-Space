@@ -197,13 +197,36 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(My));
     }
 
-    // ---------- Chủ sân xem và xử lý lịch ----------
+    // ---------- Quản lý đặt sân (Chủ sân / Admin) ----------
+    // Thanh toán đã tự động xác nhận nên trang này chủ yếu để theo dõi. status: confirmed | cancelled | holding; q: tên khách, tên sân hoặc mã sân
     [Authorize(Roles = "Owner,Admin")]
-    public async Task<IActionResult> Manage()
+    public async Task<IActionResult> Manage(string? status, string? q)
     {
-        var q = _db.Bookings.AsNoTracking().Include(b => b.Court).Include(b => b.Customer).Include(b => b.Payments).AsQueryable();
-        if (!User.IsInRole("Admin")) q = q.Where(b => b.Court!.OwnerId == UserId);
-        return View(await q.OrderByDescending(b => b.StartTime).ToListAsync());
+        var query = _db.Bookings.AsNoTracking().Include(b => b.Court).Include(b => b.Customer).Include(b => b.Payments).AsQueryable();
+        if (!User.IsInRole("Admin")) query = query.Where(b => b.Court!.OwnerId == UserId);
+
+        var now = DateTime.Now;
+        switch (status)
+        {
+            case "confirmed": query = query.Where(b => b.Status == BookingStatus.Confirmed); break;
+            case "cancelled": query = query.Where(b => b.Status == BookingStatus.Cancelled); break;
+            case "holding":   // còn trong thời gian giữ chỗ (hoặc dữ liệu cũ đang chờ xác nhận thủ công)
+                query = query.Where(b => b.Status == BookingStatus.Pending
+                    && (b.ExpiresAt == null || b.ExpiresAt > now || b.Payments.Any(p => p.Status == PaymentStatus.AwaitingConfirmation)));
+                break;
+            default: status = null; break;   // giá trị lạ coi như "Tất cả"
+        }
+
+        q = q?.Trim();
+        if (!string.IsNullOrEmpty(q))
+        {
+            var isId = int.TryParse(q, out var courtId);
+            query = query.Where(b => b.Customer!.FullName.Contains(q) || b.Court!.Name.Contains(q) || (isId && b.CourtId == courtId));
+        }
+
+        ViewData["Status"] = status;
+        ViewData["Q"] = q;
+        return View(await query.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id).ToListAsync());   // mới đặt nằm trên
     }
 
     [Authorize(Roles = "Owner,Admin"), HttpPost, ValidateAntiForgeryToken]
