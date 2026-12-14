@@ -158,7 +158,7 @@ public class CourtsController : Controller
     // có [Authorize(Roles = "Customer")] trên cả lớp, nếu thêm [Authorize] ở action thì hai điều kiện cùng áp dụng và không ai vào được.
     // Quyền dùng chung CanViewDashboardAsync: Admin, Chủ sân của sân này, hoặc Nhân viên đang được giao sân này. Không đủ quyền thì 404 như Reviews
     [Authorize(Roles = "Owner,Staff,Admin"), HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Respond(int reviewId, string? response)
+    public async Task<IActionResult> Respond(int reviewId, string? response, string? returnTo)
     {
         var review = await _db.Reviews.Include(r => r.Court).FirstOrDefaultAsync(r => r.Id == reviewId);
         if (review == null || !await CanViewDashboardAsync(review.Court!)) return NotFound();
@@ -174,6 +174,8 @@ public class CourtsController : Controller
             await _db.SaveChangesAsync();
             TempData["Toast"] = "Đã gửi phản hồi";
         }
+        // Gửi từ tab "Đánh giá gần đây" của trang Quản lý sân thì quay về đúng tab đó. Chỉ nhận giá trị cố định "manage", không nhận URL tùy ý (tránh open redirect)
+        if (returnTo == "manage") return RedirectToAction(nameof(Manage), new { tab = "reviews" });
         return RedirectToAction(nameof(Reviews), new { id = review.CourtId });
     }
 
@@ -273,13 +275,13 @@ public class CourtsController : Controller
         return DateTime.Now > lastSlotStart ? DateTime.Today.AddDays(1) : DateTime.Today;
     }
 
-    // ---------- Chủ sân / Admin ----------
-    [Authorize(Roles = "Owner,Admin")]
-    public async Task<IActionResult> Manage()
+    // ---------- Chủ sân / Nhân viên / Admin ----------
+    // Trang Quản lý sân có 2 tab: "Sân của tôi" và "Đánh giá gần đây" (gom đánh giá của mọi sân mình có quyền).
+    // Staff chỉ xem sân được giao; các nút Thêm/Sửa/Bảo trì bị ẩn ở View và các action đó vẫn chỉ cho Owner,Admin
+    [Authorize(Roles = "Owner,Staff,Admin")]
+    public async Task<IActionResult> Manage(string? tab, int? courtId, bool unanswered = false)
     {
-        var q = _db.Courts.AsNoTracking().AsQueryable();
-        if (!User.IsInRole("Admin")) q = q.Where(c => c.OwnerId == UserId);
-        var courts = await q.OrderBy(c => c.Name).ToListAsync();
+        var courts = await ManageableCourts().AsNoTracking().OrderBy(c => c.Name).ToListAsync();
 
         // Số sự cố cơ sở vật chất chưa xử lý của từng sân, để chủ sân thấy cảnh báo và cân nhắc chuyển sân sang bảo trì
         var ids = courts.Select(c => c.Id).ToList();
@@ -289,7 +291,35 @@ public class CourtsController : Controller
                       || i.Status == IncidentStatus.InProgress || i.Status == IncidentStatus.Escalated))
             .GroupBy(i => i.CourtId).Select(g => new { g.Key, N = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.N);
-        return View(courts);
+
+        // Đánh giá: chỉ lấy từ các sân trong "ids" (đã lọc theo quyền ở ManageableCourts) nên không thể lộ review sân khác.
+        // courtId lạ trên URL (sân không thuộc quyền) bị bỏ, không lọc theo nó
+        if (courtId != null && !ids.Contains(courtId.Value)) courtId = null;
+        var reviewQ = _db.Reviews.AsNoTracking().Where(r => ids.Contains(r.CourtId));
+
+        // Badge trên tab: đánh giá mới trong 24 giờ mà chưa ai phản hồi (tính trên mọi sân, không phụ thuộc bộ lọc)
+        var since = DateTime.Now.AddHours(-24);
+        var newUnanswered = await reviewQ.CountAsync(r => r.CreatedAt >= since && string.IsNullOrEmpty(r.OwnerResponse));
+
+        if (courtId != null) reviewQ = reviewQ.Where(r => r.CourtId == courtId);
+        if (unanswered) reviewQ = reviewQ.Where(r => string.IsNullOrEmpty(r.OwnerResponse));
+
+        var recent = await reviewQ.OrderByDescending(r => r.CreatedAt).Take(30)
+            .Select(r => new ReviewSummaryVm
+            {
+                ReviewId = r.Id, CourtId = r.CourtId, CourtName = r.Court!.Name, SportType = r.Court!.SportType,
+                CustomerName = r.Customer != null ? r.Customer.FullName : "Khách",
+                Rating = r.Rating, Comment = r.Comment, CreatedAt = r.CreatedAt,
+                OwnerResponse = r.OwnerResponse, OwnerResponseAt = r.OwnerResponseAt, OwnerResponseRole = r.OwnerResponseRole
+            }).ToListAsync();
+
+        return View(new CourtManageVm
+        {
+            Courts = courts, RecentReviews = recent,
+            Tab = tab == "reviews" ? "reviews" : "courts",
+            CourtId = courtId, OnlyUnanswered = unanswered, NewUnansweredCount = newUnanswered,
+            CanEditCourts = User.IsInRole("Owner") || User.IsInRole("Admin")
+        });
     }
 
     [Authorize(Roles = "Owner,Admin")]
@@ -382,6 +412,18 @@ public class CourtsController : Controller
         return User.IsInRole("Admin")
             || (User.IsInRole("Owner") && court.OwnerId == UserId)
             || (User.IsInRole("Staff") && await _db.Staffs.AnyAsync(s => s.UserId == UserId && s.CourtId == court.Id && s.IsActive));
+    }
+
+    // Tập sân người dùng được xem/quản lý, cùng quy tắc với CanViewDashboardAsync nhưng dạng truy vấn cho cả danh sách:
+    // Admin = tất cả; Owner = sân có OwnerId là mình; Staff = sân được giao và còn IsActive
+    private IQueryable<Court> ManageableCourts()
+    {
+        if (User.IsInRole("Admin")) return _db.Courts;
+        var isOwner = User.IsInRole("Owner");
+        var isStaff = User.IsInRole("Staff");
+        var uid = UserId;
+        return _db.Courts.Where(c => (isOwner && c.OwnerId == uid)
+            || (isStaff && _db.Staffs.Any(s => s.UserId == uid && s.CourtId == c.Id && s.IsActive)));
     }
 
     private Task<Court?> FindManageable(int id) =>

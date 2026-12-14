@@ -1,16 +1,32 @@
 @inject SportBooking.Web.Services.IImageStore Images
-@model List<Court>
+@model CourtManageVm
 @{
     ViewData["Title"] = "Quản lý sân";
     var openFacility = ViewData["OpenFacility"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var onReviews = Model.Tab == "reviews";
 }
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h3 class="mb-0">Quản lý sân</h3>
-  <a class="btn btn-success" asp-action="Create">Thêm sân</a>
+  @if (Model.CanEditCourts) { <a class="btn btn-success" asp-action="Create">Thêm sân</a> }
 </div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link @(onReviews ? "" : "active")" data-bs-toggle="tab" data-bs-target="#tab-courts" type="button" role="tab">Sân của tôi</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link @(onReviews ? "active" : "")" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab">
+      Đánh giá gần đây
+      @if (Model.NewUnansweredCount > 0) { <span class="badge bg-danger ms-1" title="Đánh giá mới trong 24 giờ qua chưa phản hồi">@Model.NewUnansweredCount</span> }
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+<div class="tab-pane fade @(onReviews ? "" : "show active")" id="tab-courts" role="tabpanel">
 <table class="table align-middle">
   <tr><th></th><th>Sân</th><th>Môn và loại</th><th>Quận</th><th>Giá mỗi giờ</th><th>Trạng thái</th><th></th></tr>
-  @foreach (var c in Model)
+  @foreach (var c in Model.Courts)
   {
     var m = c.SportType.Meta();
     var image = Images.GetUrl("courts", c.Id.ToString()) ?? m.Image;
@@ -31,11 +47,81 @@
         }
       </td>
       <td class="text-end">
-        <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@c.Id">Sửa</a>
-        <form asp-action="ToggleStatus" asp-route-id="@c.Id" method="post" class="d-inline">
-          <button class="btn btn-sm btn-outline-secondary">@(c.Status == CourtStatus.Active ? "Chuyển sang bảo trì" : "Mở lại sân")</button>
-        </form>
+        @if (Model.CanEditCourts)
+        {
+          <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@c.Id">Sửa</a>
+          <form asp-action="ToggleStatus" asp-route-id="@c.Id" method="post" class="d-inline">
+            <button class="btn btn-sm btn-outline-secondary">@(c.Status == CourtStatus.Active ? "Chuyển sang bảo trì" : "Mở lại sân")</button>
+          </form>
+        }
+        else
+        {
+          <a class="btn btn-sm btn-outline-success" asp-action="Reviews" asp-route-id="@c.Id">📝 Xem đánh giá</a>
+        }
       </td>
     </tr>
   }
 </table>
+</div>
+
+@* ---------- Tab Đánh giá gần đây: gom đánh giá của mọi sân mình có quyền (đã lọc quyền ở Courts/Manage) ---------- *@
+<div class="tab-pane fade @(onReviews ? "show active" : "")" id="tab-reviews" role="tabpanel">
+  <form method="get" asp-action="Manage" class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <input type="hidden" name="tab" value="reviews" />
+    <select name="courtId" class="form-select form-select-sm w-auto" aria-label="Lọc theo sân" onchange="this.form.submit()">
+      <option value="">Tất cả sân</option>
+      @foreach (var c in Model.Courts)
+      {
+        <option value="@c.Id" selected="@(Model.CourtId == c.Id)">@c.Name</option>
+      }
+    </select>
+    <div class="form-check mb-0">
+      <input class="form-check-input" type="checkbox" name="unanswered" value="true" id="only-unanswered" @(Model.OnlyUnanswered ? "checked" : "") onchange="this.form.submit()" />
+      <label class="form-check-label" for="only-unanswered">Chỉ chưa phản hồi</label>
+    </div>
+    <noscript><button class="btn btn-sm btn-outline-success">Lọc</button></noscript>
+  </form>
+
+  @if (Model.RecentReviews.Count == 0)
+  {
+    <div class="panel-card p-3 text-muted">
+      @(Model.CourtId != null || Model.OnlyUnanswered ? "Không có đánh giá nào khớp bộ lọc." : "Chưa có đánh giá nào cho các sân của bạn.")
+    </div>
+  }
+  else
+  {
+    <div class="d-grid gap-2">
+      @foreach (var r in Model.RecentReviews)
+      {
+        var m = r.SportType.Meta();
+        var comment = r.Comment ?? "";
+        var cut = comment.Length > 120;
+        <div class="panel-card p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <span class="badge" style="background:@m.Color">@m.Label</span>
+              <a class="fw-semibold ms-1" asp-action="Details" asp-route-id="@r.CourtId" asp-route-view="calendar">@r.CourtName</a>
+              <span class="text-muted small ms-2">@r.CustomerName</span>
+            </div>
+            <span class="text-muted small" title="@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")">@r.CreatedAt.TimeAgo()</span>
+          </div>
+          <div class="rating-stars" aria-label="@r.Rating trên 5 sao">@(new string('★', r.Rating))<span class="off">@(new string('★', 5 - r.Rating))</span></div>
+          @if (comment.Length > 0) { <div class="mt-1">@(cut ? comment[..120] + "…" : comment)</div> }
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            @if (r.HasOwnerResponse) { <span class="badge bg-success">Đã phản hồi</span> }
+            else { <span class="badge bg-warning text-dark">Chưa phản hồi</span> }
+            <button class="btn btn-sm btn-outline-success" type="button" data-bs-toggle="collapse" data-bs-target="#rv-@r.ReviewId">@(r.HasOwnerResponse ? "Xem / sửa phản hồi" : "Phản hồi")</button>
+            <a class="btn btn-sm btn-link" asp-action="Reviews" asp-route-id="@r.CourtId">Tất cả đánh giá sân</a>
+          </div>
+          @* Form phản hồi dùng lại partial _ReviewResponse; Respond kiểm tra lại quyền theo sân của review (không tin dữ liệu từ form) *@
+          <div class="collapse" id="rv-@r.ReviewId">
+            @if (cut) { <div class="small mt-2" style="white-space:pre-line">@comment</div> }
+            <partial name="_ReviewResponse" model="@(new ReviewResponseVm { ReviewId = r.ReviewId, Text = r.OwnerResponse, At = r.OwnerResponseAt, Role = r.OwnerResponseRole, CanRespond = true, ReturnTo = "manage" })" />
+          </div>
+        </div>
+      }
+    </div>
+    <div class="small text-muted mt-2">Hiển thị tối đa 30 đánh giá mới nhất.</div>
+  }
+</div>
+</div>

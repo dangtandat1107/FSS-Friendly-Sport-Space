@@ -43,6 +43,35 @@ public class ReviewResponseVm
     public DateTime? At { get; set; }
     public string? Role { get; set; }     // "Owner" hoặc "Staff"
     public bool CanRespond { get; set; }
+    public string? ReturnTo { get; set; } // "manage" = sau khi gửi quay về tab Đánh giá của trang Quản lý sân; null = về trang Reviews của sân
+}
+
+// Trang Quản lý sân: danh sách sân + tab đánh giá gần đây của tất cả sân người dùng có quyền
+public class CourtManageVm
+{
+    public List<Court> Courts { get; set; } = new();
+    public List<ReviewSummaryVm> RecentReviews { get; set; } = new();   // tối đa 30 đánh giá mới nhất, đã áp bộ lọc
+    public string Tab { get; set; } = "courts";                          // "courts" hoặc "reviews": tab đang mở
+    public int? CourtId { get; set; }                                    // bộ lọc theo sân
+    public bool OnlyUnanswered { get; set; }                             // bộ lọc "Chỉ chưa phản hồi"
+    public int NewUnansweredCount { get; set; }                          // đánh giá mới <24 giờ chưa phản hồi (badge trên tab)
+    public bool CanEditCourts { get; set; }                              // Owner/Admin: hiện nút Thêm/Sửa/Bảo trì; Staff thì ẩn
+}
+
+public class ReviewSummaryVm
+{
+    public int ReviewId { get; set; }
+    public int CourtId { get; set; }
+    public string CourtName { get; set; } = "";
+    public SportType SportType { get; set; }                             // để hiện badge môn
+    public string CustomerName { get; set; } = "";
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string? OwnerResponse { get; set; }
+    public DateTime? OwnerResponseAt { get; set; }
+    public string? OwnerResponseRole { get; set; }
+    public bool HasOwnerResponse => !string.IsNullOrWhiteSpace(OwnerResponse);
 }
 
 public class CourtDashboardViewModel
