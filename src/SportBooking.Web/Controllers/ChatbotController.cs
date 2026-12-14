@@ -37,7 +37,7 @@ public class ChatbotController : Controller
         return PartialView("_ChatBotMessage", await _chat.ReplyAsync(UserId, message));
     }
 
-    // step: 1 đến 4, answer: giá trị của nút đã chọn. Đáp án được kiểm tra lại ở server, không tin dữ liệu client
+    // step: 1 đến 6 (câu 1-2 là chiều cao, cân nặng và được bỏ qua bằng answer = -1), answer: giá trị của nút đã chọn. Đáp án được kiểm tra lại ở server, không tin dữ liệu client
     [Authorize, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Onboard(int step, int answer)
     {

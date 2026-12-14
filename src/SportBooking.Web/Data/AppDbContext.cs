@@ -142,6 +142,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         b.Entity<UserPreferences>(e =>
         {
             e.HasKey(x => x.UserId);
+            e.Property(x => x.WeightKg).HasPrecision(5, 1);
             e.HasOne(x => x.User).WithOne().HasForeignKey<UserPreferences>(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 

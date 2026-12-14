@@ -52,6 +52,8 @@ public class UserPreferences
     public TrainingFrequency Frequency { get; set; } = TrainingFrequency.OnceWeek;
     public bool HasJointIssue { get; set; }               // khớp yếu hoặc chấn thương cũ
     public bool PrefersTeam { get; set; }                 // true: thích đồng đội, false: thích cá nhân
+    public int? HeightCm { get; set; }                    // chiều cao (cm), lấy giá trị giữa của khoảng khách chọn; null = khách bỏ qua. Chỉ để gợi ý, không hiển thị công khai
+    public decimal? WeightKg { get; set; }                // cân nặng (kg), cùng quy ước với HeightCm
     public DateTime? LastRecommendationAt { get; set; }
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }

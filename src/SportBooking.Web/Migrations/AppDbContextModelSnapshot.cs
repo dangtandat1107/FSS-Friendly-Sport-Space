@@ -853,6 +853,9 @@ namespace SportBooking.Web.Migrations
                     b.Property<bool>("HasJointIssue")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("HeightCm")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastRecommendationAt")
                         .HasColumnType("datetime2");
 
@@ -861,6 +864,10 @@ namespace SportBooking.Web.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
 
                     b.HasKey("UserId");
 

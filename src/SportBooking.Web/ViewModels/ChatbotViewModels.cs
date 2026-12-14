@@ -7,14 +7,15 @@ public record ChatLink(string Text, string Path);
 // Một dòng trong bảng giá
 public record PriceRow(string Sport, string Range, string Path);
 
-public record QuickOption(string Label, string Value);
+public record QuickOption(string Label, string Value, bool Skip = false);   // Skip: nút "Bỏ qua" của câu hỏi không bắt buộc
 
 // Một nhóm nút chọn nhanh. Kind = "chip": gợi ý khi chưa chat (gửi như tin nhắn); Kind = "quiz": một bước của trắc nghiệm onboarding
 public class QuickReplyGroup
 {
     public string Kind { get; set; } = "chip";
-    public int Step { get; set; }                       // chỉ dùng cho quiz (1 đến 4)
+    public int Step { get; set; }                       // chỉ dùng cho quiz (1 đến 6)
     public string? Title { get; set; }
+    public string? Note { get; set; }                   // dòng chú thích nhỏ dưới các nút (ví dụ quyền riêng tư)
     public List<QuickOption> Options { get; set; } = new();
 }
 

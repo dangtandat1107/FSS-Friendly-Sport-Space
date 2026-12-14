@@ -14,8 +14,12 @@
       }
       else
       {
-        <button type="button" class="fss-chat-quick" data-step="@Model.Step" data-answer="@o.Value">@o.Label</button>
+        <button type="button" class="fss-chat-quick@(o.Skip ? " fss-chat-skip" : "")" data-step="@Model.Step" data-answer="@o.Value">@o.Label</button>
       }
     }
   </div>
+  @if (!string.IsNullOrEmpty(Model.Note))
+  {
+    <div class="fss-chat-note">@Model.Note</div>
+  }
 </div>

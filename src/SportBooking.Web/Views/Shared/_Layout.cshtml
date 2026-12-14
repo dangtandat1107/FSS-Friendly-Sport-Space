@@ -152,6 +152,7 @@
   </header>
   <div class="fss-chat-disclaimer">Bạn đang trò chuyện với trợ lý AI. Thông tin có thể chưa chính xác, hãy kiểm tra trước khi quyết định.</div>
   <div id="fss-chat-body" class="fss-chat-body" aria-live="polite"></div>
+  <div id="fss-chat-chips" class="fss-chat-chiptray" hidden></div>   @* chip gợi ý nằm ở đây, sát ô nhập, tách khỏi bong bóng của bot *@
   <form id="fss-chat-form" class="fss-chat-input" autocomplete="off">
     @Html.AntiForgeryToken()
     <input type="text" id="fss-chat-text" maxlength="300" placeholder="Nhập câu hỏi của bạn..." aria-label="Nhập tin nhắn" />

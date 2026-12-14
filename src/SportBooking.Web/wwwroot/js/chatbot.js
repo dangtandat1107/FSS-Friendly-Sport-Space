@@ -8,6 +8,7 @@
   if (!fab || !panel) return;
 
   var body = document.getElementById('fss-chat-body');
+  var tray = document.getElementById('fss-chat-chips');   // khay chip gợi ý, nằm giữa vùng tin nhắn và ô nhập
   var form = document.getElementById('fss-chat-form');
   var input = document.getElementById('fss-chat-text');
   var closeBtn = document.getElementById('fss-chat-close');
@@ -60,9 +61,13 @@
   function addHtml(html) {
     var wrap = document.createElement('div');
     wrap.innerHTML = html;
+    // Chip gợi ý (Kind = chip) chuyển xuống khay sát ô nhập; nhóm trắc nghiệm vẫn nằm trong dòng tin nhắn
+    var chips = wrap.querySelector('.fss-chat-group.is-chips');
+    if (chips) { tray.innerHTML = ''; tray.appendChild(chips); tray.hidden = false; }
     while (wrap.firstChild) body.appendChild(wrap.firstChild);
     scrollDown();
   }
+  function clearChips() { tray.innerHTML = ''; tray.hidden = true; }
   function typing() {
     var d = document.createElement('div');
     d.className = 'fss-chat-msg bot fss-chat-typing';
@@ -74,6 +79,7 @@
   }
   // Khóa các nhóm nút cũ để không bấm lại câu trả lời đã qua
   function lockGroups() {
+    clearChips();   // đã gửi gì đó thì chip cũ hết tác dụng; chip mới (nếu có) đến cùng câu trả lời của bot
     var btns = body.querySelectorAll('.fss-chat-group:not(.used) button, .fss-chat-sos:not([disabled])');
     for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
     var groups = body.querySelectorAll('.fss-chat-group');
@@ -126,10 +132,14 @@
 
   form.addEventListener('submit', function (e) { e.preventDefault(); sendText(input.value); });
 
-  // Một chỗ lắng nghe cho mọi nút sinh ra sau này (chip, nút quiz, nút SOS)
-  body.addEventListener('click', function (e) {
+  // Chip nằm trong khay (ngoài vùng tin nhắn) nên cần một chỗ lắng nghe riêng
+  tray.addEventListener('click', function (e) {
     var chip = e.target.closest('.fss-chat-chip');
-    if (chip) { sendText(chip.getAttribute('data-chip')); return; }
+    if (chip) sendText(chip.getAttribute('data-chip'));
+  });
+
+  // Một chỗ lắng nghe cho mọi nút sinh ra sau này (nút quiz, nút SOS)
+  body.addEventListener('click', function (e) {
 
     var quick = e.target.closest('.fss-chat-quick');
     if (quick) {

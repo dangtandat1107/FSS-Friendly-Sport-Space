@@ -162,10 +162,16 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .fss-chat-link:hover { background: #16A34A; color: #fff; }
 [data-bs-theme="dark"] .fss-chat-prices td { border-bottom-color: #4B5563; }
 [data-bs-theme="dark"] .fss-chat-prices a { color: #4ADE80; }
-[data-bs-theme="dark"] .fss-chat-chip { background: #374151; color: #F3F4F6; }
-[data-bs-theme="dark"] .fss-chat-chip:hover { background: #4B5563; }
+/* FSS Chatbot chip v9 (dark) */
+[data-bs-theme="dark"] .fss-chat-chiptray { background: #1F2937; border-top-color: #374151; }
+[data-bs-theme="dark"] .fss-chat-chip { background: #1E293B; color: #A7F3D0; border-color: #16A34A; }
+[data-bs-theme="dark"] .fss-chat-chip:hover { background: #166534; color: #fff; }
+[data-bs-theme="dark"] .fss-chat-chip:focus-visible { outline-color: #A7F3D0; }
 [data-bs-theme="dark"] .fss-chat-quick { background: transparent; border-color: #16A34A; color: #4ADE80; }
 [data-bs-theme="dark"] .fss-chat-quick:hover { background: #16A34A; color: #fff; }
+[data-bs-theme="dark"] .fss-chat-skip { background: transparent; border-color: #6B7280; color: #9CA3AF; }
+[data-bs-theme="dark"] .fss-chat-skip:hover { background: #374151; color: #F3F4F6; }
+[data-bs-theme="dark"] .fss-chat-note { color: #9CA3AF; }
 [data-bs-theme="dark"] .fss-chat-input { background: #1F2937; border-top-color: #374151; }
 [data-bs-theme="dark"] .fss-chat-input input[type="text"] { background: #111827; color: #F3F4F6; border-color: #4B5563; }
 [data-bs-theme="dark"] .fss-chat-typing span { background: #9CA3AF; }
