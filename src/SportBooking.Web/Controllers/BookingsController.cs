@@ -52,16 +52,24 @@ public class BookingsController : Controller
 
         var stock = await _products.GetAvailableAsync(courtId);
         var streak = (await _streaks.GetStatsAsync(UserId)).CurrentStreak;   // lấy qua IStreakService để chuỗi luôn được làm mới
+
+        // Ngưỡng khuyến mãi chỉ để hộp thoại vẽ thanh tiến độ và nhãn; quà thật vẫn do PromotionService.QuoteAsync tính
+        var promos = await _db.Promotions.AsNoTracking().Where(p => p.IsActive && p.Reward > 0).OrderBy(p => p.Id).ToListAsync();
+        var bulk = promos.FirstOrDefault(p => p.Type == PromotionType.BulkQuantityGift);
+        var streakPromo = promos.FirstOrDefault(p => p.Type == PromotionType.StreakFreeWater);
+
         return Json(new OrderDrinksViewModel
         {
             CourtId = courtId,
             StreakDays = streak,
             MaxPerProduct = DrinkPolicy.MaxPerProduct,
+            BulkThreshold = bulk?.Condition ?? 0, BulkReward = bulk?.Reward ?? 0, StreakThreshold = streakPromo?.Condition ?? 0,
             Products = stock.Select(s => new ProductCardVm
             {
                 Id = s.Product.Id, Name = s.Product.Name, Description = s.Product.Description, Price = s.Product.Price,
-                Category = s.Product.Category.DisplayName(), Icon = DrinkPolicy.Icon(s.Product.Category),
-                ImageUrl = _images.GetUrl("products", s.Product.Id.ToString()),
+                Category = s.Product.Category.DisplayName(), CategoryKey = s.Product.Category.ToString(),
+                IsBottle = DrinkPolicy.IsBottle(s.Product.Category), Icon = DrinkPolicy.Icon(s.Product.Category),
+                ImageUrl = _images.GetUrl("products", s.Product.Id.ToString()) ?? s.Product.ImageUrl,   // ảnh tải lên ưu tiên hơn ảnh mẫu
                 Available = s.Available, MaxQty = Math.Min(DrinkPolicy.MaxPerProduct, s.Available)
             }).ToList()
         });

@@ -37,7 +37,7 @@ public class ProductsController : Controller
         return View(new ProductIndexVm
         {
             Courts = courts, Products = products,
-            ImageUrls = products.Select(p => (p.Id, Url: _images.GetUrl(ImageFolder, p.Id.ToString())))
+            ImageUrls = products.Select(p => (p.Id, Url: _images.GetUrl(ImageFolder, p.Id.ToString()) ?? p.ImageUrl))   // ảnh tải lên ưu tiên hơn ảnh mẫu
                 .Where(x => x.Url != null).ToDictionary(x => x.Id, x => x.Url!)
         });
     }
@@ -79,7 +79,7 @@ public class ProductsController : Controller
         return View("Form", new ProductFormVm
         {
             Id = p.Id, CourtId = p.CourtId, CourtName = p.Court?.Name, Name = p.Name, Description = p.Description, Price = p.Price,
-            Category = p.Category, Stock = p.Stock, IsActive = p.IsActive, ImageUrl = _images.GetUrl(ImageFolder, p.Id.ToString())
+            Category = p.Category, Stock = p.Stock, IsActive = p.IsActive, ImageUrl = _images.GetUrl(ImageFolder, p.Id.ToString()) ?? p.ImageUrl
         });
     }
 
@@ -92,7 +92,7 @@ public class ProductsController : Controller
         await ValidateImageAsync(vm);
         if (!ModelState.IsValid)
         {
-            vm.Id = p.Id; vm.CourtName = p.Court?.Name; vm.ImageUrl = _images.GetUrl(ImageFolder, p.Id.ToString());
+            vm.Id = p.Id; vm.CourtName = p.Court?.Name; vm.ImageUrl = _images.GetUrl(ImageFolder, p.Id.ToString()) ?? p.ImageUrl;
             return View("Form", vm);
         }
 

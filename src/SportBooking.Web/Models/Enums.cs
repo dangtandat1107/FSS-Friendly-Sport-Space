@@ -139,7 +139,9 @@ public enum ProductCategory
     [Display(Name = "Nước điện giải")] Electrolyte,
     [Display(Name = "Nước ngọt")] SoftDrink,
     [Display(Name = "Khăn lạnh")] Towel,
-    [Display(Name = "Phụ kiện")] Accessory
+    [Display(Name = "Phụ kiện")] Accessory,
+    [Display(Name = "Tăng lực & trà")] EnergyTea,   // thêm sau cùng để không đổi số nguyên của giá trị cũ
+    [Display(Name = "Ăn nhẹ")] Snack
 }
 
 // Trạng thái đơn nước đi kèm một lịch đặt (mỗi lịch có tối đa một đơn nước)

@@ -1,7 +1,7 @@
 namespace SportBooking.Web.Models;
 
-// Sản phẩm trong danh mục "Đồ uống & Phụ kiện" của một sân. Ảnh lưu theo mã sản phẩm trong wwwroot/uploads/products (xem ImageStore),
-// không có cột ảnh trong database giống ảnh sân và ảnh đại diện.
+// Sản phẩm trong danh mục "Đồ uống & Phụ kiện" của một sân. Ảnh do chủ sân tải lên lưu theo mã sản phẩm trong wwwroot/uploads/products (xem ImageStore)
+// và được ưu tiên hiển thị. ImageUrl là ảnh mẫu của sản phẩm seed (wwwroot/images/products), dùng khi chưa có ảnh tải lên. Cả hai chỉ để hiển thị.
 public class Product
 {
     public int Id { get; set; }
@@ -9,6 +9,7 @@ public class Product
     public string? Description { get; set; }
     public decimal Price { get; set; }
     public ProductCategory Category { get; set; }
+    public string? ImageUrl { get; set; }           // ảnh mẫu (đường dẫn trong wwwroot), null thì hiện hình minh họa theo loại
     public int CourtId { get; set; }
     public Court? Court { get; set; }
     public bool IsActive { get; set; } = true;      // tắt thì ẩn khỏi khách; sản phẩm đã từng được đặt chỉ ẩn chứ không xóa

@@ -14,7 +14,8 @@
     slotInfo: $('bk-slotinfo'), name: $('bk-name'), sport: $('bk-sport'), start: $('bk-start'), courtPrice: $('bk-court-price'),
     drinks: $('bk-drinks'), banners: $('bk-banners'), products: $('bk-products'), msg: $('bk-drinks-msg'),
     items: $('bk-items'), skip: $('bk-skip'), add: $('bk-add'), close: $('bk-close'),
-    sumCourt: $('bk-sum-court'), sumDrinks: $('bk-sum-drinks'), sumTotal: $('bk-sum-total'), gifts: $('bk-gifts')
+    sumCourt: $('bk-sum-court'), sumDrinks: $('bk-sum-drinks'), sumTotal: $('bk-sum-total'), gifts: $('bk-gifts'),
+    tabs: $('bk-tabs'), promo: $('bk-promo'), promoText: $('bk-promo-text'), promoTrack: $('bk-promo-track'), promoFill: $('bk-promo-fill')
   };
   var productsUrl = dlg.getAttribute('data-products-url');
   var quoteUrl = dlg.getAttribute('data-quote-url');
@@ -43,7 +44,8 @@
   function open(btn) {
     state = {
       courtId: +btn.dataset.court, pricePerHour: +btn.dataset.price, startMinute: +btn.dataset.start, slotMinutes: +btn.dataset.dur,
-      qty: {}, catalog: null, quote: null, seq: 0, timer: null, toasted: {}
+      qty: {}, catalog: null, quote: null, seq: 0, timer: null, toasted: {},
+      cards: {}, tabs: {}, activeTab: null   // cards: mã sản phẩm -> phần tử thẻ; tabs: mã nhóm -> nút tab
     };
 
     // Cho chọn thêm slot nếu các slot liền sau của cùng sân cũng còn trống (tối đa data-maxslots, tức tối đa 4 giờ)
@@ -69,6 +71,8 @@
     el.banners.innerHTML = '';
     el.msg.textContent = '';
     el.products.innerHTML = '';
+    el.tabs.innerHTML = '';
+    el.promo.hidden = true;
     el.products.appendChild(h('div', 'text-muted small', 'Đang tải danh sách đồ uống...'));
     el.drinks.hidden = false;
     el.add.hidden = false;
@@ -99,71 +103,191 @@
     });
   }
 
+  /* ---------- Tab danh mục ---------- */
+  // Mỗi tab gom một hoặc nhiều loại (CategoryKey là tên giá trị enum ProductCategory). Loại lạ chưa có tab thì rơi vào tab cuối
+  var GROUPS = [
+    { key: 'Water', label: 'Nước suối', cats: ['Water'] },
+    { key: 'Electrolyte', label: 'Bù điện giải', cats: ['Electrolyte'] },
+    { key: 'EnergyTea', label: 'Tăng lực & trà', cats: ['EnergyTea'] },
+    { key: 'SoftDrink', label: 'Nước ngọt', cats: ['SoftDrink'] },
+    { key: 'Snack', label: 'Ăn nhẹ', cats: ['Snack'] },
+    { key: 'Accessory', label: 'Phụ kiện', cats: ['Towel', 'Accessory'] }
+  ];
+  function groupOf(p) {
+    for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].cats.indexOf(p.categoryKey) >= 0) return GROUPS[i];
+    return GROUPS[GROUPS.length - 1];
+  }
+
+  // Hình minh họa khi chưa có ảnh (hoặc ảnh lỗi). Chuỗi SVG cố định trong mã nguồn, không lấy từ server nên chèn bằng innerHTML là an toàn.
+  // Màu nền và màu nét theo loại nằm trong courts.css (.cat-Water, ...).
+  var SVG_OPEN = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var BOTTLE = '<rect x="19" y="4" width="10" height="5" rx="1.5"/><path d="M20 9v4l-4 5v22a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V18l-4-5V9"/>';
+  var SVGS = {
+    Water: SVG_OPEN + BOTTLE + '<path d="M16 28c2.7-2 5.3 2 8 0s5.3-2 8 0"/></svg>',                                   // chai nước
+    Electrolyte: SVG_OPEN + BOTTLE + '<path d="M25 23l-5 8h4l-1 6 5-8h-4z"/></svg>',                                   // chai có tia điện
+    EnergyTea: SVG_OPEN + '<rect x="15" y="10" width="18" height="31" rx="3"/><path d="M21 10V7h6v3M15 16h18M15 35h18M25 20l-4 6h3l-1 5 4-6h-3z"/></svg>',   // lon tăng lực
+    SoftDrink: SVG_OPEN + '<path d="M14 16h20l-2.5 24a2 2 0 0 1-2 1.8h-11a2 2 0 0 1-2-1.8z"/><path d="M12 16h24M26 16l3-9h5M17 25h14"/></svg>',               // ly + ống hút
+    Snack: SVG_OPEN + '<path d="M13 11c-2 15 6 27 25 27 2 0 3-2 1-3-12-1-17-9-17-21z"/><path d="M13 11l3-4M20 14c1 8 5 14 12 17"/></svg>',                  // chuối
+    Towel: SVG_OPEN + '<rect x="8" y="17" width="32" height="15" rx="4"/><path d="M8 23h32M8 27h32M14 12v-3M24 12V8M34 12V9"/></svg>',                     // khăn lạnh
+    Accessory: SVG_OPEN + '<path d="M12 17h24l-2 24H14z"/><path d="M18 21v-6a6 6 0 0 1 12 0v6"/></svg>'                                                    // túi phụ kiện
+  };
+  function placeholder(media, p) {
+    var key = SVGS[p.categoryKey] ? p.categoryKey : 'Accessory';
+    media.className = 'drink-img cat-' + key;
+    media.innerHTML = SVGS[key];
+  }
+
   function renderProducts(data) {
     el.products.innerHTML = '';
+    el.tabs.innerHTML = '';
+    state.cards = {}; state.tabs = {};
     // Sân chưa có sản phẩm: ẩn phần đồ uống, nút đổi thành "Xác nhận đặt sân"
     if (!data.products.length) {
       el.drinks.hidden = true;
       el.add.hidden = true;
       el.skip.textContent = 'Xác nhận đặt sân';
+      updatePromo();
       return;
     }
-    data.products.forEach(function (p) { el.products.appendChild(card(p)); });
+
+    // Nhãn "Streak tặng nước" chỉ gắn trên nước suối rẻ nhất còn hàng (đúng món PromotionService sẽ tặng); chỉ để hiển thị
+    var streakId = null;
+    if (data.streakThreshold > 0 && data.streakDays >= data.streakThreshold) {
+      data.products.filter(function (p) { return p.categoryKey === 'Water' && p.available > 0; })
+        .sort(function (a, b) { return a.price - b.price; })
+        .slice(0, 1).forEach(function (p) { streakId = p.id; });
+    }
+    data.products.forEach(function (p) {
+      var c = card(p, data, p.id === streakId);
+      state.cards[p.id] = c;
+      el.products.appendChild(c.root);
+    });
+
+    GROUPS.filter(function (g) { return data.products.some(function (p) { return groupOf(p) === g; }); }).forEach(function (g) {
+      var t = h('button', 'drink-tab'); t.type = 'button'; t.setAttribute('role', 'tab');
+      t.appendChild(h('span', null, g.label));
+      var n = h('span', 'tab-count', '0'); n.hidden = true; t.appendChild(n);
+      t.addEventListener('click', function () { selectTab(g.key); });
+      el.tabs.appendChild(t);
+      state.tabs[g.key] = { btn: t, count: n, group: g };
+    });
+    var first = GROUPS.filter(function (g) { return state.tabs[g.key]; })[0];
+    selectTab(first.key);
     updateAddButton();
+    updatePromo();
   }
 
-  // Một thẻ sản phẩm: hình, tên, giá, tồn kho và nút - / +
-  function card(p) {
+  // Bấm tab chỉ ẩn/hiện thẻ bằng thuộc tính hidden, không tải lại; số lượng đã chọn nằm trong state nên đổi tab không mất
+  function selectTab(key) {
+    state.activeTab = key;
+    Object.keys(state.tabs).forEach(function (k) {
+      var on = k === key;
+      state.tabs[k].btn.classList.toggle('active', on);
+      state.tabs[k].btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    state.catalog.products.forEach(function (p) { state.cards[p.id].root.hidden = groupOf(p).key !== key; });
+    if (state.tabs[key].btn.scrollIntoView) state.tabs[key].btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // tab dài trên điện thoại vẫn thấy tab đang chọn
+  }
+
+  // Số món đã chọn trên mỗi tab (hiện ở góc tab để khách biết món đã chọn nằm tab nào)
+  function updateTabCounts() {
+    var sums = {};
+    state.catalog.products.forEach(function (p) {
+      var k = groupOf(p).key; sums[k] = (sums[k] || 0) + (state.qty[p.id] || 0);
+    });
+    Object.keys(state.tabs).forEach(function (k) {
+      var n = sums[k] || 0;
+      state.tabs[k].count.textContent = n; state.tabs[k].count.hidden = n === 0;
+    });
+  }
+
+  // Một thẻ ngang: ảnh 64x64 | tên, mô tả, giá | nút "+" (bấm xong bung cụm "- n +")
+  function card(p, data, streakBadge) {
     var soldOut = p.available <= 0;
-    var c = h('div', 'drink-card' + (soldOut ? ' soldout' : ''));
-    c.dataset.id = p.id;
+    var root = h('div', 'drink-card' + (soldOut ? ' soldout' : ''));
+    root.dataset.id = p.id;
 
-    var img = h('div', 'drink-img');
+    // Nhãn khuyến mãi nổi trên thẻ (chỉ hiển thị; quà thật do server tính)
+    var badges = h('div', 'drink-badges');
+    if (p.isBottle && data.bulkThreshold > 0) badges.appendChild(h('span', 'drink-badge bulk', 'Mua ' + data.bulkThreshold + ' tặng ' + data.bulkReward));
+    if (streakBadge) badges.appendChild(h('span', 'drink-badge streak', 'Streak tặng nước'));
+    if (badges.childNodes.length) root.appendChild(badges);
+
+    var media = h('div', 'drink-img');
     if (p.imageUrl) {
-      var i = document.createElement('img');
-      i.src = p.imageUrl; i.alt = p.name; i.loading = 'lazy';
-      img.appendChild(i);
-    } else {
-      // icon dạng "bi-xxx" là Bootstrap Icons (vẽ bằng thẻ <i>), còn lại là emoji (chèn như chữ)
-      if (/^bi-/.test(p.icon)) {
-        var bi = document.createElement('i');
-        bi.className = 'bi ' + p.icon + ' drink-icon';
-        bi.setAttribute('aria-hidden', 'true');
-        img.appendChild(bi);
-      } else img.appendChild(h('span', 'drink-icon', p.icon));
-    }
-    c.appendChild(img);
+      var im = document.createElement('img');
+      im.alt = p.name; im.loading = 'lazy';
+      im.addEventListener('error', function () { media.innerHTML = ''; placeholder(media, p); });   // ảnh thiếu hoặc lỗi: hiện hình minh họa, không vỡ bố cục
+      im.src = p.imageUrl;
+      media.appendChild(im);
+    } else placeholder(media, p);
+    root.appendChild(media);
 
-    c.appendChild(h('div', 'drink-name', p.name));
-    c.appendChild(h('div', 'drink-price', money(p.price)));
-    c.appendChild(h('div', 'drink-stock' + (soldOut ? ' out' : p.available <= 5 ? ' low' : ''),
-      soldOut ? 'Hết hàng' : p.available <= 5 ? 'Chỉ còn ' + p.available : 'Còn ' + p.available));
+    var info = h('div', 'drink-info');
+    info.appendChild(h('div', 'drink-name', p.name));
+    if (p.description) info.appendChild(h('div', 'drink-desc', p.description));
+    var meta = h('div', 'drink-meta');
+    meta.appendChild(h('span', 'drink-price', money(p.price)));
+    if (soldOut || p.available <= 5) meta.appendChild(h('span', 'drink-stock ' + (soldOut ? 'out' : 'low'), soldOut ? 'Hết hàng' : 'Chỉ còn ' + p.available));
+    info.appendChild(meta);
+    root.appendChild(info);
 
-    var q = h('div', 'qty');
+    var act = h('div', 'drink-act');
+    var add = h('button', 'add-btn', '+'); add.type = 'button';
+    add.setAttribute('aria-label', 'Thêm ' + p.name); add.disabled = soldOut;
+    var q = h('div', 'qty'); q.hidden = true;
     var minus = h('button', 'qty-btn', '−'); minus.type = 'button'; minus.setAttribute('aria-label', 'Giảm số lượng ' + p.name);
     var val = h('span', 'qty-val', '0'); val.setAttribute('aria-live', 'polite');
-    var plus = h('button', 'qty-btn', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Tăng số lượng ' + p.name);
-    minus.disabled = true;
-    plus.disabled = soldOut;   // hết hàng thì khóa nút
-    minus.addEventListener('click', function () { change(p, -1, minus, plus, val); });
-    plus.addEventListener('click', function () { change(p, +1, minus, plus, val); });
+    var plus = h('button', 'qty-btn plus', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Tăng số lượng ' + p.name);
     q.appendChild(minus); q.appendChild(val); q.appendChild(plus);
-    c.appendChild(q);
+    act.appendChild(add); act.appendChild(q);
+    root.appendChild(act);
+
+    var c = { root: root, add: add, qty: q, minus: minus, plus: plus, val: val };
+    add.addEventListener('click', function () { setQty(p, 1); });
+    minus.addEventListener('click', function () { setQty(p, (state.qty[p.id] || 0) - 1); });
+    plus.addEventListener('click', function () { setQty(p, (state.qty[p.id] || 0) + 1); });
     return c;
   }
 
-  function change(p, delta, minus, plus, val) {
+  function setQty(p, want) {
     var cur = state.qty[p.id] || 0;
-    var next = Math.max(0, Math.min(p.maxQty, cur + delta));   // không vượt tồn kho hay giới hạn mỗi đơn
+    var next = Math.max(0, Math.min(p.maxQty, want));   // không vượt tồn kho hay giới hạn mỗi đơn
     if (next === cur) return;
     state.qty[p.id] = next;
-    val.textContent = next;
-    minus.disabled = next === 0;
-    plus.disabled = next >= p.maxQty;
+
+    var c = state.cards[p.id];
+    c.val.textContent = next;
+    c.add.hidden = next > 0;
+    c.qty.hidden = next === 0;
+    c.plus.disabled = next >= p.maxQty;
+    c.root.classList.toggle('in-cart', next > 0);
+    if (next > 0 && cur === 0) c.plus.focus();   // vừa bung cụm "- n +": giữ tiêu điểm cho người dùng bàn phím
+
     state.quote = null;   // số liệu cũ không còn đúng, hiện tạm tính cho tới khi server trả lời
     refreshSummary();
     updateAddButton();
+    updateTabCounts();
+    updatePromo();
     scheduleQuote(250);
+  }
+
+  // Thanh tiến độ "mua X chai tặng Y". Đếm đúng như PromotionService: chỉ tính các loại là "chai" (isBottle). Cập nhật ngay khi đổi số lượng;
+  // món quà cụ thể vẫn do server trả về và hiện ở dòng "Tặng ..." bên dưới
+  function updatePromo() {
+    var T = state && state.catalog ? state.catalog.bulkThreshold : 0;
+    var R = state && state.catalog ? state.catalog.bulkReward : 0;
+    if (!T || !R || el.drinks.hidden) { el.promo.hidden = true; return; }
+    var n = 0;
+    state.catalog.products.forEach(function (p) { if (p.isBottle) n += state.qty[p.id] || 0; });
+    var done = n >= T, pct = Math.min(100, Math.round(n * 100 / T));
+    el.promo.hidden = false;
+    el.promo.classList.toggle('done', done);
+    el.promoFill.style.width = pct + '%';
+    el.promoTrack.setAttribute('aria-valuenow', pct);
+    el.promoText.textContent = done
+      ? 'Đủ ' + T + ' chai: bạn được tặng ' + R + ' chai miễn phí (chai rẻ nhất trong đơn).'
+      : 'Thêm ' + (T - n) + ' chai nữa để được tặng ' + R + ' chai miễn phí (' + n + '/' + T + ').';
   }
 
   /* ---------- Tính tiền ---------- */

@@ -10,17 +10,19 @@ public static class DrinkPolicy
     public const int MaxLines = 8;           // tối đa số loại sản phẩm khác nhau trong một đơn
     public const int NoShowAfterHours = 2;   // sau giờ kết thúc buổi chơi bao lâu mà chưa giao thì đánh dấu "Không nhận hàng"
 
-    // Các loại tính là "chai" khi xét khuyến mãi mua nhiều (khăn lạnh và phụ kiện không tính)
-    public static bool IsBottle(ProductCategory c) => c is ProductCategory.Water or ProductCategory.Electrolyte or ProductCategory.SoftDrink;
+    // Các loại tính là "chai" khi xét khuyến mãi mua nhiều (đồ ăn nhẹ, khăn lạnh và phụ kiện không tính)
+    public static bool IsBottle(ProductCategory c) => c is ProductCategory.Water or ProductCategory.Electrolyte or ProductCategory.SoftDrink or ProductCategory.EnergyTea;
 
-    // Biểu tượng dùng khi sản phẩm chưa có ảnh. Giá trị bắt đầu bằng "bi-" là tên icon Bootstrap Icons, còn lại là emoji
+    // Biểu tượng dùng khi sản phẩm chưa có ảnh (tên icon Bootstrap Icons). Hộp thoại đặt nước tự vẽ hình minh họa theo loại bằng JavaScript
     public static string Icon(ProductCategory c) => c switch
     {
-        ProductCategory.Water => "💧",
-        ProductCategory.Electrolyte => "⚡",
-        ProductCategory.SoftDrink => "🥤",
+        ProductCategory.Water => "bi-droplet",
+        ProductCategory.Electrolyte => "bi-lightning-charge",
+        ProductCategory.SoftDrink => "bi-cup-straw",
+        ProductCategory.EnergyTea => "bi-lightning",
+        ProductCategory.Snack => "bi-basket",
         ProductCategory.Towel => "bi-snow",   // khăn lạnh: bông tuyết, tránh emoji cuộn giấy vệ sinh
-        _ => "🎽"
+        _ => "bi-bag"
     };
 }
 

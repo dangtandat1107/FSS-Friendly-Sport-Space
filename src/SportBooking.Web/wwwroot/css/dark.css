@@ -89,12 +89,32 @@ html[data-bs-theme="dark"] {
 
 /* Đồ uống kèm đơn */
 [data-bs-theme="dark"] .book-dialog.drinks-dialog { background: var(--surface); color: var(--ink); }
-[data-bs-theme="dark"] .drink-card,
 [data-bs-theme="dark"] .drink-order-card,
 [data-bs-theme="dark"] .bk-foot { background: var(--surface); color: var(--ink); }
-[data-bs-theme="dark"] .drink-price { color: var(--accent-text); }
-[data-bs-theme="dark"] .qty-btn { color: var(--accent-text); }
-[data-bs-theme="dark"] .qty-btn:hover:not(:disabled) { color: #fff; }
+[data-bs-theme="dark"] .drink-tabs { background: var(--surface); }
+[data-bs-theme="dark"] .drink-tab { background: #1E293B; border-color: #334155; color: #e2e8f0; }
+[data-bs-theme="dark"] .drink-tab:hover { border-color: #C5E84D; }
+[data-bs-theme="dark"] .drink-tab.active { background: #C5E84D; border-color: #C5E84D; color: #113E2B; }
+[data-bs-theme="dark"] .tab-count { background: #C5E84D; color: #113E2B; }
+[data-bs-theme="dark"] .drink-tab.active .tab-count { background: #113E2B; color: #C5E84D; }
+[data-bs-theme="dark"] .drink-card { background: #1E293B; color: #f1f5f9; border-color: #334155; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+[data-bs-theme="dark"] .drink-card.in-cart { border-color: #C5E84D; box-shadow: 0 0 0 1px rgba(197, 232, 77, .6); }
+[data-bs-theme="dark"] .drink-desc, [data-bs-theme="dark"] .drink-stock { color: #94a3b8; }
+[data-bs-theme="dark"] .drink-price { color: #C5E84D; }
+[data-bs-theme="dark"] .add-btn:disabled { background: #334155; color: #64748b; }
+[data-bs-theme="dark"] .qty-btn { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+[data-bs-theme="dark"] .qty-btn.plus { background: #C5E84D; border-color: #C5E84D; color: #113E2B; }
+[data-bs-theme="dark"] .qty-btn:hover:not(:disabled) { border-color: #C5E84D; }
+[data-bs-theme="dark"] .add-btn:focus-visible, [data-bs-theme="dark"] .qty-btn:focus-visible, [data-bs-theme="dark"] .drink-tab:focus-visible { outline-color: #C5E84D; }
+[data-bs-theme="dark"] .cat-Water { background: #0c4a6e; color: #7dd3fc; }
+[data-bs-theme="dark"] .cat-Electrolyte { background: #134e4a; color: #5eead4; }
+[data-bs-theme="dark"] .cat-EnergyTea { background: #78350f; color: #fcd34d; }
+[data-bs-theme="dark"] .cat-SoftDrink { background: #7f1d1d; color: #fca5a5; }
+[data-bs-theme="dark"] .cat-Snack { background: #713f12; color: #fde047; }
+[data-bs-theme="dark"] .cat-Towel { background: #312e81; color: #a5b4fc; }
+[data-bs-theme="dark"] .cat-Accessory { background: #334155; color: #cbd5e1; }
+[data-bs-theme="dark"] .promo-progress-track { background: #334155; }
+[data-bs-theme="dark"] .promo-progress.done .promo-progress-text { color: #8ce0ad; }
 [data-bs-theme="dark"] .drink-stock.low { color: #ffa94d; }
 [data-bs-theme="dark"] .drink-stock.out { color: #ff8787; }
 [data-bs-theme="dark"] .promo-bulk { background: #1f5c3d; color: #c4f3d8; }

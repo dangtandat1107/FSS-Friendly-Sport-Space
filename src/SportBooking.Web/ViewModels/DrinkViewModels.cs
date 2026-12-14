@@ -27,6 +27,8 @@ public class ProductCardVm
     public string? Description { get; set; }
     public decimal Price { get; set; }
     public string Category { get; set; } = "";
+    public string CategoryKey { get; set; } = ""; // tên giá trị enum (Water, EnergyTea...), JavaScript dùng để chia tab và chọn hình minh họa
+    public bool IsBottle { get; set; }            // có tính vào khuyến mãi mua nhiều không (cùng DrinkPolicy.IsBottle với server)
     public string Icon { get; set; } = "";        // hiện khi chưa có ảnh
     public string? ImageUrl { get; set; }
     public int Available { get; set; }            // số còn có thể đặt (0 thì hiện "Hết hàng")
@@ -57,6 +59,9 @@ public class OrderDrinksViewModel
     public int CourtId { get; set; }
     public int StreakDays { get; set; }
     public int MaxPerProduct { get; set; }
+    public int BulkThreshold { get; set; }        // ngưỡng khuyến mãi mua nhiều đang bật (0 = không có), chỉ để vẽ thanh tiến độ
+    public int BulkReward { get; set; }
+    public int StreakThreshold { get; set; }      // ngưỡng chuỗi tập luyện để được free nước suối (0 = không có)
     public List<ProductCardVm> Products { get; set; } = new();
 
     public bool Ok { get; set; } = true;

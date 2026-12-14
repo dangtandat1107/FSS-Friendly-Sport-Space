@@ -119,6 +119,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         {
             e.Property(x => x.Name).HasMaxLength(120).IsRequired();
             e.Property(x => x.Description).HasMaxLength(300);
+            e.Property(x => x.ImageUrl).HasMaxLength(300);
             e.Property(x => x.Price).HasPrecision(18, 0);
             e.HasOne(x => x.Court).WithMany().HasForeignKey(x => x.CourtId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.CourtId, x.IsActive });

@@ -81,7 +81,7 @@ public static class DbSeeder
         await db.SaveChangesAsync();
 
         await SeedBadgesAsync(db);
-        await SeedDrinksAsync(db);
+        await SeedDrinksAsync(db, owner.Id);
         await SeedDemoReviewsAsync(db, customer);
 
         // Nhân viên demo phụ trách 3 sân (cầu lông A1, bóng đá mini B1, tennis C1) để thử luồng sự cố
@@ -98,28 +98,82 @@ public static class DbSeeder
         }
     }
 
-    // Khuyến mãi mặc định và đồ uống mẫu cho mỗi sân. Ngưỡng khuyến mãi chỉnh trực tiếp trong bảng Promotions, không phải sửa code
-    private static async Task SeedDrinksAsync(AppDbContext db)
+    // Một dòng trong menu đồ uống mẫu. OldName là tên cũ của cùng sản phẩm (đã seed ở phiên bản trước) để đổi tên thay vì tạo trùng
+    private record SampleProduct(string Name, string Desc, ProductCategory Cat, decimal Price, int Stock, string Image, string? OldName = null);
+
+    private const string ImgDir = "/images/products/";   // ảnh mẫu nằm trong wwwroot/images/products (tải về theo danh sách trong hướng dẫn)
+
+    private static readonly SampleProduct[] DrinkMenu =
+    {
+        // Nước suối
+        new("Nước suối Aquafina 500ml",     "Mát lạnh, uống liền giữa set",        ProductCategory.Water,       8000m, 100, ImgDir + "nuoc-suoi-aquafina-500.jpg"),
+        new("Nước suối La Vie 500ml",       "Chai nhỏ gọn, bỏ túi vợt",            ProductCategory.Water,       8000m, 100, ImgDir + "nuoc-suoi-lavie-500.jpg", "Nước suối Lavie 500ml"),
+        new("Nước suối Aquafina 1,5L",      "Chai lớn dùng chung cả nhóm",         ProductCategory.Water,      15000m,  60, ImgDir + "nuoc-suoi-aquafina-1500.jpg"),
+        // Bù điện giải
+        new("Revive Chanh Muối 500ml",      "Bù muối khoáng chống chuột rút",      ProductCategory.Electrolyte,15000m,  80, ImgDir + "revive-chanh-muoi-500.jpg", "Nước điện giải Revive 500ml"),
+        new("Pocari Sweat 500ml",           "Bù nước, bù khoáng sau trận",         ProductCategory.Electrolyte,18000m,  60, ImgDir + "pocari-sweat-500.jpg"),
+        new("Aquarius 500ml",               "Nhẹ bụng, uống mát giữa hiệp",        ProductCategory.Electrolyte,15000m,  60, ImgDir + "aquarius-500.jpg"),
+        new("Nước dừa tươi đóng chai",      "Ngọt thanh, giải khát tự nhiên",      ProductCategory.Electrolyte,20000m,  40, ImgDir + "nuoc-dua-dong-chai.jpg"),
+        // Tăng lực và trà
+        new("Red Bull lon",                 "Tỉnh táo cho hiệp quyết định",        ProductCategory.EnergyTea,  20000m,  60, ImgDir + "red-bull-lon.jpg"),
+        new("Sting lon",                    "Tăng lực giá mềm cho cả đội",         ProductCategory.EnergyTea,  18000m,  60, ImgDir + "sting-lon.jpg"),
+        new("Warrior lon",                  "Nạp lại năng lượng nhanh",            ProductCategory.EnergyTea,  15000m,  60, ImgDir + "warrior-lon.jpg"),
+        new("Trà xanh Không Độ",            "Trà xanh không đường, đỡ ngán",       ProductCategory.EnergyTea,  10000m,  80, ImgDir + "tra-xanh-khong-do.jpg"),
+        new("Trà Ô Long Tea+ Plus",         "Thanh nhiệt, ít ngọt",                ProductCategory.EnergyTea,  12000m,  80, ImgDir + "tra-o-long-tea-plus.jpg"),
+        new("Trà bí đao",                   "Mát gan, giải nhiệt ngày nóng",       ProductCategory.EnergyTea,  10000m,  80, ImgDir + "tra-bi-dao.jpg"),
+        // Nước ngọt
+        new("Pepsi lon 330ml",              "Lon 330ml, uống lạnh sảng khoái",     ProductCategory.SoftDrink,  12000m,  80, ImgDir + "pepsi-lon-330.jpg"),
+        new("Coca-Cola lon 330ml",          "Lon 330ml, uống lạnh sảng khoái",     ProductCategory.SoftDrink,  12000m,  80, ImgDir + "coca-cola-lon-330.jpg"),
+        new("7Up lon 330ml",                "Chanh mát, không cafein",             ProductCategory.SoftDrink,  12000m,  80, ImgDir + "7up-lon-330.jpg"),
+        // Ăn nhẹ, nạp năng lượng
+        new("Chuối",                        "Chống tụt đường giữa set",            ProductCategory.Snack,       5000m,  60, ImgDir + "chuoi.jpg"),
+        new("Chuối cặp 2 trái",             "Hai trái, tiện chia nhau",            ProductCategory.Snack,       9000m,  40, ImgDir + "chuoi-cap-2-trai.jpg"),
+        new("Thanh năng lượng Play More",   "Gọn trong túi, nạp nhanh",            ProductCategory.Snack,      15000m,  40, ImgDir + "thanh-nang-luong-play-more.jpg"),
+        new("Bánh AFC",                     "Giòn nhẹ, lót dạ trước giờ chơi",     ProductCategory.Snack,      10000m,  50, ImgDir + "banh-afc.jpg"),
+        new("Sữa chua uống",                "Dịu bụng, bổ sung men sau trận",      ProductCategory.Snack,      12000m,  50, ImgDir + "sua-chua-uong.jpg"),
+        // Khăn lạnh và phụ kiện
+        new("Khăn lạnh",                    "Lau mồ hôi tức thì",                  ProductCategory.Towel,       5000m, 100, ImgDir + "khan-lanh.jpg"),
+        new("Đá viên ly lớn",               "Ly lớn, mát lạnh cho cả nhóm",        ProductCategory.Accessory,  10000m,  60, ImgDir + "da-vien-ly-lon.jpg"),
+        new("Quấn cán vợt",                 "Quấn mới, cầm chắc tay, không trượt", ProductCategory.Accessory,  25000m,  30, ImgDir + "quan-can-vot.jpg"),
+        new("Ống cầu lông lẻ",              "Mua lẻ, không cần nguyên hộp",        ProductCategory.Accessory,  15000m,  30, ImgDir + "ong-cau-long-le.jpg")
+    };
+
+    // Mô tả cũ do chính seeder tạo ở phiên bản trước: chỉ những mô tả này mới bị thay, mô tả chủ sân tự nhập thì giữ nguyên
+    private static readonly HashSet<string> LegacyDescs = new()
+    {
+        "Chai 500ml, mát lạnh", "Chai lớn dùng chung cả nhóm", "Bù nước và khoáng sau khi chơi", "Lon 330ml", "Khăn lạnh dùng một lần"
+    };
+
+    // Khuyến mãi mặc định và đồ uống mẫu cho các sân của chủ sân demo. Ngưỡng khuyến mãi chỉnh trực tiếp trong bảng Promotions, không phải sửa code
+    private static async Task SeedDrinksAsync(AppDbContext db, string demoOwnerId)
     {
         if (!await db.Promotions.AnyAsync(p => p.Type == PromotionType.BulkQuantityGift))
             db.Promotions.Add(new Promotion { Name = "Mua từ 6 chai tặng 1 chai", Type = PromotionType.BulkQuantityGift, Condition = 6, Reward = 1 });
         if (!await db.Promotions.AnyAsync(p => p.Type == PromotionType.StreakFreeWater))
             db.Promotions.Add(new Promotion { Name = "Chuỗi tập luyện 7 ngày: free 1 nước suối", Type = PromotionType.StreakFreeWater, Condition = StreakPolicy.WarriorDays, Reward = 1 });
 
-        // Chỉ tạo sản phẩm mẫu khi chưa có sản phẩm nào, để không ghi đè dữ liệu chủ sân đã nhập
-        if (!await db.Products.AnyAsync())
+        // Upsert theo (CourtId, Name), chỉ cho sân của chủ sân demo để không tự thêm hàng vào sân của chủ sân thật.
+        // Sản phẩm đã có thì chỉ đổi tên (nếu là tên cũ), bổ sung ảnh khi chưa có và đổi mô tả cũ của seeder; KHÔNG đụng tới giá, tồn kho, trạng thái bán.
+        var courtIds = await db.Courts.Where(c => c.OwnerId == demoOwnerId).Select(c => c.Id).ToListAsync();
+        var products = await db.Products.Where(p => courtIds.Contains(p.CourtId)).ToListAsync();
+        foreach (var courtId in courtIds)
         {
-            var menu = new[]
+            var mine = products.Where(p => p.CourtId == courtId).ToList();
+            foreach (var m in DrinkMenu)
             {
-                (Name: "Nước suối Lavie 500ml", Desc: "Chai 500ml, mát lạnh", Cat: ProductCategory.Water, Price: 8000m, Stock: 100),
-                (Name: "Nước suối Aquafina 1,5L", Desc: "Chai lớn dùng chung cả nhóm", Cat: ProductCategory.Water, Price: 15000m, Stock: 60),
-                (Name: "Nước điện giải Revive 500ml", Desc: "Bù nước và khoáng sau khi chơi", Cat: ProductCategory.Electrolyte, Price: 15000m, Stock: 80),
-                (Name: "Pepsi lon 330ml", Desc: "Lon 330ml", Cat: ProductCategory.SoftDrink, Price: 12000m, Stock: 80),
-                (Name: "Khăn lạnh", Desc: "Khăn lạnh dùng một lần", Cat: ProductCategory.Towel, Price: 5000m, Stock: 100)
-            };
-            foreach (var courtId in await db.Courts.Select(c => c.Id).ToListAsync())
-                foreach (var m in menu)
-                    db.Products.Add(new Product { CourtId = courtId, Name = m.Name, Description = m.Desc, Category = m.Cat, Price = m.Price, Stock = m.Stock });
+                var p = mine.FirstOrDefault(x => x.Name == m.Name)
+                     ?? (m.OldName == null ? null : mine.FirstOrDefault(x => x.Name == m.OldName));
+                if (p == null)
+                {
+                    p = new Product { CourtId = courtId, Name = m.Name, Description = m.Desc, Category = m.Cat, Price = m.Price, Stock = m.Stock, ImageUrl = m.Image };
+                    db.Products.Add(p);
+                    mine.Add(p);   // để vòng lặp sau không tạo trùng
+                    continue;
+                }
+                p.Name = m.Name;
+                if (string.IsNullOrEmpty(p.ImageUrl)) p.ImageUrl = m.Image;
+                if (string.IsNullOrWhiteSpace(p.Description) || LegacyDescs.Contains(p.Description)) p.Description = m.Desc;
+            }
         }
         await db.SaveChangesAsync();
     }
