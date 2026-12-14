@@ -378,3 +378,9 @@ body, .card, .panel-card, .navbar, .badge { transition: background-color .3s eas
 .faq-accordion .accordion-button:not(.collapsed) { background: #F0FDF4; color: #113E2B; box-shadow: none; }
 .faq-accordion .accordion-button:focus { box-shadow: 0 0 0 .2rem rgba(197, 232, 77, .45); }
 .faq-accordion .accordion-body { color: #374151; line-height: 1.7; }
+
+/* FSS logo v11: navbar cao 38px (30px trên điện thoại), chân trang 48px; width auto để không méo */
+.fss-logo { height: 38px; width: auto; }   /* con của .navbar-brand (flex) nên tự thành block */
+.fss-logo-footer { height: 48px; width: auto; max-width: 100%; display: block; margin-bottom: .6rem; }
+.fss-logo-footer[hidden] { display: none; }   /* display:block ở trên sẽ đè thuộc tính hidden khi ảnh lỗi */
+@media (max-width: 575.98px) { .fss-logo { height: 30px; } }

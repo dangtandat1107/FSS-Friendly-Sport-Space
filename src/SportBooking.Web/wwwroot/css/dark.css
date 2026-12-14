@@ -188,3 +188,7 @@ html[data-bs-theme="dark"] {
 [data-bs-theme="dark"] .faq-accordion .accordion-button { background: #1F2937; color: #F3F4F6; }
 [data-bs-theme="dark"] .faq-accordion .accordion-button:not(.collapsed) { background: #14532D; color: #F0FDF4; box-shadow: none; }
 [data-bs-theme="dark"] .faq-accordion .accordion-body { background: #1F2937; color: #D1D5DB; }
+
+/* Logo FSS: khiên xanh đậm gần trùng nền tối nên đặt trên tấm nền sáng nhỏ để vẫn rõ nét */
+[data-bs-theme="dark"] .fss-logo,
+[data-bs-theme="dark"] .fss-logo-footer { background: #f1f5f9; border-radius: 8px; padding: 3px 6px; }

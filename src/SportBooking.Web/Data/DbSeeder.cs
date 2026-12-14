@@ -138,6 +138,10 @@ public static class DbSeeder
         new("Ống cầu lông lẻ",              "Mua lẻ, không cần nguyên hộp",        ProductCategory.Accessory,  15000m,  30, ImgDir + "ong-cau-long-le.jpg")
     };
 
+    // Đồ ăn nhẹ và phụ kiện dành riêng cho môn dùng vợt: chỉ seed cho cầu lông, tennis, pickleball
+    private static bool IsRacketOnly(SampleProduct m) =>
+        m.Cat == ProductCategory.Snack || m.Name is "Quấn cán vợt" or "Ống cầu lông lẻ";
+
     // Mô tả cũ do chính seeder tạo ở phiên bản trước: chỉ những mô tả này mới bị thay, mô tả chủ sân tự nhập thì giữ nguyên
     private static readonly HashSet<string> LegacyDescs = new()
     {
@@ -154,15 +158,25 @@ public static class DbSeeder
 
         // Upsert theo (CourtId, Name), chỉ cho sân của chủ sân demo để không tự thêm hàng vào sân của chủ sân thật.
         // Sản phẩm đã có thì chỉ đổi tên (nếu là tên cũ), bổ sung ảnh khi chưa có và đổi mô tả cũ của seeder; KHÔNG đụng tới giá, tồn kho, trạng thái bán.
-        var courtIds = await db.Courts.Where(c => c.OwnerId == demoOwnerId).Select(c => c.Id).ToListAsync();
+        // Sân bóng đá và bóng rổ không bán đồ ăn nhẹ và phụ kiện vợt: các món đó không được thêm, nếu đã có từ trước thì ẩn (IsActive = false), không xóa
+        // để BookingItems cũ vẫn tham chiếu được.
+        var courts = await db.Courts.Where(c => c.OwnerId == demoOwnerId).Select(c => new { c.Id, c.SportType }).ToListAsync();
+        var courtIds = courts.Select(c => c.Id).ToList();
         var products = await db.Products.Where(p => courtIds.Contains(p.CourtId)).ToListAsync();
-        foreach (var courtId in courtIds)
+        foreach (var court in courts)
         {
+            var courtId = court.Id;
+            var teamSport = court.SportType is SportType.Football or SportType.Basketball;
             var mine = products.Where(p => p.CourtId == courtId).ToList();
             foreach (var m in DrinkMenu)
             {
                 var p = mine.FirstOrDefault(x => x.Name == m.Name)
                      ?? (m.OldName == null ? null : mine.FirstOrDefault(x => x.Name == m.OldName));
+                if (teamSport && IsRacketOnly(m))
+                {
+                    if (p != null) p.IsActive = false;
+                    continue;
+                }
                 if (p == null)
                 {
                     p = new Product { CourtId = courtId, Name = m.Name, Description = m.Desc, Category = m.Cat, Price = m.Price, Stock = m.Stock, ImageUrl = m.Image };
