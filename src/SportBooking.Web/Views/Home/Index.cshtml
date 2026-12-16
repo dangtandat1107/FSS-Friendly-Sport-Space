@@ -2,37 +2,82 @@
 @{ ViewData["Title"] = "Trang chủ"; }
 
 <section class="hero">
-  <h1>Chọn sân.<br />Chọn giờ.<br />Ra sân.</h1>
-  <p class="hero-copy">Đặt sân cầu lông, bóng đá, tennis, pickleball và bóng rổ. Xem giờ trống, chọn khung giờ và đặt ngay.</p>
-  <form asp-controller="Courts" asp-action="Index" method="get" class="hero-search">
-    <select name="sport" class="form-select" aria-label="Môn thể thao">
-      <option value="">Tất cả các môn</option>
-      @foreach (var s in SportInfo.All) { <option value="@s">@s.DisplayName()</option> }
-    </select>
-    <input name="district" class="form-control" placeholder="Quận, ví dụ Quận 1" aria-label="Quận" />
-    <button class="btn btn-lime px-4">Tìm sân</button>
-  </form>
+  <div class="hero-grid">
+    <div class="hero-main">
+      <h1>Chọn sân.<br />Chọn giờ.<br />Ra sân.</h1>
+      <p class="hero-copy">Đặt sân cầu lông, bóng đá, tennis, pickleball và bóng rổ. Xem giờ trống, chọn khung giờ và đặt ngay.</p>
+      <form asp-controller="Courts" asp-action="Index" method="get" class="fss-search-pill" role="search">
+        <label class="pill-field">
+          <span class="pill-label">Môn thể thao</span>
+          <select name="sport" aria-label="Môn thể thao">
+            <option value="">Tất cả các môn</option>
+            @foreach (var s in SportInfo.All) { <option value="@s">@s.DisplayName()</option> }
+          </select>
+        </label>
+        <label class="pill-field">
+          <span class="pill-label">Khu vực</span>
+          <input name="district" placeholder="Quận, ví dụ Quận 1" aria-label="Quận" />
+        </label>
+        <button class="btn btn-lime pill-btn">Tìm sân →</button>
+      </form>
+    </div>
+    <aside class="hero-glass" aria-label="Thông tin nhanh">
+      <div class="hero-glass-stat">🔥 <strong>@Model.ActiveCourts</strong> sân đang mở hôm nay</div>
+      @if (Model.Streak is int streak)
+      {
+        <div class="hero-glass-stat">🔥 Chuỗi của bạn: <strong>@streak</strong> ngày</div>
+      }
+      <button type="button" class="btn btn-lime js-open-chat">💬 Trợ lý AI chọn môn</button>
+    </aside>
+  </div>
 </section>
 
+<section class="fss-band">
 <h2 class="section-title">Chọn môn bạn chơi</h2>
 <div class="sport-grid">
   @foreach (var s in SportInfo.All)
   {
     var m = s.Meta();
     var count = Model.CountBySport.TryGetValue(s, out var n) ? n : 0;
+    var hasPrice = Model.MinPriceBySport.TryGetValue(s, out var minPrice);
     <a class="sport-tile" style="--sport:@m.Color" asp-controller="Courts" asp-action="Index" asp-route-sport="@s">
       <img src="@m.Image" alt="" loading="lazy" />
-      <div class="label">
+      <div class="label sport-card-overlay">
         <div class="name">@m.Label</div>
         <div class="tagline">@m.Tagline</div>
-        <div class="count">@(count > 0 ? $"{count} sân đang mở" : "Sắp có sân")</div>
+        <div class="sport-meta">
+          @if (hasPrice) { <span class="sport-price-tag">@($"Từ {minPrice:N0}đ/giờ")</span> }
+          <span class="count">@if (count > 0) { <span class="dot" aria-hidden="true">●</span> }@(count > 0 ? $"{count} sân đang mở" : "Sắp có sân")</span>
+        </div>
       </div>
     </a>
   }
 </div>
 
+</section>
+
+<section class="fss-feature-banner" aria-label="Điểm khác biệt của FSS">
+  <div class="fss-feature fss-feature-streak">
+    <div class="fss-feature-ico" aria-hidden="true">🔥</div>
+    <div>
+      <h3>Đặt sân giữ chuỗi Streak — Nhận nước miễn phí</h3>
+      <p class="text-muted">Duy trì chuỗi tập luyện để nhận nước suối miễn phí mỗi lần đặt sân.</p>
+      <a asp-controller="Home" asp-action="Faq">Tìm hiểu thêm →</a>
+    </div>
+  </div>
+  <div class="fss-feature fss-feature-ai">
+    <div class="fss-feature-ico" aria-hidden="true">🤖</div>
+    <div>
+      <h3>Trợ lý AI gợi ý môn cho người mới</h3>
+      <p class="text-muted">Trả lời vài câu hỏi nhanh, trợ lý gợi ý môn hợp với bạn kèm link đặt sân.</p>
+      <button type="button" class="btn btn-success btn-sm js-open-chat">Hỏi trợ lý</button>
+    </div>
+  </div>
+</section>
+
 @if (Model.Featured.Any())
 {
+  <section class="fss-band fss-band-alt">
   <div class="d-flex align-items-end justify-content-between section-title">
     <h2 class="mb-0">Sân đang mở đặt</h2>
     <a asp-controller="Courts" asp-action="Index">Xem tất cả sân</a>
@@ -43,11 +88,24 @@
       <div class="col-md-6 col-lg-4">@await Html.PartialAsync("_CourtCard", c)</div>
     }
   </div>
+  </section>
 }
 
+<section class="fss-band">
 <h2 class="section-title">Đặt sân trong ba bước</h2>
-<div class="steps">
-  <div><div class="step-no">1</div><h5 class="mt-1">Chọn sân và giờ</h5><p class="text-muted mb-0">Xem lịch trống theo ngày, bấm vào khung giờ bạn muốn chơi.</p></div>
-  <div><div class="step-no">2</div><h5 class="mt-1">Thanh toán chuyển khoản</h5><p class="text-muted mb-0">Chuyển khoản theo thông tin hiển thị, rồi báo cho chủ sân.</p></div>
-  <div><div class="step-no">3</div><h5 class="mt-1">Nhận xác nhận</h5><p class="text-muted mb-0">Chủ sân kiểm tra và xác nhận. Bạn xem lịch trong mục Lịch của tôi.</p></div>
+<div class="steps fss-steps">
+  <div class="fss-step"><div class="fss-step-ico"><i class="bi bi-calendar-check"></i></div><div class="step-no">1</div><h5 class="mt-1">Chọn sân và giờ</h5><p class="text-muted mb-0">Xem lịch trống theo ngày, bấm vào khung giờ bạn muốn chơi.</p></div>
+  <div class="fss-step"><div class="fss-step-ico"><i class="bi bi-bank"></i></div><div class="step-no">2</div><h5 class="mt-1">Thanh toán chuyển khoản</h5><p class="text-muted mb-0">Chuyển khoản theo thông tin hiển thị, rồi bấm "Tôi đã chuyển khoản".</p></div>
+  <div class="fss-step"><div class="fss-step-ico"><i class="bi bi-patch-check"></i></div><div class="step-no">3</div><h5 class="mt-1">Nhận xác nhận</h5><p class="text-muted mb-0">Xác nhận tự động khi chuyển khoản. Bạn xem lịch trong mục Lịch của tôi.</p></div>
 </div>
+</section>
+
+<script>
+  // Nút Trợ lý AI ở hero và banner: mở widget có sẵn trong _Layout (cùng cách với trang FAQ), đã mở thì giữ nguyên
+  document.querySelectorAll('.js-open-chat').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var panel = document.getElementById('fss-chat-panel'), fab = document.getElementById('fss-chat-fab');
+      if (panel && fab && !panel.classList.contains('open')) fab.click();
+    });
+  });
+</script>

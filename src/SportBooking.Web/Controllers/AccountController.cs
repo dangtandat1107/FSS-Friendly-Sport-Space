@@ -86,12 +86,21 @@ public class AccountController : Controller
         {
             // Mã 6 chữ số do Identity sinh ra, gắn với tài khoản và hết hạn sau vài phút
             var code = await _um.GenerateUserTokenAsync(user, TokenOptions.DefaultEmailProvider, ResetPurpose);
-            var body = $@"<div style='font-family:Arial,sans-serif'>
-                <h2>FSS - Friendly Sport Space</h2>
-                <p>Xin chào {System.Net.WebUtility.HtmlEncode(user.FullName)},</p>
-                <p>Mã xác nhận đặt lại mật khẩu của bạn là:</p>
-                <p style='font-size:32px;font-weight:bold;letter-spacing:6px'>{code}</p>
-                <p>Mã có hiệu lực trong vài phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p></div>";
+            // Email chỉ dùng style inline và bảng (table) để Gmail/Outlook hiển thị đúng; không dùng class, ảnh ngoài hay flex
+            var safeName = System.Net.WebUtility.HtmlEncode(user.FullName);
+            var body = $@"<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='background:#F1F5F9;padding:24px 12px'>
+<tr><td align='center'>
+<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' style='max-width:560px;background:#FFFFFF;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)'>
+<tr><td style='padding:32px 28px;font-family:Arial,Helvetica,sans-serif;color:#1E293B'>
+<div style='font-size:20px;font-weight:800;color:#113E2B'>FSS - Friendly Sport Space</div>
+<p style='margin:20px 0 4px;font-size:15px'>Xin chào {safeName},</p>
+<p style='margin:0 0 20px;font-size:15px;line-height:1.5'>Bạn vừa yêu cầu đặt lại mật khẩu. Dùng mã dưới đây để tiếp tục:</p>
+<div style='background:#F0FDF4;border:2px dashed #C5E84D;border-radius:8px;padding:16px;text-align:center;font-size:32px;font-weight:800;letter-spacing:8px;color:#113E2B'>{code}</div>
+<p style='margin:20px 0 0;font-size:13px;line-height:1.5;color:#64748B'>Mã có hiệu lực trong vài phút. Nếu bạn không yêu cầu, hãy bỏ qua email này — tài khoản của bạn vẫn an toàn.</p>
+<hr style='border:0;border-top:1px solid #E2E8F0;margin:24px 0 16px' />
+<p style='margin:0;font-size:13px;line-height:1.6;color:#64748B'>Cảm ơn bạn đã đồng hành cùng FSS.<br />Trân trọng,<br />Đội ngũ Friendly Sport Space.</p>
+</td></tr></table>
+</td></tr></table>";
             try { await _email.SendAsync(user.Email!, "Mã đặt lại mật khẩu FSS", body); }
             catch (Exception ex)
             {

@@ -1,15 +1,18 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportBooking.Web.Data;
 using SportBooking.Web.Extensions;
 using SportBooking.Web.Models;
+using SportBooking.Web.Services;
 using SportBooking.Web.ViewModels;
 namespace SportBooking.Web.Controllers;
 
 public class HomeController : Controller
 {
     private readonly AppDbContext _db;
-    public HomeController(AppDbContext db) { _db = db; }
+    private readonly IStreakService _streaks;
+    public HomeController(AppDbContext db, IStreakService streaks) { _db = db; _streaks = streaks; }
 
     // Trang câu hỏi thường gặp: nội dung tĩnh, không đọc database
     [HttpGet]
@@ -28,10 +31,22 @@ public class HomeController : Controller
 
         await _db.LoadRatingsAsync(featured);
 
+        // Chuỗi tập luyện chỉ hiện cho khách (Customer) đã đăng nhập. Lỗi thì ẩn dòng này, không làm hỏng trang chủ
+        int? streak = null;
+        if (User.IsInRole("Customer"))
+        {
+            try { streak = (await _streaks.GetStatsAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!)).CurrentStreak; }
+            catch { /* bỏ qua */ }
+        }
+
+        // courts đã là danh sách sân Active nên đếm và lấy giá thấp nhất ngay trên bộ nhớ, không thêm truy vấn
         return View(new HomeVm
         {
             Featured = featured,
-            CountBySport = courts.GroupBy(c => c.SportType).ToDictionary(g => g.Key, g => g.Count())
+            CountBySport = courts.GroupBy(c => c.SportType).ToDictionary(g => g.Key, g => g.Count()),
+            ActiveCourts = courts.Count,
+            MinPriceBySport = courts.GroupBy(c => c.SportType).ToDictionary(g => g.Key, g => g.Min(c => c.PricePerHour)),
+            Streak = streak
         });
     }
 }
