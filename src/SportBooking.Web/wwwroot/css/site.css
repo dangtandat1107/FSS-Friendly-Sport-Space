@@ -58,7 +58,18 @@ code { color: var(--forest); background: #eef3ef; padding: .1rem .35rem; border-
 .nav-tabs .nav-link.active { color: var(--forest); font-weight: 600; border-color: var(--mist) var(--mist) #fff; }
 
 /* Trang chủ */
-.hero { position: relative; background: var(--forest); color: #fff; border-radius: 22px; overflow: hidden; padding: 4.5rem 2.75rem 3.5rem; }
+.hero {
+    position: relative;
+    color: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    padding: 4.5rem 2.75rem 3.5rem;
+    background-color: var(--forest);
+    background-image: linear-gradient(to right, rgba(15,61,46,.65) 0%, rgba(15,61,46,.25) 100%), url('/images/hero-bg.jpg');
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+}
 .hero::before { content: ""; position: absolute; inset: 0; background: url('/images/sports/hero-lines.svg') center / cover no-repeat; opacity: .3; animation: lines-in 1.4s ease-out both; }
 .hero > * { position: relative; }
 .hero h1 { font-size: clamp(3.2rem, 8vw, 6rem); line-height: .92; margin-bottom: 1.25rem; }
@@ -455,7 +466,12 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 
 /* Hero: ảnh sân thật (wwwroot/images/hero-bg.jpg) + lớp phủ xanh để chữ trắng và lưới sân vẫn đọc được.
    Chưa có ảnh thì lớp ảnh tự bỏ qua, hero chỉ còn lớp phủ trên nền xanh như cũ nên không vỡ */
-.hero { background: linear-gradient(to right, rgba(17, 62, 43, .92), rgba(17, 62, 43, .55)), url('/images/hero-bg.jpg') center / cover no-repeat, var(--forest); }
+@media (max-width: 991.98px) {
+    .hero {
+        background-image: linear-gradient(rgba(15,61,46,.88), rgba(15,61,46,.72)), url('/images/hero-bg.jpg');
+    }
+}
+}
 @media (max-width: 991.98px) { .hero { background: linear-gradient(rgba(17, 62, 43, .88), rgba(17, 62, 43, .72)), url('/images/hero-bg.jpg') center / cover no-repeat, var(--forest); } }   /* xếp dọc thì chữ trải cả bề ngang nên phủ đều */
 
 /* Các khối lớn ở trang chủ luân phiên nền trắng / #F8FAFC (có viền mảnh để thấy ranh giới) */
