@@ -114,7 +114,6 @@ src/SportBooking.Web/
 - **Tuần 8:** Đánh giá công việc 60% — được tiếp tục.
 - **Tuần 9:** Trợ lý AI tư vấn chọn môn (BMI + thể trạng), thanh toán tự động, gom đánh giá & phản hồi.
 - **Tuần 10:** Hoàn thiện UI/UX (logo, hero, nền, FAQ, trang chủ), seed đồ uống theo môn.
-- **Tuần 11-12:** Tài liệu thiết kế (lược đồ CSDL, Use Case, Activity), báo cáo, chuẩn bị bảo vệ.
 
 ---
 
