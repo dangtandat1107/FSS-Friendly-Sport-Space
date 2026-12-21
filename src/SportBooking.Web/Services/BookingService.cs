@@ -100,7 +100,8 @@ public class BookingService : IBookingService
             _log.LogInformation("Booking {Id} created: court {Court} {Start:u} x{Slots} slot ({Dur} phút)", booking.Id, courtId, start, slots, dur);
             return new(true, null, booking);
         }
-        catch (Exception ex) when (ex is DbUpdateException or SqlException)
+        catch (Exception ex) when (ex is DbUpdateException or SqlException
+    or InvalidOperationException { InnerException: DbUpdateException or SqlException })
         {
             _log.LogWarning(ex, "Booking failed due to DB contention");
             return new(false, "Hệ thống đang bận, vui lòng thử lại.");
