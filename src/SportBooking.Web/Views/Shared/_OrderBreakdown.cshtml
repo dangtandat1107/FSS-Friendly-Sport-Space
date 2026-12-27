@@ -7,7 +7,7 @@
     var discount = Model.Items.Where(i => i.IsFreeGift).Sum(i => i.UnitPrice * i.Quantity);  // phần được tặng
 }
 <table class="table table-sm drink-table mb-0">
-  <tr><td>Tiền sân (@duration)</td><td class="text-end">@Model.TotalPrice.ToString("N0") đ</td></tr>
+  <tr><td>Tiền sân (@duration)</td><td class="text-end">@Model.TotalPrice.ToVnd() đ</td></tr>
   @if (Model.Items.Any())
   {
     <tr><td colspan="2" class="fw-semibold pt-3">Đồ uống kèm theo</td></tr>
@@ -16,17 +16,17 @@
       <tr class="@(i.IsFreeGift ? "free-row" : "")">
         <td class="ps-3">
           @i.ProductName <span class="text-muted">x @i.Quantity</span>
-          <span class="text-muted small">(@i.UnitPrice.ToString("N0") đ/cái)</span>
+          <span class="text-muted small">(@i.UnitPrice.ToVnd() đ/cái)</span>
           @if (i.IsFreeGift) { <span class="badge bg-success">Tặng</span> }
         </td>
-        <td class="text-end">@((i.UnitPrice * i.Quantity).ToString("N0")) đ</td>
+        <td class="text-end">@((i.UnitPrice * i.Quantity).ToVnd()) đ</td>
       </tr>
     }
-    <tr><td>Tiền nước</td><td class="text-end">@gross.ToString("N0") đ</td></tr>
+    <tr><td>Tiền nước</td><td class="text-end">@gross.ToVnd() đ</td></tr>
     @if (discount > 0)
     {
-      <tr class="free-row"><td>Khuyến mãi (quà tặng)</td><td class="text-end">- @discount.ToString("N0") đ</td></tr>
+      <tr class="free-row"><td>Khuyến mãi (quà tặng)</td><td class="text-end">- @discount.ToVnd() đ</td></tr>
     }
   }
-  <tr class="fw-bold border-top"><td>Tổng cộng</td><td class="text-end">@Model.GrandTotal.ToString("N0") đ</td></tr>
+  <tr class="fw-bold border-top"><td>Tổng cộng</td><td class="text-end">@Model.GrandTotal.ToVnd() đ</td></tr>
 </table>

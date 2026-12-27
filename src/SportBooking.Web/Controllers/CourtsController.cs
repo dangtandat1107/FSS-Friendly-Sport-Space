@@ -23,7 +23,7 @@ public class CourtsController : Controller
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     // ---------- Công khai ----------
-    public async Task<IActionResult> Index(SportType? sport, CourtFormat? format, CourtSurface? surface, bool? indoor, string? district)
+    public async Task<IActionResult> Index(SportType? sport, CourtFormat? format, CourtSurface? surface, bool? indoor, string? district, string? price)
     {
         // Bóng đá không có lọc trong nhà/ngoài trời: bỏ giá trị cũ còn sót trên URL (ví dụ đang lọc "Trong nhà" ở "Tất cả môn" rồi bấm Bóng đá)
         if (sport != null && !CourtOptions.HasIndoorOption(sport.Value)) indoor = null;
@@ -33,12 +33,23 @@ public class CourtsController : Controller
         if (format is { } f && f != CourtFormat.None) q = q.Where(c => c.CourtFormat == f);
         if (surface is { } sf && sf != CourtSurface.Unspecified) q = q.Where(c => c.Surface == sf);
         if (indoor != null) q = q.Where(c => c.IsIndoor == indoor);
-        if (!string.IsNullOrWhiteSpace(district)) q = q.Where(c => c.District.Contains(district));
+        // Khoảng giá mỗi giờ: dưới 200k, 200k đến 350k (gồm hai đầu), trên 350k. Giá trị lạ trên URL thì bỏ qua
+        switch (price)
+        {
+            case "low": q = q.Where(c => c.PricePerHour < 200000); break;
+            case "mid": q = q.Where(c => c.PricePerHour >= 200000 && c.PricePerHour <= 350000); break;
+            case "high": q = q.Where(c => c.PricePerHour > 350000); break;
+            default: price = null; break;
+        }
+
+        var courts = await q.OrderBy(c => c.Name).ToListAsync();
+        // Lọc quận sau khi truy vấn: khớp từ đầu chuỗi và không cắt ngang một con số (xem DistrictFilter)
+        if (!string.IsNullOrWhiteSpace(district)) courts = courts.Where(c => DistrictFilter.Matches(c.District, district)).ToList();
 
         var vm = new CourtListVm
         {
-            Courts = await q.OrderBy(c => c.Name).ToListAsync(),
-            Sport = sport, Format = format, Surface = surface, Indoor = indoor, District = district
+            Courts = courts,
+            Sport = sport, Format = format, Surface = surface, Indoor = indoor, District = district, Price = price
         };
         await _db.LoadRatingsAsync(vm.Courts);
 

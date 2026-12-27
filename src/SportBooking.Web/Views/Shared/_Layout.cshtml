@@ -40,7 +40,7 @@
         <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Index">Tìm sân</a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Calendar">Lịch trống</a></li>
         @if (User.IsInRole("Customer")) { <li class="nav-item"><a class="nav-link" asp-controller="Bookings" asp-action="My">Lịch của tôi</a></li> }
-        <li class="nav-item"><button type="button" id="quiz-open" class="nav-link btn btn-link" aria-haspopup="dialog">Thử tài</button></li>
+        @if (User.IsInRole("Customer")) { <li class="nav-item"><button type="button" id="quiz-open" class="nav-link btn btn-link" aria-haspopup="dialog">Thử tài</button></li> }
         @if (User.IsInRole("Owner") || User.IsInRole("Admin"))
         {
           <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Manage">Quản lý sân</a></li>

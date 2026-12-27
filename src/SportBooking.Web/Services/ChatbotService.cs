@@ -179,7 +179,7 @@ public class ChatbotService : IChatbotService
         {
             var row = rows.FirstOrDefault(x => x.Sport == sport);
             var range = row == null ? "Chưa có sân"
-                : row.Min == row.Max ? $"{row.Min:N0} đ" : $"{row.Min:N0} - {row.Max:N0} đ";
+                : row.Min == row.Max ? $"{row.Min.ToVnd()} đ" : $"{row.Min.ToVnd()} - {row.Max.ToVnd()} đ";
             r.Prices.Add(new PriceRow(sport.Meta().Label, range, $"~/Courts?sport={sport}"));
         }
         return r;

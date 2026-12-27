@@ -17,7 +17,7 @@
       <div class="fw-semibold">@m.Label</div>
       <h1>@c.Name</h1>
       <div class="mt-2">@foreach (var t in CourtOptions.Tags(c)) { <span class="tag">@t</span> }</div>
-      <div class="mt-2">@c.District, @c.Address. <b>@c.PricePerHour.ToString("N0") đ/giờ</b></div>
+      <div class="mt-2">@c.District, @c.Address. <b>@c.PricePerHour.ToVnd() đ/giờ</b></div>
       <div class="mt-1">Thời gian mỗi slot: <b>@SlotSchedule.Duration(c) phút</b></div>
       <div class="mt-1">@if (c.ReviewCount > 0) { <b>@c.AvgRating.GetValueOrDefault().Stars()</b> <span>(@c.ReviewCount đánh giá)</span> } else { <span>Chưa có đánh giá</span> }</div>
     </div>
@@ -33,6 +33,19 @@
   {
     <div class="alert alert-warning">Sân đang bảo trì, tạm thời không nhận đặt.</div>
   }
+
+  @* Chỉ để tham khảo: cùng phép tính với BookingService (giá giờ x số phút / 60, làm tròn). Sân slot 90/120 phút chỉ đặt được tối đa 2 slot *@
+  <div class="panel-card p-3 mb-4" style="max-width:28rem">
+    <h5 class="mb-2">Giá theo số slot</h5>
+    <table class="table table-sm mb-0">
+      @for (var n = 1; n <= Math.Min(3, SlotSchedule.MaxSlots(c)); n++)
+      {
+        var minutes = n * SlotSchedule.Duration(c);
+        var total = Math.Round(c.PricePerHour * minutes / 60m, 0, MidpointRounding.AwayFromZero);
+        <tr><td>@n slot (@minutes phút)</td><td class="text-end fw-semibold">@total.ToVnd() đ</td></tr>
+      }
+    </table>
+  </div>
 
   <h4>Chọn ngày</h4>
   <div class="d-flex flex-wrap align-items-center gap-2 mb-4">

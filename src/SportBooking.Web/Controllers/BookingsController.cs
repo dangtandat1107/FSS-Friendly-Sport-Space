@@ -244,6 +244,13 @@ public class BookingsController : Controller
             .FirstOrDefaultAsync(x => x.Id == id && (User.IsInRole("Admin") || x.Court!.OwnerId == UserId));
         if (b == null) return NotFound();
 
+        // Lịch đã hủy không được xác nhận lại: khung giờ đó có thể đã có người khác đặt
+        if (status == BookingStatus.Confirmed && b.Status == BookingStatus.Cancelled)
+        {
+            TempData["Err"] = "Lịch đã hủy, không thể xác nhận lại.";
+            return RedirectToAction(nameof(Manage));
+        }
+
         if (status == BookingStatus.Cancelled) ApplyCancel(b);
         else if (status == BookingStatus.Confirmed)
         {

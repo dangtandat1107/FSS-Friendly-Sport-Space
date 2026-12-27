@@ -36,7 +36,7 @@ else
       <tbody>
         @foreach (var c in Model.Courts)
         {
-          var sub = c.PricePerHour.ToString("N0") + " đ/giờ"
+          var sub = c.PricePerHour.ToVnd() + " đ/giờ"
                     + (c.ReviewCount > 0 ? " · " + c.AvgRating.GetValueOrDefault().Stars() : "")
                     + (c.Status == CourtStatus.Maintenance ? " · Bảo trì" : "");
           <tr>

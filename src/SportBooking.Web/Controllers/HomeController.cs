@@ -18,6 +18,10 @@ public class HomeController : Controller
     [HttpGet]
     public IActionResult Faq() => View();
 
+    // Trang lỗi chung cho UseExceptionHandler trong Program.cs (không gắn [HttpGet] vì lỗi có thể xảy ra ở yêu cầu POST)
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult Error() => View();
+
     public async Task<IActionResult> Index()
     {
         var courts = await _db.Courts.AsNoTracking()

@@ -42,7 +42,7 @@
             </td>
             <td class="fw-semibold">@p.Name @if (!string.IsNullOrWhiteSpace(p.Description)) { <div class="small text-muted fw-normal">@p.Description</div> }</td>
             <td>@p.Category.DisplayName()</td>
-            <td class="text-end">@p.Price.ToString("N0") đ</td>
+            <td class="text-end">@p.Price.ToVnd() đ</td>
             <td class="text-end @(p.Stock <= 5 ? "text-danger fw-bold" : "")">@p.Stock</td>
             <td><span class="badge @(p.IsActive ? "bg-success" : "bg-secondary")">@(p.IsActive ? "Đang bán" : "Đang ẩn")</span></td>
             <td class="text-end">

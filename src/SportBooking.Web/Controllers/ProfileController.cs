@@ -132,7 +132,7 @@ public class ProfileController : Controller
 
             // Tổng số lần đặt sân hiện trong thẻ "Chuỗi tập luyện" (Streak) nên không lặp lại ở đây
             vm.Stats.Add(new("Sắp diễn ra", (await mine.CountAsync(b => b.EndTime > now)).ToString()));
-            vm.Stats.Add(new("Đã chi (đã xác nhận)", spent.ToString("N0") + " đ"));
+            vm.Stats.Add(new("Đã chi (đã xác nhận)", spent.ToVnd() + " đ"));
 
             if (total > 0)
             {
@@ -166,7 +166,7 @@ public class ProfileController : Controller
             vm.MyCourts = courts;
             vm.Stats.Add(new("Số sân của tôi", courts.Count.ToString()));
             vm.Stats.Add(new("Lịch mới đặt (24 giờ qua)", newPaid.ToString()));
-            vm.Stats.Add(new("Doanh thu đã xác nhận", revenue.ToString("N0") + " đ"));
+            vm.Stats.Add(new("Doanh thu đã xác nhận", revenue.ToVnd() + " đ"));
         }
         else if (role == "Staff")
         {

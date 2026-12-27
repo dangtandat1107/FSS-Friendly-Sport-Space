@@ -4,7 +4,7 @@
     var sport = Model.Sport;
     var formats = sport != null ? CourtOptions.FormatsFor(sport.Value) : Array.Empty<CourtFormat>();
     var surfaces = sport != null ? CourtOptions.SurfacesFor(sport.Value) : Array.Empty<CourtSurface>();
-    var hasFilter = Model.Format != null || Model.Surface != null || Model.Indoor != null || !string.IsNullOrWhiteSpace(Model.District);
+    var hasFilter = Model.Format != null || Model.Surface != null || Model.Indoor != null || !string.IsNullOrWhiteSpace(Model.District) || Model.Price != null;
 }
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
   <h3 class="mb-0">Tìm sân</h3>
@@ -14,11 +14,11 @@
 <!-- Bước 1: chọn môn -->
 <div class="filter-row">
   <span class="filter-label">Môn</span>
-  <a class="chip @(sport == null ? "active" : "")" asp-action="Index" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả môn</a>
+  <a class="chip @(sport == null ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả môn</a>
   @foreach (var s in SportInfo.All)
   {
     var m = s.Meta();
-    <a class="chip @(sport == s ? "active" : "")" style="--chip:@m.Color" asp-action="Index" asp-route-sport="@s" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@m.Label</a>
+    <a class="chip @(sport == s ? "active" : "")" style="--chip:@m.Color" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@s" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@m.Label</a>
   }
 </div>
 
@@ -27,11 +27,11 @@
 {
   <div class="filter-row">
     <span class="filter-label">Loại sân</span>
-    <a class="chip @(Model.Format == null ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-surface="@Model.Surface" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả</a>
+    <a class="chip @(Model.Format == null ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-surface="@Model.Surface" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả</a>
     @foreach (var f in formats)
     {
       var n = Model.FormatCounts.TryGetValue(f, out var cnt) ? cnt : 0;
-      <a class="chip @(Model.Format == f ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@f" asp-route-surface="@Model.Surface" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@f.DisplayName() <small>(@n)</small></a>
+      <a class="chip @(Model.Format == f ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-format="@f" asp-route-surface="@Model.Surface" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@f.DisplayName() <small>(@n)</small></a>
     }
   </div>
 }
@@ -41,10 +41,10 @@
 {
   <div class="filter-row">
     <span class="filter-label">Mặt sân</span>
-    <a class="chip @(Model.Surface == null ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả</a>
+    <a class="chip @(Model.Surface == null ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả</a>
     @foreach (var sf in surfaces)
     {
-      <a class="chip @(Model.Surface == sf ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@sf" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@sf.DisplayName()</a>
+      <a class="chip @(Model.Surface == sf ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@sf" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@sf.DisplayName()</a>
     }
   </div>
 }
@@ -54,16 +54,26 @@
   <!-- Trong nhà hay ngoài trời -->
   <div class="filter-row">
     <span class="filter-label">Vị trí</span>
-    <a class="chip @(Model.Indoor == null ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-district="@Model.District">Tất cả</a>
-    <a class="chip @(Model.Indoor == true ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-indoor="true" asp-route-district="@Model.District">Trong nhà</a>
-    <a class="chip @(Model.Indoor == false ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-indoor="false" asp-route-district="@Model.District">Ngoài trời</a>
+    <a class="chip @(Model.Indoor == null ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-district="@Model.District">Tất cả</a>
+    <a class="chip @(Model.Indoor == true ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-indoor="true" asp-route-district="@Model.District">Trong nhà</a>
+    <a class="chip @(Model.Indoor == false ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-indoor="false" asp-route-district="@Model.District">Ngoài trời</a>
   </div>
 }
+
+<!-- Khoảng giá mỗi giờ -->
+<div class="filter-row">
+  <span class="filter-label">Giá / giờ</span>
+  @foreach (var (key, label) in new[] { ((string?)null, "Tất cả"), ("low", "Dưới 200k"), ("mid", "200k - 350k"), ("high", "Trên 350k") })
+  {
+    <a class="chip @(Model.Price == key ? "active" : "")" asp-action="Index" asp-route-sport="@sport" asp-route-format="@Model.Format" asp-route-surface="@Model.Surface" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District" asp-route-price="@key">@label</a>
+  }
+</div>
 
 <form method="get" class="d-flex gap-2 mb-4 mt-3" style="max-width:34rem">
   @if (sport != null) { <input type="hidden" name="sport" value="@sport" /> }
   @if (Model.Format != null) { <input type="hidden" name="format" value="@Model.Format" /> }
   @if (Model.Surface != null) { <input type="hidden" name="surface" value="@Model.Surface" /> }
+  @if (Model.Price != null) { <input type="hidden" name="price" value="@Model.Price" /> }
   @if (Model.Indoor != null) { <input type="hidden" name="indoor" value="@(Model.Indoor == true ? "true" : "false")" /> }
   <input name="district" class="form-control" placeholder="Lọc theo quận, ví dụ Quận 1" value="@Model.District" aria-label="Quận" />
   <button class="btn btn-success">Lọc</button>

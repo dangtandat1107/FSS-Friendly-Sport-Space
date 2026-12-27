@@ -21,7 +21,7 @@
       @if (b.DrinkStatus != DrinkOrderStatus.None) { <div class="small mt-1">🥤 Đơn nước <partial name="_DrinkStatusBadge" model="b.DrinkStatus" /></div> }
     </td>
     <td>@b.StartTime.ToString("dd/MM/yyyy HH:mm") - @b.EndTime.ToString("HH:mm")</td>
-    <td>@b.GrandTotal.ToString("N0")@if (b.DrinksTotal > 0) { <div class="small text-muted">gồm nước @b.DrinksTotal.ToString("N0")</div> }</td>
+    <td>@b.GrandTotal.ToVnd()@if (b.DrinksTotal > 0) { <div class="small text-muted">gồm nước @b.DrinksTotal.ToVnd()</div> }</td>
     <td>
       @if (b.Status == BookingStatus.Cancelled) { <span class="badge bg-secondary">Đã hủy</span> }
       else if (b.Status == BookingStatus.Confirmed) { <span class="badge bg-success">Đã xác nhận</span> }

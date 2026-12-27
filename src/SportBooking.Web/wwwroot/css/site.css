@@ -520,6 +520,7 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .quiz-dialog { width: min(560px, 94vw); border: 0; border-radius: 16px; padding: 1.25rem; background: var(--bs-body-bg); color: var(--bs-body-color); }
 .quiz-dialog::backdrop { background: rgba(0, 0, 0, .5); }
 .quiz-option { display: block; width: 100%; text-align: left; margin-top: .5rem; }
+.quiz-photo { display: block; width: 200px; height: 200px; margin: 0 auto .5rem; object-fit: cover; object-position: top center; border-radius: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .sport-tile.fx-tap::after, .court-card.fx-tap::before, .cal-grid .cal-cell.cal-picked, .fx-picked span, .fx-loading::after { animation: none; }

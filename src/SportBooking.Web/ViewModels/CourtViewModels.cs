@@ -9,6 +9,7 @@ public class CourtListVm
     public CourtSurface? Surface { get; set; }
     public bool? Indoor { get; set; }
     public string? District { get; set; }
+    public string? Price { get; set; }   // khoảng giá: low, mid, high
     public Dictionary<CourtFormat, int> FormatCounts { get; set; } = new();   // số sân đang mở theo từng loại, trong môn đang chọn
 }
 

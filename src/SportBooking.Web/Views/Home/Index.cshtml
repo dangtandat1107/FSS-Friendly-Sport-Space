@@ -53,7 +53,7 @@
         <div class="name">@m.Label</div>
         <div class="tagline">@m.Tagline</div>
         <div class="sport-meta">
-          @if (hasPrice) { <span class="sport-price-tag">@($"Từ {minPrice:N0}đ/giờ")</span> }
+          @if (hasPrice) { <span class="sport-price-tag">@($"Từ {minPrice.ToVnd()}đ/giờ")</span> }
           <span class="count">@if (count > 0) { <span class="dot" aria-hidden="true">●</span> }@(count > 0 ? $"{count} sân đang mở" : "Sắp có sân")</span>
         </div>
       </div>

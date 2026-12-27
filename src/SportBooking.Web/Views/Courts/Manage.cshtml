@@ -38,7 +38,7 @@
         <div class="mt-1">@foreach (var t in CourtOptions.Tags(c)) { <span class="tag">@t</span> }</div>
       </td>
       <td>@c.District</td>
-      <td>@c.PricePerHour.ToString("N0") đ</td>
+      <td>@c.PricePerHour.ToVnd() đ</td>
       <td>
         <span class="badge @(c.Status == CourtStatus.Active ? "bg-success" : "bg-warning text-dark")">@c.Status.DisplayName()</span>
         @if (openFacility.TryGetValue(c.Id, out var nOpen))
