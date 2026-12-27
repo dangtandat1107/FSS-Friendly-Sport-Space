@@ -1,17 +1,58 @@
 @model RegisterVm
 @{ ViewData["Title"] = "Đăng ký"; }
-<div class="row justify-content-center"><div class="col-md-5">
-  <div class="card panel-card"><div class="card-body p-4">
-    <h4>Đăng ký FSS</h4>
+<div class="card panel-card auth-card">
+  <div class="card-body">
+    <h1 class="auth-title">Đăng ký</h1>
     <form method="post">
-      <div asp-validation-summary="All" class="text-danger"></div>
-      <div class="mb-3"><label class="form-label" asp-for="FullName"></label><input class="form-control" asp-for="FullName" /></div>
-      <div class="mb-3"><label class="form-label" asp-for="Email"></label><input class="form-control" asp-for="Email" /></div>
-      <div class="mb-3"><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" /><div class="form-text">Ít nhất 6 ký tự, gồm chữ hoa, chữ thường và số.</div></div>
-      <div class="mb-3"><label class="form-label" asp-for="Role"></label>
-        <select class="form-select" asp-for="Role"><option value="Customer">Khách hàng</option><option value="Owner">Chủ sân</option></select></div>
-      <button class="btn btn-success w-100">Tạo tài khoản</button>
+      <div asp-validation-summary="All" class="text-danger auth-errors"></div>
+      <div class="auth-field">
+        <label class="auth-label" asp-for="FullName"></label>
+        <div class="auth-input">
+          <i class="bi bi-person auth-icon" aria-hidden="true"></i>
+          <input class="form-control" asp-for="FullName" placeholder="Nhập họ tên của bạn (*)" autocomplete="name" />
+        </div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" asp-for="Email"></label>
+        <div class="auth-input">
+          <i class="bi bi-envelope auth-icon" aria-hidden="true"></i>
+          <input class="form-control" asp-for="Email" placeholder="Nhập email của bạn (*)" autocomplete="email" />
+        </div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" asp-for="Password"></label>
+        <div class="auth-input">
+          <i class="bi bi-lock auth-icon" aria-hidden="true"></i>
+          <input class="form-control" asp-for="Password" placeholder="Nhập mật khẩu (*)" autocomplete="new-password" />
+          <button type="button" class="auth-eye" aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="Password">
+            <i class="bi bi-eye-slash" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="form-text">Ít nhất 6 ký tự, gồm chữ hoa, chữ thường và số.</div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" asp-for="Role"></label>
+        <div class="auth-input">
+          <i class="bi bi-people auth-icon" aria-hidden="true"></i>
+          <select class="form-select" asp-for="Role"><option value="Customer">Khách hàng</option><option value="Owner">Chủ sân</option></select>
+        </div>
+      </div>
+      <button class="btn btn-success w-100 auth-submit">Đăng ký</button>
     </form>
-    <div class="text-center mt-3">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></div>
-  </div></div>
-</div></div>
+    <p class="auth-help">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
+  </div>
+</div>
+
+<script>
+  // Chỉ đổi type của ô mật khẩu để hiện/ẩn, không can thiệp submit
+  document.querySelectorAll('.auth-eye').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.getAttribute('aria-controls'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', show);
+      btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      btn.firstElementChild.className = show ? 'bi bi-eye' : 'bi bi-eye-slash';
+    });
+  });
+</script>

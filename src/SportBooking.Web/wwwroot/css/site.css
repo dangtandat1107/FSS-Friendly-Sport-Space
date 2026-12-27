@@ -527,3 +527,40 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
   .pill-btn, #bk-skip, #bk-add { transition: none; }
   .pill-btn:hover, #bk-skip:hover, #bk-add:hover { transform: none; }
 }
+
+/* ===== Trang Đăng nhập / Đăng ký (chỉ áp dụng cho trang có .auth-card) ===== */
+body:has(.auth-card) main.container {
+  max-width: none; min-height: calc(100vh - 90px); padding-block: 2.5rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #0f3d2e 0%, #12804f 60%, #3a9d68 100%);
+}
+body:has(.auth-card) .fss-footer { margin-top: 0; }
+body:has(.auth-card) main > .alert { width: 100%; max-width: 420px; }
+.card.auth-card { width: 100%; max-width: 420px; border: 0; border-top: 4px solid var(--lime); border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(6, 30, 20, .28); }
+.auth-card .card-body { padding: 36px; }
+.auth-title { font-size: 2rem; text-align: center; margin-bottom: 1.25rem; }
+.auth-errors ul { padding-left: 1.1rem; font-size: 14px; }
+.auth-errors.validation-summary-valid { display: none; }
+.auth-field { margin-bottom: 1rem; }
+.auth-label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+.auth-input { position: relative; }
+.auth-input .form-control, .auth-input .form-select { height: 46px; border-radius: 8px; border-color: #d1d5db; padding-left: 40px; font-size: 15px; }
+.auth-input .form-control:focus, .auth-input .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 .2rem rgba(18, 128, 79, .2); }
+.auth-input input[name="Password"] { padding-right: 46px; }
+.auth-input input::-ms-reveal { display: none; }   /* Edge tự thêm nút mắt, ẩn để không bị hai nút */
+.auth-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.auth-eye { position: absolute; right: 4px; top: 4px; width: 38px; height: 38px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
+.auth-eye:hover { color: var(--brand); }
+.auth-submit { border-radius: 8px; padding-block: 12px; margin-top: .5rem; font-weight: 600; text-transform: uppercase;
+  --bs-btn-hover-bg: #0a5c37; --bs-btn-hover-border-color: #0a5c37; }
+.auth-help { text-align: center; font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+.auth-help a { color: var(--muted); font-weight: 600; }
+.auth-help a:hover { color: var(--brand); }
+.auth-demo { font-size: 12px; color: var(--muted); border-top: 1px solid var(--mist); margin: 20px 0 0; padding-top: 14px; overflow-wrap: anywhere; }
+[data-bs-theme="dark"] body:has(.auth-card) main.container { background: linear-gradient(160deg, #071a13 0%, #0f3d2e 100%); }
+[data-bs-theme="dark"] .auth-label { color: var(--ink); }
+@media (max-width: 480px) {
+  .card.auth-card, body:has(.auth-card) main > .alert { width: 90vw; }
+  .auth-card .card-body { padding: 24px; }
+}
