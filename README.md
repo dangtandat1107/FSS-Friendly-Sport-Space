@@ -40,26 +40,26 @@ FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông,
 
 ## 🏗️ Kiến trúc
 
-```
+```text
 Trình duyệt
-   │  HTTP/HTTPS
-   ▼
+│ HTTP/HTTPS
+▼
 ┌────────────────────────────────────────────┐
-│  Middleware (Serilog → tĩnh → định tuyến   │
-│  → xác thực → phân quyền)                  │
+│ Middleware (Serilog → tĩnh → định tuyến    │
+│ → xác thực → phân quyền)                   │
 ├────────────────────────────────────────────┤
-│  Controllers (4 vùng vai trò)              │
+│ Controllers (4 vùng vai trò)               │
 ├────────────────────────────────────────────┤
-│  Services                                  │
-│  ├─ BookingService  (Serializable + SLA)   │
-│  ├─ PaymentService  (VietQR + CRC-16)      │
-│  ├─ IncidentService (nhật ký + leo thang)  │
-│  └─ StreakService   (tính lại từ Bookings) │
+│ Services                                   │
+│ ├─ BookingService (Serializable + SLA)     │
+│ ├─ PaymentService (VietQR + CRC-16)        │
+│ ├─ IncidentService (nhật ký + leo thang)   │
+│ └─ StreakService (tính lại từ Bookings)    │
 ├────────────────────────────────────────────┤
-│  AppDbContext (EF Core, Code-First)        │
+│ AppDbContext (EF Core, Code-First)         │
 └────────────────────────────────────────────┘
-   │  TCP 1433
-   ▼
+│ TCP 1433
+▼
 SQL Server 2022 (trong container Docker)
 ```
 
@@ -93,9 +93,13 @@ Năm quan hệ then chốt:
 
 > Sơ đồ ERD (mức logic) và RD (mức vật lý) có trong báo cáo đồ án. File DBML nguồn nằm trong thư mục `docs/`.
 
+
+### "Cấu trúc thư mục":
+
+```markdown
 ## 📁 Cấu trúc thư mục
 
-```
+```text
 sport-booking/
 ├── src/SportBooking.Web/
 │   ├── Controllers/        # MVC controllers (4 vùng vai trò)
