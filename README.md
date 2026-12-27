@@ -10,7 +10,7 @@
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-![FSS Banner](<img width="1740" height="544" alt="Gemini_Generated_Image_e02aababcbf8e0c6" src="https://github.com/user-attachments/assets/3ddb0e0a-aea5-4973-b802-0c8a159db5bb" />
+![FSS Banner](<img width="1740" height="544" alt="Gemini_Generated_Image_e02aababcbf8e0c6" src="https://github.com/user-attachments/assets/be876262-97ed-43d1-8c98-bb96fac0fd04" />
 )
 
 ---
