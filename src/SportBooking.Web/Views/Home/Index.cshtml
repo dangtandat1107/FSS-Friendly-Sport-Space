@@ -32,6 +32,13 @@
   </div>
 </section>
 
+<div class="fss-quick" aria-label="Thông tin nhanh về đặt sân">
+  <div class="panel-card"><span aria-hidden="true">⏱️</span>Giữ chỗ @IBookingService.PaymentTimeoutMinutes phút để thanh toán</div>
+  <div class="panel-card"><span aria-hidden="true">📱</span>Chuyển khoản bằng mã VietQR</div>
+  <div class="panel-card"><span aria-hidden="true">🚑</span>SOS y tế: hạn tiếp nhận 5 phút</div>
+  <div class="panel-card"><span aria-hidden="true">🔥</span>Chuỗi từ 7 ngày được tặng nước</div>
+</div>
+
 <section class="fss-band">
 <h2 class="section-title">Chọn môn bạn chơi</h2>
 <div class="sport-grid">
@@ -90,6 +97,23 @@
   </div>
   </section>
 }
+
+<section class="fss-band" aria-labelledby="tips-title">
+  <div class="d-flex align-items-center justify-content-between section-title">
+    <h2 id="tips-title" class="mb-0">Mẹo chơi</h2>
+    <div>
+      <button type="button" class="btn btn-sm btn-outline-success" data-tips="-1" aria-label="Mẹo trước">←</button>
+      <button type="button" class="btn btn-sm btn-outline-success" data-tips="1" aria-label="Mẹo sau">→</button>
+    </div>
+  </div>
+  <div class="tips-track" tabindex="0">
+    <article class="panel-card tip-card"><div class="tip-ico" aria-hidden="true">🤸</div><h5>Khởi động trước khi vào sân</h5><p class="mb-0 text-muted">Dành khoảng 10 phút xoay vai, cổ tay, gối và cổ chân, nhất là trước khi đánh cầu lông hay tennis.</p></article>
+    <article class="panel-card tip-card"><div class="tip-ico" aria-hidden="true">🕒</div><h5>Muốn chơi lâu, đặt liền nhiều slot</h5><p class="text-muted">Chọn số slot liên tiếp ngay khi đặt (tối đa 4 giờ) để khỏi phải tìm sân giữa buổi.</p><a asp-controller="Courts" asp-action="Calendar">Xem lịch trống →</a></article>
+    <article class="panel-card tip-card"><div class="tip-ico" aria-hidden="true">🚑</div><h5>Chấn thương thì báo ngay</h5><p class="mb-0 text-muted">Trong giờ chơi, gửi SOS từ lịch đã đặt. Sự cố y tế có hạn tiếp nhận 5 phút. Trường hợp nguy cấp hãy gọi 115.</p></article>
+    <article class="panel-card tip-card"><div class="tip-ico" aria-hidden="true">🔥</div><h5>Giữ chuỗi Streak</h5><p class="text-muted">Hai ngày chơi cách nhau không quá 3 ngày thì chuỗi được giữ.</p><a asp-controller="Home" asp-action="Faq">Câu hỏi thường gặp →</a></article>
+    <article class="panel-card tip-card"><div class="tip-ico" aria-hidden="true">🥤</div><h5>Đi đông thì đặt nước kèm</h5><p class="mb-0 text-muted">Mua từ 6 chai được tặng 1 chai, chọn ngay trong hộp thoại đặt sân.</p></article>
+  </div>
+</section>
 
 <section class="fss-band">
 <h2 class="section-title">Đặt sân trong ba bước</h2>

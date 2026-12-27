@@ -482,3 +482,47 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 
 /* Thẻ nổi nhẹ khỏi nền */
 .panel-card, .court-card, .stat-card { box-shadow: 0 2px 8px rgba(0, 0, 0, .04); }
+
+/* ---------- Hiệu ứng nhẹ, dải thông tin nhanh, Mẹo chơi, Thử tài ----------
+   Chỉ animate transform/opacity. Phần tắt chuyển động nằm ở cuối khối. */
+
+/* Bấm thẻ sân / thẻ môn: viền màu môn lóe một lần (pseudo-element, không đụng vùng bấm của stretched-link) */
+.sport-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--lime); opacity: 0; pointer-events: none; }
+.court-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--sport, var(--brand)); opacity: 0; pointer-events: none; z-index: 4; }
+.sport-tile.fx-tap::after, .court-card.fx-tap::before { animation: fx-ring .5s ease-out; }
+@keyframes fx-ring { 0% { opacity: 0; transform: scale(.94); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+
+/* Ô giờ đang chọn: bật lần lượt theo --i */
+.cal-grid .cal-cell.cal-picked { background: var(--brand, #15803d); color: #fff; animation: fx-pop .28s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes fx-pop { 50% { transform: scale(1.08); } }
+.fx-picked { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.fx-picked span { padding: .15rem .55rem; border-radius: 999px; background: var(--lime); color: var(--forest); font-size: .8rem; font-weight: 700; animation: fx-in .25s ease-out both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes fx-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Nút Tìm sân / đặt sân: nhấc nhẹ khi rê, vòng xoay khi đang gửi */
+.pill-btn, #bk-skip, #bk-add { transition: transform .15s ease, background-color .15s ease, color .15s ease; }
+.pill-btn:hover, #bk-skip:hover:not(:disabled), #bk-add:hover:not(:disabled) { transform: translateY(-2px); }
+.fx-loading::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .45rem; vertical-align: -.15em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: fx-spin .7s linear infinite; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+
+/* Dải thông tin nhanh ở trang chủ */
+.fss-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; margin-top: 1.25rem; }
+.fss-quick > div { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; font-size: .9rem; font-weight: 600; }
+.fss-quick span { font-size: 1.5rem; }
+
+/* Mẹo chơi: dải ngang cuộn được */
+.tips-track { display: flex; gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; cursor: grab; }
+.tips-track.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.tip-card { flex: 0 0 min(300px, 85%); scroll-snap-align: start; padding: 1rem; }
+.tip-card .tip-ico { font-size: 1.8rem; }
+
+/* Thử tài */
+.quiz-dialog { width: min(560px, 94vw); border: 0; border-radius: 16px; padding: 1.25rem; background: var(--bs-body-bg); color: var(--bs-body-color); }
+.quiz-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.quiz-option { display: block; width: 100%; text-align: left; margin-top: .5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sport-tile.fx-tap::after, .court-card.fx-tap::before, .cal-grid .cal-cell.cal-picked, .fx-picked span, .fx-loading::after { animation: none; }
+  .pill-btn, #bk-skip, #bk-add { transition: none; }
+  .pill-btn:hover, #bk-skip:hover, #bk-add:hover { transform: none; }
+}
