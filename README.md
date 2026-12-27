@@ -1,23 +1,24 @@
+Đây là README hoàn chỉnh, copy nguyên vào GitHub (vào repo → README.md → nút bút chì → paste đè → Commit changes):
+
 ```markdown
 # ⚽ FSS — Friendly Sport Space
 
 **Hệ thống đặt lịch sân thể thao trực tuyến** — chống trùng giờ bằng giao dịch Serializable, thanh toán VietQR tự sinh, quản lý sự cố theo SLA, gamification chuỗi ngày tập.
 
-![.NET 8](https://img.shields.io/badge/ASP.NET_Core-8.0-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET Core 8](https://img.shields.io/badge/ASP.NET_Core-8.0-512BD4?logo=dotnet&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL_Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![EF Core](https://img.shields.io/badge/EF_Core-Code_First-6a3da5)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-yellow)
 
-![FSS Banner](<img width="1740" height="544" alt="Gemini_Generated_Image_e02aababcbf8e0c6" src="https://github.com/user-attachments/assets/be876262-97ed-43d1-8c98-bb96fac0fd04" />
-)
+> Đồ án chuyên ngành — Khoa Công nghệ Thông tin, Đại học Công nghệ TP.HCM (HUTECH), 2026.
+> Sinh viên: **Đặng Tấn Đạt** (2380600411) · GVHD: **ThS. Nguyễn Huy Cường**
 
 ---
 
 ## 📖 Giới thiệu
 
-FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông, bóng đá, tennis, pickleball, bóng rổ), xây dựng làm **Đồ án chuyên ngành** trên ASP.NET Core 8 MVC + SQL Server.
+FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông, bóng đá, tennis, pickleball, bóng rổ), xây dựng trên **ASP.NET Core 8 MVC** và **SQL Server**.
 
 Điểm khác biệt của FSS so với các trang đặt sân thông thường nằm ở **xử lý tình huống thật của một cụm sân**:
 
@@ -30,17 +31,39 @@ FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông,
 
 | Tính năng | Mô tả |
 |---|---|
-| 🗓️ Lưới lịch | Mỗi sân một hàng, ô xanh trống / đỏ đã đặt / vàng chờ thanh toán — cùng điều kiện giữ chỗ với hàm đặt sân |
-| ⚡ Đặt nhiều khung giờ | Đặt 1–4 slot liền nhau, đơn nước + tồn kho ghi trong cùng một giao dịch |
-| 💳 VietQR tự sinh | QR điền sẵn ngân hàng, số tiền, nội dung `FSS<mã lịch>` — tự dựng chuỗi TLV + CRC-16, không phụ thuộc dịch vụ ngoài |
-| 🚨 Sự cố hai luồng | SOS trong giờ chơi (SLA 5–15 phút) và phản hồi sau buổi chơi (24–72 giờ), có nhật ký và leo thang |
-| 🔥 Streak & huy hiệu | Chuỗi ngày tập giữ khi nghỉ ≤ 2 ngày, ngày chấn thương được tha; 4 mốc huy hiệu, chuỗi ≥ 7 ngày tặng nước |
-| 🧠 Chatbot luật | Hỏi đáp luật chơi + gợi ý môn theo hồ sơ thể trạng, chạy bằng luật viết tay, không gọi LLM |
-| 🎯 Thử tài | Quiz kiến thức thể thao theo môn, chỉ hiển thị với tài khoản Khách hàng |
+| 🗓️ **Lưới lịch** | Mỗi sân một hàng, ô xanh trống / đỏ đã đặt / vàng chờ thanh toán — cùng điều kiện giữ chỗ với hàm đặt sân |
+| ⚡ **Đặt nhiều khung giờ** | Đặt 1–4 slot liền nhau, đơn nước + tồn kho ghi trong cùng một giao dịch |
+| 💳 **VietQR tự sinh** | QR điền sẵn ngân hàng, số tiền, nội dung `FSS<mã lịch>` — tự dựng chuỗi TLV + CRC-16, không phụ thuộc dịch vụ ngoài |
+| 🚨 **Sự cố hai luồng** | SOS trong giờ chơi (SLA 5–15 phút) và phản hồi sau buổi chơi (24–72 giờ), có nhật ký và leo thang |
+| 🔥 **Streak & huy hiệu** | Chuỗi ngày tập giữ khi nghỉ ≤ 2 ngày, ngày chấn thương được tha; 4 mốc huy hiệu, chuỗi ≥ 7 ngày tặng nước |
+| 🧠 **Chatbot luật** | Hỏi đáp luật chơi + gợi ý môn theo hồ sơ thể trạng, chạy bằng luật viết tay, không gọi LLM |
+| 🎯 **Thử tài** | Quiz kiến thức thể thao theo môn, chỉ hiển thị với tài khoản Khách hàng |
+| 🔐 **4 vai trò** | Guest · Customer · Owner · Staff · Admin — phân quyền theo RBAC + quyền sở hữu sân |
 
 ## 🏗️ Kiến trúc
 
-![Kiến trúc triển khai](docs/images/architecture.png)
+```
+Trình duyệt
+   │  HTTP/HTTPS
+   ▼
+┌────────────────────────────────────────────┐
+│  Middleware (Serilog → tĩnh → định tuyến   │
+│  → xác thực → phân quyền)                  │
+├────────────────────────────────────────────┤
+│  Controllers (4 vùng vai trò)              │
+├────────────────────────────────────────────┤
+│  Services                                  │
+│  ├─ BookingService  (Serializable + SLA)   │
+│  ├─ PaymentService  (VietQR + CRC-16)      │
+│  ├─ IncidentService (nhật ký + leo thang)  │
+│  └─ StreakService   (tính lại từ Bookings) │
+├────────────────────────────────────────────┤
+│  AppDbContext (EF Core, Code-First)        │
+└────────────────────────────────────────────┘
+   │  TCP 1433
+   ▼
+SQL Server 2022 (trong container Docker)
+```
 
 Luồng tổng quát:
 
@@ -49,14 +72,28 @@ Luồng tổng quát:
 3. **Service** chứa luật nghiệp vụ (`BookingService`, `PaymentService`, `IncidentService`, `StreakService`)
 4. **AppDbContext** (EF Core) → **SQL Server** trong container `db`
 
-### Cơ sở dữ liệu
+## 🗄️ Cơ sở dữ liệu
 
-**19 bảng nghiệp vụ, 27 quan hệ** (không tính 4 bảng phụ Identity tự tạo). Chia 6 nhóm: phân quyền, sân, đặt sân, đánh giá–sự cố, gamification, chatbot.
+**19 bảng nghiệp vụ, 27 quan hệ** (không tính 4 bảng phụ Identity tự tạo). Chia 6 nhóm:
 
-![ERD mức logic](docs/images/erd.png)
-![RD mức vật lý](docs/images/rd.png)
+| Nhóm | Bảng |
+|---|---|
+| Phân quyền | `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles` |
+| Sân | `Courts`, `Staffs`, `Products`, `Promotions` |
+| Đặt sân | `Bookings`, `BookingItems`, `Payments` |
+| Đánh giá – Sự cố | `Reviews`, `Incidents`, `IncidentLogs` |
+| Gamification | `UserStats`, `Badges`, `UserBadges` |
+| Chatbot & gợi ý | `ChatMessages`, `UserPreferences`, `WorkoutFeedback` |
 
-Điểm đáng chú ý: `Bookings(CourtId, StartTime, EndTime)` có chỉ mục ghép để thu hẹp phạm vi range lock; `Reviews.BookingId` unique (mỗi lịch một đánh giá); `Incidents` tự tham chiếu `DuplicateOfId` để gộp báo cáo trùng.
+Năm quan hệ then chốt:
+
+- **Incidents → IncidentLogs** (1-n): mỗi lần đổi trạng thái ghi một dòng nhật ký gồm người làm, vai trò, hành động.
+- **Incidents tự tham chiếu** qua `DuplicateOfId`: báo cáo cơ sở vật chất bị trùng được gắn vào báo cáo gốc.
+- **Bookings → Reviews** (1-1): `BookingId` trong Reviews có chỉ mục duy nhất, mỗi lịch chỉ đánh giá một lần.
+- **AspNetUsers → UserStats** (1-1): `UserId` vừa là khóa chính vừa là khóa ngoại.
+- **Bookings → BookingItems** (1-n): mỗi dòng chép lại tên, đơn giá và thành tiền lúc đặt.
+
+> Sơ đồ ERD (mức logic) và RD (mức vật lý) có trong báo cáo đồ án. File DBML nguồn nằm trong thư mục `docs/`.
 
 ## 📁 Cấu trúc thư mục
 
@@ -65,6 +102,7 @@ sport-booking/
 ├── src/SportBooking.Web/
 │   ├── Controllers/        # MVC controllers (4 vùng vai trò)
 │   ├── Services/           # BookingService, VietQrService, IncidentService...
+│   ├── ViewModels/         # DTO riêng cho từng màn hình
 │   ├── Models/             # Entities + enums
 │   ├── Data/               # AppDbContext, DbSeeder, Migrations
 │   ├── Views/              # Razor views
@@ -78,24 +116,28 @@ sport-booking/
 
 ### Yêu cầu
 
-- Docker Desktop
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - (Không bắt buộc) .NET SDK 8 nếu muốn chạy trực tiếp
 
 ### Chạy bằng Docker (khuyên dùng)
 
 ```bash
-# 1. Tạo file cấu hình
-cp .env.example .env
-# Mở .env, điền SA_PASSWORD mạnh (bắt buộc)
+# 1. Clone repo
+git clone https://github.com/dangtandat1107/FSS-Friendly-Sport-Space.git
+cd FSS-Friendly-Sport-Space
 
-# 2. Khởi động
+# 2. Tạo file cấu hình
+cp .env.example .env
+# Mở .env, đổi SA_PASSWORD thành mật khẩu mạnh (bắt buộc)
+
+# 3. Khởi động
 docker compose up -d --build
 
-# 3. Mở web
+# 4. Mở web
 # http://localhost:8080
 ```
 
-Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 lần chờ SQL Server sẵn sàng), tạo vai trò, tài khoản mẫu và dữ liệu sân.
+Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 lần chờ SQL Server sẵn sàng), tạo vai trò, tài khoản mẫu và dữ liệu 14 sân.
 
 ### Tài khoản demo
 
@@ -110,7 +152,7 @@ Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 
 
 | Biến | Ý nghĩa |
 |---|---|
-| `SA_PASSWORD` | Mật khẩu SQL Server (bắt buộc đổi) |
+| `SA_PASSWORD` | Mật khẩu SQL Server (**bắt buộc đổi**) |
 | `SMTP_USER` / `SMTP_PASSWORD` | Gmail App Password cho email sự cố (để trống thì chỉ ghi log) |
 | `BANK_NAME` / `BANK_BIN` / `BANK_ACCOUNT_NUMBER` / `BANK_ACCOUNT_NAME` | Thông tin nhận tiền cho VietQR — **không commit giá trị thật** |
 
@@ -137,10 +179,11 @@ Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 
 
 ## 📄 License & Ghi nhận
 
-Đồ án chuyên ngành — HUTECH, 2026. Sinh viên: **Đặng Tấn Đạt** (2380600411). GVHD: ThS. Nguyễn Huy Cường.
+Đồ án chuyên ngành — HUTECH, 2026. Sinh viên: **Đặng Tấn Đạt** (2380600411).
 
-Thư viện mã nguồn mở sử dụng: QRCoder, Serilog, Bootstrap 5.
+Thư viện mã nguồn mở sử dụng: [QRCoder](https://github.com/codebude/QRCoder), [Serilog](https://serilog.net/), [Bootstrap 5](https://getbootstrap.com/).
 
 ---
-*Báo cáo chi tiết: xem file `BaoCao_DoAnChuyenNganh_FSS.pdf` / repo này là mã nguồn của đồ án.*
+
+*Báo cáo chi tiết: xem file `BaoCao_DoAnChuyenNganh_FSS.pdf` trong repo hoặc nhánh `main`.*
 ```
