@@ -1,5 +1,3 @@
-Đây là README hoàn chỉnh, copy nguyên vào GitHub (vào repo → README.md → nút bút chì → paste đè → Commit changes):
-
 ```markdown
 # ⚽ FSS — Friendly Sport Space
 
