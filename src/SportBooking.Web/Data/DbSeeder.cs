@@ -100,6 +100,40 @@ public static class DbSeeder
                 db.Staffs.Add(new Staff { UserId = staff.Id, CourtId = c.Id });
             await db.SaveChangesAsync();
         }
+
+        await SeedDemoEventsAsync(db, userMgr, owner);
+    }
+
+    // 2 sự kiện demo của chủ sân: 1 miễn phí còn hạn (để đăng ký thử), 1 có phí đã hết hạn (để demo bị chặn). Chỉ tạo khi chủ sân demo chưa có sự kiện nào
+    private static async Task SeedDemoEventsAsync(AppDbContext db, UserManager<ApplicationUser> userMgr,
+        ApplicationUser owner)
+    {
+        if (await db.Events.AnyAsync(e => e.OwnerId == owner.Id)) return;
+
+        var an = await EnsureUser(userMgr, "customer2@demo.com", "Khách Demo 2", "Customer@123", "Customer");
+        var binh = await EnsureUser(userMgr, "customer3@demo.com", "Khách Demo 3", "Customer@123", "Customer");
+        var badminton = await db.Courts.FirstOrDefaultAsync(c => c.Name == "Sân cầu lông A1" && c.OwnerId == owner.Id);
+        var football = await db.Courts.FirstOrDefaultAsync(c => c.Name == "Sân bóng đá mini B1" && c.OwnerId == owner.Id);
+
+        Event Make(string title, string desc, Court? court, SportType sport, int startDays, int deadlineDays, int max, decimal fee)
+        {
+            var start = DateTime.Today.AddDays(startDays).AddHours(18);
+            return new Event
+            {
+                OwnerId = owner.Id, CourtId = court?.Id, Title = title, Description = desc, SportType = sport,
+                StartTime = start, EndTime = start.AddHours(2), RegistrationDeadline = DateTime.Today.AddDays(deadlineDays).AddHours(18),
+                MaxParticipants = max, EntryFee = fee, Status = EventStatus.Published
+            };
+        }
+
+        var free = Make("Giao lưu cầu lông cuối tuần", "Buổi giao lưu cho người mới, mang theo vợt.", badminton, SportType.Badminton, 5, 3, 16, 0);
+        var paid = Make("Ngày hội bóng đá sân 5", "Phí gồm nước uống, trả trực tiếp tại sân.", football, SportType.Football, 7, -1, 20, 100000);
+        free.Registrations.Add(new EventRegistration { UserId = an.Id });
+        free.Registrations.Add(new EventRegistration { UserId = binh.Id });
+        // customer@demo.com không được đăng ký sẵn: còn nút Đăng ký ở cả hai sự kiện
+        paid.Registrations.Add(new EventRegistration { UserId = an.Id, RegisteredAt = paid.RegistrationDeadline.AddDays(-1) });
+        db.Events.AddRange(free, paid);
+        await db.SaveChangesAsync();
     }
 
     // Một dòng trong menu đồ uống mẫu. OldName là tên cũ của cùng sản phẩm (đã seed ở phiên bản trước) để đổi tên thay vì tạo trùng

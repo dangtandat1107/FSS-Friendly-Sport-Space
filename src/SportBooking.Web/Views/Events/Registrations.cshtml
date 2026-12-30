@@ -1,0 +1,20 @@
+@model Event
+@{
+    ViewData["Title"] = "Người đăng ký";
+    var list = Model.Registrations.OrderBy(r => r.Status).ThenBy(r => r.RegisteredAt).ToList();
+}
+<h3>Người đăng ký: @Model.Title</h3>
+<div class="text-muted mb-3">@list.Count(r => r.Status == RegistrationStatus.Registered)/@Model.MaxParticipants đang đăng ký</div>
+<div class="panel-card p-3 table-responsive">
+  <table class="table mb-0">
+    <thead><tr><th>Họ tên</th><th>Email</th><th>Thời điểm đăng ký</th><th>Trạng thái</th></tr></thead>
+    <tbody>
+      @foreach (var r in list)
+      {
+        <tr><td>@r.User?.FullName</td><td>@r.User?.Email</td><td>@r.RegisteredAt.ToString("dd/MM/yyyy HH:mm")</td><td>@r.Status.DisplayName()</td></tr>
+      }
+    </tbody>
+  </table>
+  @if (!list.Any()) { <div class="text-muted pt-2">Chưa có ai đăng ký.</div> }
+</div>
+<a class="btn btn-outline-success mt-3" asp-action="Mine">← Sự kiện của tôi</a>

@@ -161,3 +161,30 @@
   var data = document.getElementById('toast-data');
   if (data) window.showToast(data.getAttribute('data-message'));
 })();
+
+/* Sân yêu thích: toggle bằng fetch, không tải lại trang. Lỗi thì gửi form như bình thường */
+(function () {
+  'use strict';
+  document.addEventListener('submit', function (e) {
+    var form = e.target.closest('.js-fav');
+    if (!form) return;
+    e.preventDefault();
+    var btn = form.querySelector('button');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    // getAttribute vì form có thể có ô tên trùng thuộc tính; FormData gửi kèm token chống CSRF
+    fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } })
+      .then(function (r) { if (!r.ok || r.redirected) throw new Error(); return r.json(); })
+      .then(function (d) {
+        btn.disabled = false;
+        btn.setAttribute('aria-pressed', d.liked ? 'true' : 'false');
+        btn.querySelector('i').className = 'bi ' + (d.liked ? 'bi-heart-fill' : 'bi-heart');
+        var item = form.closest('[data-fav-item]');   // chỉ có ở trang /Favorites
+        if (!d.liked && item) {
+          item.remove();
+          if (!document.querySelector('[data-fav-item]')) location.reload();
+        }
+      })
+      .catch(function () { form.submit(); });
+  });
+})();

@@ -162,3 +162,16 @@ public enum PromotionType
     [Display(Name = "Chuỗi tập luyện tặng nước suối")] StreakFreeWater   // Condition = số ngày trong chuỗi, Reward = số chai tặng
 }
 
+// ---------- Sự kiện của chủ sân ----------
+public enum EventStatus
+{
+    [Display(Name = "Bản nháp")] Draft = 0,
+    [Display(Name = "Đang công bố")] Published = 1,
+    [Display(Name = "Đã hủy")] Cancelled = 2
+}
+
+public enum RegistrationStatus
+{
+    [Display(Name = "Đã đăng ký")] Registered = 0,
+    [Display(Name = "Đã hủy")] Cancelled = 1
+}

@@ -1,0 +1,49 @@
+@model EventDetailsVm
+@{
+    var e = Model.Event;
+    ViewData["Title"] = e.Title;
+    var closed = DateTime.Now > e.RegistrationDeadline;
+    var full = Model.Registered >= e.MaxParticipants;
+}
+<div class="panel-card p-4">
+  <div class="small text-muted">@e.SportType.Meta().Label</div>
+  <h3>@e.Title</h3>
+  @if (e.Status != EventStatus.Published) { <div class="alert alert-warning">@e.Status.DisplayName()</div> }
+  <p style="white-space:pre-line">@e.Description</p>
+  <dl class="row">
+    <dt class="col-sm-3">Sân</dt><dd class="col-sm-9">@(e.Court?.Name ?? "Chưa chọn sân")</dd>
+    <dt class="col-sm-3">Địa chỉ</dt><dd class="col-sm-9">@(e.Court == null ? "—" : $"{e.Court.Address}, {e.Court.District}")</dd>
+    <dt class="col-sm-3">Thời gian</dt><dd class="col-sm-9">@e.StartTime.ToString("dd/MM/yyyy HH:mm") - @e.EndTime.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Hạn đăng ký</dt><dd class="col-sm-9">@e.RegistrationDeadline.ToString("dd/MM/yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Số chỗ</dt><dd class="col-sm-9">@Model.Registered/@e.MaxParticipants đã đăng ký</dd>
+    <dt class="col-sm-3">Chi phí</dt>
+    <dd class="col-sm-9">@(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + "đ")
+      @if (e.EntryFee > 0) { <div class="small text-muted">Trả trực tiếp cho chủ sân, hệ thống không thu phí online.</div> }
+    </dd>
+  </dl>
+  @if (e.Status == EventStatus.Published)
+  {
+    if (User.IsInRole("Customer"))
+    {
+      if (Model.IsRegistered)
+      {
+        <div class="alert alert-success">Bạn đã đăng ký sự kiện này.</div>
+        if (DateTime.Now < e.StartTime)
+        {
+          <form asp-action="Unregister" asp-route-id="@e.Id" method="post"><button class="btn btn-outline-danger">Hủy đăng ký</button></form>
+        }
+      }
+      else
+      {
+        if (closed) { <div class="text-muted mb-2">Đã hết hạn đăng ký.</div> }
+        else if (full) { <div class="text-muted mb-2">Sự kiện đã đầy.</div> }
+        @* Vẫn cho bấm: server là nơi quyết định và trả lý do từ chối *@
+        <form asp-action="Register" asp-route-id="@e.Id" method="post"><button class="btn btn-success">Đăng ký</button></form>
+      }
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+      <a class="btn btn-success" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", new { id = e.Id })">Đăng nhập để đăng ký</a>
+    }
+  }
+</div>

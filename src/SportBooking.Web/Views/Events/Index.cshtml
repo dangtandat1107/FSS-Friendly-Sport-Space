@@ -1,0 +1,36 @@
+@model EventListVm
+@{ ViewData["Title"] = "Sự kiện"; }
+<h3 class="mb-3">Sự kiện</h3>
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-3">
+    <select name="sport" class="form-select" aria-label="Môn">
+      <option value="">Tất cả môn</option>
+      @foreach (var s in SportInfo.All) { <option value="@s" selected="@(Model.Sport == s)">@s.Meta().Label</option> }
+    </select>
+  </div>
+  <div class="col-md-4">
+    <select name="courtId" class="form-select" aria-label="Sân">
+      <option value="">Tất cả sân</option>
+      @foreach (var c in Model.Courts) { <option value="@c.Id" selected="@(Model.CourtId == c.Id)">@c.Name</option> }
+    </select>
+  </div>
+  <div class="col-md-3"><input type="date" name="date" class="form-control" value="@Model.Date?.ToString("yyyy-MM-dd")" aria-label="Ngày" /></div>
+  <div class="col-md-2"><button class="btn btn-success w-100">Lọc</button></div>
+</form>
+<div class="row g-3">
+  @foreach (var e in Model.Events)
+  {
+    var n = Model.Registered.GetValueOrDefault(e.Id);
+    <div class="col-md-6 col-lg-4">
+      <div class="panel-card p-3 h-100 d-flex flex-column">
+        <div class="small text-muted">@e.SportType.Meta().Label</div>
+        <h5>@e.Title</h5>
+        <div class="small">🗓 @e.StartTime.ToString("dd/MM/yyyy HH:mm")</div>
+        <div class="small">📍 @(e.Court?.Name ?? "Chưa chọn sân")</div>
+        <div class="small mb-2">👥 @n/@e.MaxParticipants · @(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + "đ")</div>
+        <a class="btn btn-sm btn-outline-success mt-auto" asp-action="Details" asp-route-id="@e.Id">Xem chi tiết</a>
+      </div>
+    </div>
+  }
+</div>
+@if (!Model.Events.Any()) { <div class="panel-card p-4 text-muted">Chưa có sự kiện phù hợp.</div> }

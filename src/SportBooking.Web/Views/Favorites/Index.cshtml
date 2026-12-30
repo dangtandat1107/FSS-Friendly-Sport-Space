@@ -1,0 +1,19 @@
+@model List<Court>
+@{ ViewData["Title"] = "Sân yêu thích"; }
+<h3 class="mb-3">Sân yêu thích</h3>
+@if (Model.Any())
+{
+  <div class="row g-3">
+    @foreach (var c in Model)
+    {
+      <div class="col-md-6 col-lg-4" data-fav-item>@await Html.PartialAsync("_CourtCard", c)</div>
+    }
+  </div>
+}
+else
+{
+  <div class="panel-card p-4">
+    <p class="text-muted">Bạn chưa thích sân nào. Bấm trái tim trên ảnh sân để lưu lại.</p>
+    <a class="btn btn-success" asp-controller="Courts" asp-action="Index">Tìm sân</a>
+  </div>
+}

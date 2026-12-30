@@ -34,6 +34,7 @@ public class HomeController : Controller
             .Select(x => x.c).Take(6).ToList();
 
         await _db.LoadRatingsAsync(featured);
+        await _db.LoadFavoritesAsync(User, featured);
 
         // Chuỗi tập luyện chỉ hiện cho khách (Customer) đã đăng nhập. Lỗi thì ẩn dòng này, không làm hỏng trang chủ
         int? streak = null;

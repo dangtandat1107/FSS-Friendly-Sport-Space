@@ -52,6 +52,7 @@ public class CourtsController : Controller
             Sport = sport, Format = format, Surface = surface, Indoor = indoor, District = district, Price = price
         };
         await _db.LoadRatingsAsync(vm.Courts);
+        await _db.LoadFavoritesAsync(User, vm.Courts);
 
         // Số sân đang mở theo từng loại, để hiện cạnh nút lọc "Sân 5 người (2)"
         if (sport != null)

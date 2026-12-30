@@ -23,6 +23,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
     public DbSet<WorkoutFeedback> WorkoutFeedback => Set<WorkoutFeedback>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<UserFavorite> UserFavorites => Set<UserFavorite>();
+    public DbSet<Event> Events => Set<Event>();
+    public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -137,6 +140,31 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         });
 
         b.Entity<Promotion>(e => e.Property(x => x.Name).HasMaxLength(100).IsRequired());
+
+        // Sân yêu thích
+        b.Entity<UserFavorite>(e =>
+        {
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Court).WithMany().HasForeignKey(x => x.CourtId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.UserId, x.CourtId }).IsUnique();
+        });
+
+        // Sự kiện của chủ sân
+        b.Entity<Event>(e =>
+        {
+            e.Property(x => x.Title).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Description).HasMaxLength(1000);
+            e.Property(x => x.EntryFee).HasPrecision(18, 0);
+            e.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Court).WithMany().HasForeignKey(x => x.CourtId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<EventRegistration>(e =>
+        {
+            e.HasOne(x => x.Event).WithMany(x => x.Registrations).HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.EventId, x.UserId }).IsUnique();   // lớp chặn cuối chống đăng ký trùng
+        });
 
         // Trợ lý AI tư vấn chọn môn
         b.Entity<UserPreferences>(e =>

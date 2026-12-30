@@ -1,0 +1,35 @@
+@model EventFormVm
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Tạo sự kiện" : "Sửa sự kiện";
+}
+<h3 class="mb-3">@ViewData["Title"]</h3>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" class="panel-card p-4" style="max-width:46rem">
+  <div asp-validation-summary="All" class="text-danger"></div>
+  <div class="mb-3"><label class="form-label" asp-for="Title">Tên sự kiện</label><input asp-for="Title" class="form-control" maxlength="150" required /></div>
+  <div class="mb-3"><label class="form-label" asp-for="Description">Mô tả</label><textarea asp-for="Description" class="form-control" rows="4" maxlength="1000"></textarea></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-7">
+      <label class="form-label" asp-for="CourtId">Sân (không bắt buộc)</label>
+      <select asp-for="CourtId" class="form-select">
+        <option value="">Không gắn sân</option>
+        @foreach (var c in Model.MyCourts) { <option value="@c.Id">@c.Name</option> }
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label" asp-for="SportType">Môn</label>
+      <select asp-for="SportType" class="form-select">
+        @foreach (var s in SportInfo.All) { <option value="@s">@s.Meta().Label</option> }
+      </select>
+      <div class="form-text">Nếu chọn sân, môn lấy theo sân.</div>
+    </div>
+    <div class="col-md-4"><label class="form-label" asp-for="StartTime">Bắt đầu</label><input type="datetime-local" name="StartTime" id="StartTime" class="form-control" value="@Model.StartTime?.ToString("yyyy-MM-ddTHH:mm")" required /></div>
+    <div class="col-md-4"><label class="form-label" asp-for="EndTime">Kết thúc</label><input type="datetime-local" name="EndTime" id="EndTime" class="form-control" value="@Model.EndTime?.ToString("yyyy-MM-ddTHH:mm")" required /></div>
+    <div class="col-md-4"><label class="form-label" asp-for="RegistrationDeadline">Hạn đăng ký</label><input type="datetime-local" name="RegistrationDeadline" id="RegistrationDeadline" class="form-control" value="@Model.RegistrationDeadline?.ToString("yyyy-MM-ddTHH:mm")" required /></div>
+    <div class="col-md-6"><label class="form-label" asp-for="MaxParticipants">Số người tối đa</label><input asp-for="MaxParticipants" class="form-control" type="number" min="1" max="1000" /></div>
+    <div class="col-md-6"><label class="form-label" asp-for="EntryFee">Phí tham gia (đ, 0 = miễn phí)</label><input type="number" name="EntryFee" id="EntryFee" class="form-control" min="0" step="1000" value="@Model.EntryFee.ToString("0")" /></div>
+  </div>
+  <div class="form-check mb-3"><input asp-for="Publish" class="form-check-input" /><label class="form-check-label" asp-for="Publish">Công bố cho khách đăng ký</label></div>
+  <button class="btn btn-success">Lưu</button>
+  <a class="btn btn-outline-success" asp-action="Mine">Quay lại</a>
+</form>

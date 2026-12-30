@@ -564,3 +564,9 @@ body:has(.auth-card) main > .alert { width: 100%; max-width: 420px; }
   .card.auth-card, body:has(.auth-card) main > .alert { width: 90vw; }
   .auth-card .card-body { padding: 24px; }
 }
+
+/* FSS Favorites: nút trái tim góc phải trên ảnh. z-index 5 để nằm trên stretched-link và viền lóe của thẻ */
+.court-card .fss-fav { position: absolute; top: .6rem; right: .6rem; z-index: 5; margin: 0; }
+.fss-fav-btn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--mist); background: var(--surface, var(--bs-body-bg)); color: var(--bs-danger); font-size: 1.1rem; text-decoration: none; }
+.fss-fav-btn:hover { color: var(--bs-danger); border-color: var(--bs-danger); }

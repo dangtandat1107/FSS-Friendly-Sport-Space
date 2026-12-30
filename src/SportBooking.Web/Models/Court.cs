@@ -26,4 +26,7 @@ public class Court
     // bởi ReviewExtensions.LoadRatingsAsync trước khi hiển thị.
     [NotMapped] public double? AvgRating { get; set; }
     [NotMapped] public int ReviewCount { get; set; }
+
+    // Người đang đăng nhập đã thích sân này chưa, do FavoriteExtensions.LoadFavoritesAsync điền (không lưu trong bảng Courts)
+    [NotMapped] public bool IsFavorite { get; set; }
 }

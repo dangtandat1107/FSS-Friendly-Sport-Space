@@ -13,6 +13,22 @@
     <span class="sport-icon sport-icon-3" aria-hidden="true"></span>
     <span class="price">@Model.PricePerHour.ToVnd() đ/giờ</span>
   </div>
+  @* Trái tim đặt NGOÀI .thumb (thumb có isolation riêng) để nằm trên stretched-link, bấm không bị chuyển trang *@
+  @if (User.IsInRole("Customer"))
+  {
+    <form asp-controller="Favorites" asp-action="Toggle" method="post" class="fss-fav js-fav">
+      <input type="hidden" name="courtId" value="@Model.Id" />
+      <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" />
+      <button type="submit" class="fss-fav-btn" aria-pressed="@(Model.IsFavorite ? "true" : "false")" aria-label="Yêu thích sân @Model.Name" title="Yêu thích">
+        <i class="bi @(Model.IsFavorite ? "bi-heart-fill" : "bi-heart")" aria-hidden="true"></i>
+      </button>
+    </form>
+  }
+  else if (User.Identity?.IsAuthenticated != true)
+  {
+    <a class="fss-fav fss-fav-btn" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)"
+       aria-label="Đăng nhập để yêu thích sân" title="Đăng nhập để yêu thích"><i class="bi bi-heart" aria-hidden="true"></i></a>
+  }
   <div class="p-3 d-flex flex-column flex-grow-1">
     <div class="court-sport small fw-semibold" style="color:var(--sport)">@m.Label</div>
     @* Tên sân là liên kết duy nhất của thẻ. Class stretched-link của Bootstrap làm liên kết phủ kín cả thẻ, nên bấm đâu trong thẻ cũng vào trang đặt sân *@
