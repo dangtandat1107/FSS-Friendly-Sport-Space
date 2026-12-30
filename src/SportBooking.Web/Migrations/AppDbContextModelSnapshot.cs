@@ -288,7 +288,7 @@ namespace SportBooking.Web.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("DrinksTotal")
-                        .HasPrecision(18, 0)
+                        .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
                     b.Property<DateTime>("EndTime")
@@ -342,11 +342,11 @@ namespace SportBooking.Web.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
-                        .HasPrecision(18, 0)
+                        .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
                     b.Property<decimal>("UnitPrice")
-                        .HasPrecision(18, 0)
+                        .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
                     b.HasKey("Id");
@@ -453,6 +453,95 @@ namespace SportBooking.Web.Migrations
                     b.ToTable("Courts");
                 });
 
+            modelBuilder.Entity("SportBooking.Web.Models.Event", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CourtId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("EndTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("EntryFee")
+                        .HasPrecision(18)
+                        .HasColumnType("decimal(18,0)");
+
+                    b.Property<int>("MaxParticipants")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("RegistrationDeadline")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SportType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourtId");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Events");
+                });
+
+            modelBuilder.Entity("SportBooking.Web.Models.EventRegistration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EventId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("EventId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("EventRegistrations");
+                });
+
             modelBuilder.Entity("SportBooking.Web.Models.Incident", b =>
                 {
                     b.Property<int>("Id")
@@ -537,18 +626,18 @@ namespace SportBooking.Web.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CourtId", "Status");
-
                     b.HasIndex("DuplicateOfId");
 
                     b.HasIndex("HandledById");
 
                     b.HasIndex("ReporterId");
 
-                    b.HasIndex("Status", "SlaDeadline");
-
                     b.HasIndex("BookingId", "IsRealTime")
                         .IsUnique();
+
+                    b.HasIndex("CourtId", "Status");
+
+                    b.HasIndex("Status", "SlaDeadline");
 
                     b.ToTable("Incidents");
                 });
@@ -600,6 +689,50 @@ namespace SportBooking.Web.Migrations
                     b.HasIndex("IncidentId");
 
                     b.ToTable("IncidentLogs");
+                });
+
+            modelBuilder.Entity("SportBooking.Web.Models.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("LinkUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsRead");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("SportBooking.Web.Models.Payment", b =>
@@ -677,7 +810,7 @@ namespace SportBooking.Web.Migrations
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<decimal>("Price")
-                        .HasPrecision(18, 0)
+                        .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
                     b.Property<int>("Stock")
@@ -836,6 +969,34 @@ namespace SportBooking.Web.Migrations
                     b.ToTable("UserBadges");
                 });
 
+            modelBuilder.Entity("SportBooking.Web.Models.UserFavorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourtId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourtId");
+
+                    b.HasIndex("UserId", "CourtId")
+                        .IsUnique();
+
+                    b.ToTable("UserFavorites");
+                });
+
             modelBuilder.Entity("SportBooking.Web.Models.UserPreferences", b =>
                 {
                     b.Property<string>("UserId")
@@ -941,121 +1102,6 @@ namespace SportBooking.Web.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("WorkoutFeedback");
-                });
-
-            modelBuilder.Entity("SportBooking.Web.Models.Event", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CourtId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTime>("EndTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("EntryFee")
-                        .HasPrecision(18, 0)
-                        .HasColumnType("decimal(18,0)");
-
-                    b.Property<int>("MaxParticipants")
-                        .HasColumnType("int");
-
-                    b.Property<string>("OwnerId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateTime>("RegistrationDeadline")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("SportType")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("StartTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CourtId");
-
-                    b.HasIndex("OwnerId");
-
-                    b.ToTable("Events");
-                });
-
-            modelBuilder.Entity("SportBooking.Web.Models.EventRegistration", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("EventId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("RegisteredAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("EventId", "UserId").IsUnique();
-
-                    b.ToTable("EventRegistrations");
-                });
-
-            modelBuilder.Entity("SportBooking.Web.Models.UserFavorite", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CourtId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CourtId");
-
-                    b.HasIndex("UserId", "CourtId").IsUnique();
-
-                    b.ToTable("UserFavorites");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1168,6 +1214,43 @@ namespace SportBooking.Web.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("SportBooking.Web.Models.Event", b =>
+                {
+                    b.HasOne("SportBooking.Web.Models.Court", "Court")
+                        .WithMany()
+                        .HasForeignKey("CourtId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Court");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("SportBooking.Web.Models.EventRegistration", b =>
+                {
+                    b.HasOne("SportBooking.Web.Models.Event", "Event")
+                        .WithMany("Registrations")
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("SportBooking.Web.Models.Incident", b =>
                 {
                     b.HasOne("SportBooking.Web.Models.Booking", "Booking")
@@ -1218,6 +1301,17 @@ namespace SportBooking.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Incident");
+                });
+
+            modelBuilder.Entity("SportBooking.Web.Models.Notification", b =>
+                {
+                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SportBooking.Web.Models.Payment", b =>
@@ -1307,6 +1401,25 @@ namespace SportBooking.Web.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SportBooking.Web.Models.UserFavorite", b =>
+                {
+                    b.HasOne("SportBooking.Web.Models.Court", "Court")
+                        .WithMany()
+                        .HasForeignKey("CourtId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Court");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("SportBooking.Web.Models.UserPreferences", b =>
                 {
                     b.HasOne("SportBooking.Web.Models.ApplicationUser", "User")
@@ -1362,70 +1475,14 @@ namespace SportBooking.Web.Migrations
                     b.Navigation("Bookings");
                 });
 
-            modelBuilder.Entity("SportBooking.Web.Models.Incident", b =>
-                {
-                    b.Navigation("Logs");
-                });
-
-            modelBuilder.Entity("SportBooking.Web.Models.Event", b =>
-                {
-                    b.HasOne("SportBooking.Web.Models.Court", "Court")
-                        .WithMany()
-                        .HasForeignKey("CourtId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "Owner")
-                        .WithMany()
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Court");
-
-                    b.Navigation("Owner");
-                });
-
-            modelBuilder.Entity("SportBooking.Web.Models.EventRegistration", b =>
-                {
-                    b.HasOne("SportBooking.Web.Models.Event", "Event")
-                        .WithMany("Registrations")
-                        .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Event");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("SportBooking.Web.Models.UserFavorite", b =>
-                {
-                    b.HasOne("SportBooking.Web.Models.Court", "Court")
-                        .WithMany()
-                        .HasForeignKey("CourtId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("SportBooking.Web.Models.ApplicationUser", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Court");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("SportBooking.Web.Models.Event", b =>
                 {
                     b.Navigation("Registrations");
+                });
+
+            modelBuilder.Entity("SportBooking.Web.Models.Incident", b =>
+                {
+                    b.Navigation("Logs");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,0 +1,23 @@
+@model EventCardVm
+@{
+    var e = Model.Event;
+    var m = e.SportType.Meta();
+    var left = Math.Max(0, e.MaxParticipants - Model.Registered);
+    var percent = e.MaxParticipants > 0 ? Math.Min(100, Model.Registered * 100 / e.MaxParticipants) : 0;
+    var closed = DateTime.Now > e.RegistrationDeadline;
+}
+<article class="pro-event" style="--sport:@m.Color">
+  <div class="pro-event-img">
+    <img src="@m.Image" alt="" loading="lazy" />
+    <div class="pro-date"><b>@e.StartTime.ToString("dd")</b><span>Tháng @e.StartTime.Month</span></div>
+    <span class="pro-event-fee">@(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + " đ")</span>
+  </div>
+  <div class="pro-event-body">
+    <div class="small fw-semibold pro-sport-text">@m.Label</div>
+    <h5><a class="stretched-link" asp-controller="Events" asp-action="Details" asp-route-id="@e.Id">@e.Title</a></h5>
+    <div class="small text-muted"><i class="bi bi-clock" aria-hidden="true"></i> @e.StartTime.ToString("HH:mm") - @e.EndTime.ToString("HH:mm dd/MM/yyyy")</div>
+    <div class="small text-muted"><i class="bi bi-geo-alt" aria-hidden="true"></i> @(e.Court == null ? "Chưa chọn sân" : e.Court.Status == CourtStatus.Closed ? "Sân đã ngừng hoạt động" : e.Court.Name)</div>
+    <div class="pro-seats" role="img" aria-label="Đã đăng ký @Model.Registered trên @e.MaxParticipants chỗ"><span style="--p:@percent%"></span></div>
+    <div class="d-flex justify-content-between small"><span>@Model.Registered/@e.MaxParticipants đã đăng ký</span><b>@(closed ? "Hết hạn đăng ký" : left == 0 ? "Đã đầy" : $"Còn {left} chỗ")</b></div>
+  </div>
+</article>

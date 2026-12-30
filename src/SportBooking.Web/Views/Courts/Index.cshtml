@@ -12,16 +12,16 @@
 </div>
 
 <!-- Bước 1: chọn môn -->
-<div class="filter-row">
-  <span class="filter-label">Môn</span>
-  <a class="chip @(sport == null ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">Tất cả môn</a>
+<nav class="pro-cats" aria-label="Chọn môn">
+  <a class="@(sport == null ? "active" : "")" asp-action="Index" asp-route-price="@Model.Price" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District"><i class="bi bi-grid" aria-hidden="true"></i>Tất cả môn</a>
   @foreach (var s in SportInfo.All)
   {
     var m = s.Meta();
-    <a class="chip @(sport == s ? "active" : "")" style="--chip:@m.Color" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@s" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District">@m.Label</a>
+    <a class="@(sport == s ? "active" : "")" style="--sport:@m.Color" asp-action="Index" asp-route-price="@Model.Price" asp-route-sport="@s" asp-route-indoor="@Model.Indoor" asp-route-district="@Model.District"><img src="/images/anim/ball-@(m.Key).svg" alt="" width="30" height="30" />@m.Label</a>
   }
-</div>
+</nav>
 
+<div class="panel-card pro-filters">
 <!-- Bước 2: chọn loại sân (bóng đá: sân 5, 7, 11; bóng rổ: nửa sân, cả sân) -->
 @if (formats.Length > 0)
 {
@@ -69,7 +69,7 @@
   }
 </div>
 
-<form method="get" class="d-flex gap-2 mb-4 mt-3" style="max-width:34rem">
+<form method="get" class="d-flex gap-2 pro-district">
   @if (sport != null) { <input type="hidden" name="sport" value="@sport" /> }
   @if (Model.Format != null) { <input type="hidden" name="format" value="@Model.Format" /> }
   @if (Model.Surface != null) { <input type="hidden" name="surface" value="@Model.Surface" /> }
@@ -78,20 +78,33 @@
   <input name="district" class="form-control" placeholder="Lọc theo quận, ví dụ Quận 1" value="@Model.District" aria-label="Quận" />
   <button class="btn btn-success">Lọc</button>
 </form>
+</div>
 
 @if (Model.Courts.Any())
 {
-  <div class="text-muted small mb-2">@Model.Courts.Count sân phù hợp</div>
-  <div class="row g-3">
+  <div class="pro-toolbar">
+    <div><b>@Model.Courts.Count</b> sân phù hợp @if (hasFilter) { <a class="ms-2" asp-action="Index" asp-route-sport="@sport">Bỏ bộ lọc</a> }</div>
+    @* Sắp xếp ngay trên trình duyệt (js/fss-pro.js), không tải lại trang *@
+    <label class="d-flex align-items-center gap-2">Sắp xếp
+      <select id="pro-sort" class="form-select form-select-sm">
+        <option value="">Theo tên</option>
+        <option value="price-asc">Giá thấp đến cao</option>
+        <option value="price-desc">Giá cao đến thấp</option>
+        <option value="rating-desc">Đánh giá cao nhất</option>
+      </select>
+    </label>
+  </div>
+  <div class="row g-4" id="pro-courts">
     @foreach (var c in Model.Courts)
     {
-      <div class="col-md-6 col-lg-4">@await Html.PartialAsync("_CourtCard", c)</div>
+      <div class="col-md-6 col-lg-4" data-rv data-price="@c.PricePerHour.ToString("0")" data-rating="@((c.AvgRating ?? 0).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))">@await Html.PartialAsync("_CourtCard", c)</div>
     }
   </div>
 }
 else
 {
-  <div class="panel-card p-4">
+  <div class="panel-card pro-empty">
+    <img src="~/images/anim/empty-search.svg" alt="" width="200" height="150" />
     <h5>Chưa có sân phù hợp</h5>
     <p class="text-muted mb-3">Thử bỏ bớt bộ lọc hoặc chọn loại sân khác để xem thêm sân.</p>
     <a class="btn btn-outline-success" asp-action="Index" asp-route-sport="@sport">@(sport != null ? "Bỏ bộ lọc, xem tất cả sân " + sport.Value.Meta().Label.ToLower() : "Xem tất cả sân")</a>

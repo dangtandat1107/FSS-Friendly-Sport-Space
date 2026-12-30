@@ -12,7 +12,9 @@ public class EventsController : Controller
 {
     private readonly AppDbContext _db;
     private readonly IEventService _events;
-    public EventsController(AppDbContext db, IEventService events) { _db = db; _events = events; }
+    private readonly INotificationService _notifications;
+    public EventsController(AppDbContext db, IEventService events, INotificationService notifications)
+    { _db = db; _events = events; _notifications = notifications; }
 
     private string? UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -59,7 +61,12 @@ public class EventsController : Controller
 
     // ---------- Khách ----------
     [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(int id) => Back(id, await _events.RegisterAsync(id, UserId!));
+    public async Task<IActionResult> Register(int id)
+    {
+        var r = await _events.RegisterAsync(id, UserId!);
+        if (r.Ok) await _notifications.CreateManyAsync(_db.Events.Where(e => e.Id == id).Select(e => new NotificationTarget { UserId = e.OwnerId, Name = e.Title }), NotificationType.EventRegistration, "Đăng ký sự kiện mới", title => $"{User.FindFirst("FullName")?.Value ?? "Một khách"} vừa đăng ký \"{title}\".", $"/Events/Registrations/{id}");
+        return Back(id, r);
+    }
 
     [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Unregister(int id) => Back(id, await _events.CancelRegistrationAsync(id, UserId!));
@@ -132,6 +139,7 @@ public class EventsController : Controller
 
         Apply(vm, ev);
         await _db.SaveChangesAsync();
+        if (ev.Status == EventStatus.Published) await _notifications.CreateManyAsync(RegisteredTargets(id), NotificationType.EventRegistration, "Sự kiện bạn đăng ký có cập nhật", title => $"\"{title}\" bắt đầu lúc {ev.StartTime:HH:mm dd/MM/yyyy}. Bấm để xem thông tin mới.", $"/Events/Details/{id}");
         TempData["Msg"] = "Đã cập nhật sự kiện.";
         return RedirectToAction(nameof(Mine));
     }
@@ -144,11 +152,17 @@ public class EventsController : Controller
         if (ev == null) return NotFound();
         ev.Status = EventStatus.Cancelled;
         await _db.SaveChangesAsync();
+        await _notifications.CreateManyAsync(RegisteredTargets(id), NotificationType.EventRegistration, "Sự kiện bị hủy", title => $"Chủ sân đã hủy \"{title}\", dự kiến lúc {ev.StartTime:HH:mm dd/MM/yyyy}.", $"/Events/Details/{id}");
         TempData["Msg"] = "Đã hủy sự kiện.";
         return RedirectToAction(nameof(Mine));
     }
 
     // ---------- Dùng chung ----------
+    // Khách đang đăng ký sự kiện, để gửi thông báo
+    private IQueryable<NotificationTarget> RegisteredTargets(int id) =>
+        _db.EventRegistrations.Where(r => r.EventId == id && r.Status == RegistrationStatus.Registered)
+            .Select(r => new NotificationTarget { UserId = r.UserId, Name = r.Event!.Title });
+
     private Task<Event?> FindOwnedAsync(int id) =>
         _db.Events.FirstOrDefaultAsync(e => e.Id == id && e.OwnerId == UserId);
 

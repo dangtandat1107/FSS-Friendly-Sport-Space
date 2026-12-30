@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" role="img" aria-label="Chưa có sân yêu thích">
+<!-- Ảnh động tự vẽ cho FSS, chỉ dùng CSS, không cần thư viện -->
+<style>.h{transform-origin:120px 92px;animation:h 1.600s ease-in-out infinite}@keyframes h{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.14)}28%{transform:scale(1.04)}}.p{transform-origin:120px 92px;animation:p 1.600s ease-out infinite}@keyframes p{0%{transform:scale(.7);opacity:.6}100%{transform:scale(1.7);opacity:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<g transform="translate(30 36)"><rect width="180" height="104" rx="10" fill="#12804f"/><path d="M12 12H168V92H12zM90 12V92M12 52H50M130 52H168M50 12V92M130 12V92" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.500"/></g><circle class="p" cx="120" cy="92" r="34" fill="none" stroke="#ef4444" stroke-width="4"/><path class="h" d="M120 122C84 98 90 66 107 66c7 0 11 5 13 9 2-4 6-9 13-9 17 0 23 32-13 56z" fill="#ef4444" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+</svg>

@@ -1,3 +1,5 @@
+using SportBooking.Web.Data;
+using SportBooking.Web.Models;
 namespace SportBooking.Web.Services;
 
 // Tiến trình nền chạy cùng ứng dụng: mỗi 30 giây quét các sự cố quá hạn tiếp nhận và leo thang lên Admin.
@@ -23,6 +25,7 @@ public class IncidentEscalationWorker : BackgroundService
                     using var scope = _scopes.CreateScope();   // IncidentService dùng DbContext theo từng request nên cần scope riêng
                     var count = await scope.ServiceProvider.GetRequiredService<IIncidentService>().EscalateOverdueAsync();
                     if (count > 0) _log.LogWarning("Đã leo thang {Count} sự cố quá hạn lên Admin", count);
+                    if (count > 0) await scope.ServiceProvider.GetRequiredService<INotificationService>().CreateManyAsync(AdminTargets(scope.ServiceProvider.GetRequiredService<AppDbContext>()), NotificationType.IncidentEscalated, "Sự cố quá hạn tiếp nhận", _ => $"{count} sự cố chưa có ai tiếp nhận đúng hạn, đã chuyển lên Admin lúc {DateTime.Now:HH:mm dd/MM}.", "/Incidents/Manage?tab=escalated");
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -32,4 +35,10 @@ public class IncidentEscalationWorker : BackgroundService
         }
         catch (OperationCanceledException) { /* ứng dụng đang tắt */ }
     }
+
+    private static IQueryable<NotificationTarget> AdminTargets(AppDbContext db) =>
+        from ur in db.UserRoles
+        join r in db.Roles on ur.RoleId equals r.Id
+        where r.Name == "Admin"
+        select new NotificationTarget { UserId = ur.UserId, Name = "" };
 }

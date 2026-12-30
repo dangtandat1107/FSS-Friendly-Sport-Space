@@ -102,6 +102,26 @@ public static class DbSeeder
         }
 
         await SeedDemoEventsAsync(db, userMgr, owner);
+        await SeedDemoNotificationsAsync(db, owner, customer);
+    }
+
+    // Thông báo mẫu để chuông của chủ sân và khách demo không trống. Chỉ tạo khi bảng Notifications chưa có dòng nào
+    private static async Task SeedDemoNotificationsAsync(AppDbContext db, ApplicationUser owner, ApplicationUser customer)
+    {
+        if (await db.Notifications.AnyAsync()) return;
+
+        var now = DateTime.Now;
+        Notification Make(ApplicationUser to, NotificationType type, string title, string message, string link, int minutesAgo, bool read = false) => new()
+        {
+            UserId = to.Id, Type = type, Title = title, Message = message, LinkUrl = link, IsRead = read, CreatedAt = now.AddMinutes(-minutesAgo)
+        };
+        db.Notifications.AddRange(
+            Make(owner, NotificationType.EventRegistration, "Đăng ký sự kiện mới", "Khách Demo 2 vừa đăng ký \"Giao lưu cầu lông cuối tuần\".", "/Events/Mine", 12),
+            Make(owner, NotificationType.Reminder, "Kiểm tra lịch hôm nay", "Xem các lịch đã xác nhận để chuẩn bị sân và đơn nước trước giờ khách đến.", "/Bookings/Manage?status=confirmed", 95),
+            Make(owner, NotificationType.SystemInfo, "Chuông thông báo đã sẵn sàng", "Lịch đặt mới, thanh toán, hủy lịch và sự cố sẽ hiện tại đây sau tối đa 5 giây.", "/Notifications/Inbox", 1500, read: true),
+            Make(customer, NotificationType.Reminder, "Bạn chưa đánh giá Sân tennis C1", "Buổi chơi đã kết thúc. Dành 10 giây chấm sao để người khác chọn sân dễ hơn.", "/Bookings/My", 40),
+            Make(customer, NotificationType.SystemInfo, "Chào mừng bạn đến với FSS", "Chọn sân, chọn giờ rồi thanh toán bằng mã VietQR trong 15 phút để giữ chỗ.", "/Courts", 1600, read: true));
+        await db.SaveChangesAsync();
     }
 
     // 2 sự kiện demo của chủ sân: 1 miễn phí còn hạn (để đăng ký thử), 1 có phí đã hết hạn (để demo bị chặn). Chỉ tạo khi chủ sân demo chưa có sự kiện nào

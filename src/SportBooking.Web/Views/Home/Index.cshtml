@@ -1,17 +1,32 @@
 @model HomeVm
-@{ ViewData["Title"] = "Trang chủ"; }
+@inject SportBooking.Web.Services.IImageStore Images
+@{
+    ViewData["Title"] = "Trang chủ";
+    var sports = SportInfo.All.ToList();
+    var minPrice = Model.MinPriceBySport.Count > 0 ? Model.MinPriceBySport.Values.Min() : 0;
+    var slotDayText = Model.SlotDay.Date == DateTime.Today ? "hôm nay" : "ngày mai";
+    var guest = User.Identity?.IsAuthenticated != true;
+}
 
-<section class="hero">
-  <div class="hero-grid">
-    <div class="hero-main">
-      <h1>Chọn sân.<br />Chọn giờ.<br />Ra sân.</h1>
+@* ===== Hero: ảnh nền 5 môn chuyển dần, chữ và hình động đổi theo môn (js/fss-pro.js). Tắt JavaScript thì vẫn hiện môn đầu tiên ===== *@
+<section class="pro-hero" id="pro-hero" aria-label="Đặt sân thể thao">
+  <div class="pro-slides" aria-hidden="true">
+    @for (var i = 0; i < sports.Count; i++)
+    {
+      var img = i == 0 ? "/images/hero-bg.jpg" : sports[i].Meta().Image;
+      <div class="pro-slide @(i == 0 ? "on" : "")" style="@(i == 0 ? $"background-image:url('{img}')" : "")" data-bg="@img"></div>
+    }
+  </div>
+  <div class="pro-hero-in">
+    <div>
+      <h1>Chọn sân.<br />Chọn giờ.<br />Chơi <span class="pro-word" id="pro-word">@sports[0].Meta().Label.ToLower().</span></h1>
       <p class="hero-copy">Đặt sân cầu lông, bóng đá, tennis, pickleball và bóng rổ. Xem giờ trống, chọn khung giờ và đặt ngay.</p>
       <form asp-controller="Courts" asp-action="Index" method="get" class="fss-search-pill" role="search">
         <label class="pill-field">
           <span class="pill-label">Môn thể thao</span>
           <select name="sport" aria-label="Môn thể thao">
             <option value="">Tất cả các môn</option>
-            @foreach (var s in SportInfo.All) { <option value="@s">@s.DisplayName()</option> }
+            @foreach (var s in sports) { <option value="@s">@s.DisplayName()</option> }
           </select>
         </label>
         <label class="pill-field">
@@ -20,60 +35,134 @@
         </label>
         <button class="btn btn-lime pill-btn">Tìm sân →</button>
       </form>
+      <div class="pro-dots" role="group" aria-label="Chọn môn ở ảnh nền">
+        @for (var i = 0; i < sports.Count; i++)
+        {
+          var m = sports[i].Meta();
+          <button type="button" class="pro-dot @(i == 0 ? "on" : "")" data-word="@m.Label.ToLower()." data-anim="/images/anim/@(m.Key).svg" data-panel="pro-now-@i" aria-label="@m.Label" title="@m.Label"><img src="/images/anim/ball-@(m.Key).svg" alt="" width="22" height="22" /></button>
+        }
+        <button type="button" class="pro-pause" id="pro-pause" aria-pressed="false" aria-label="Dừng chuyển ảnh" title="Dừng chuyển ảnh"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+      </div>
     </div>
-    <aside class="hero-glass" aria-label="Thông tin nhanh">
-      <div class="hero-glass-stat">🔥 <strong>@Model.ActiveCourts</strong> sân đang mở hôm nay</div>
+
+    <aside class="hero-glass pro-glass" aria-label="Thông tin nhanh">
+      <img id="pro-anim" class="pro-anim" src="/images/anim/@(sports[0].Meta().Key).svg" alt="" width="320" height="200" />
+      @for (var i = 0; i < sports.Count; i++)
+      {
+        var n = Model.CountBySport.GetValueOrDefault(sports[i]);
+        <div class="pro-now" id="pro-now-@i" hidden="@(i != 0)">
+          <div><b>@sports[i].Meta().Label</b><span>@(n > 0 ? $"{n} sân đang mở, từ {Model.MinPriceBySport[sports[i]].ToVnd()} đ/giờ" : "Sắp có sân")</span></div>
+          <a class="btn btn-lime btn-sm" asp-controller="Courts" asp-action="Index" asp-route-sport="@sports[i]">Xem sân</a>
+        </div>
+      }
       @if (Model.Streak is int streak)
       {
         <div class="hero-glass-stat">🔥 Chuỗi của bạn: <strong>@streak</strong> ngày</div>
       }
-      <button type="button" class="btn btn-lime js-open-chat">💬 Trợ lý AI chọn môn</button>
+      <button type="button" class="btn pro-ghost js-open-chat"><i class="bi bi-chat-dots" aria-hidden="true"></i> Chưa biết chơi môn gì? Hỏi trợ lý AI</button>
     </aside>
   </div>
 </section>
 
-<div class="fss-quick" aria-label="Thông tin nhanh về đặt sân">
-  <div class="panel-card"><span aria-hidden="true">⏱️</span>Giữ chỗ @IBookingService.PaymentTimeoutMinutes phút để thanh toán</div>
-  <div class="panel-card"><span aria-hidden="true">📱</span>Chuyển khoản bằng mã VietQR</div>
-  <div class="panel-card"><span aria-hidden="true">🚑</span>SOS y tế: hạn tiếp nhận 5 phút</div>
-  <div class="panel-card"><span aria-hidden="true">🔥</span>Chuỗi từ 7 ngày được tặng nước</div>
+@* Số liệu thật, đếm từ database mỗi lần mở trang *@
+<div class="pro-stats">
+  <div><strong data-count>@Model.ActiveCourts</strong><span>sân đang mở đặt</span></div>
+  @if (Model.FreeSlots > 0) { <div><strong data-count>@Model.FreeSlots</strong><span>khung giờ trống @slotDayText</span></div> }
+  <div><strong data-count>@Model.CountBySport.Count</strong><span>môn thể thao</span></div>
+  <div><strong><span data-count>@minPrice.ToVnd()</span> đ</strong><span>giá mỗi giờ thấp nhất</span></div>
 </div>
 
-<section class="fss-band">
-<h2 class="section-title">Chọn môn bạn chơi</h2>
-<div class="sport-grid">
-  @foreach (var s in SportInfo.All)
-  {
-    var m = s.Meta();
-    var count = Model.CountBySport.TryGetValue(s, out var n) ? n : 0;
-    var hasPrice = Model.MinPriceBySport.TryGetValue(s, out var minPrice);
-    <a class="sport-tile" style="--sport:@m.Color" asp-controller="Courts" asp-action="Index" asp-route-sport="@s">
-      <img src="@m.Image" alt="" loading="lazy" />
-      <div class="label sport-card-overlay">
-        <div class="name">@m.Label</div>
-        <div class="tagline">@m.Tagline</div>
-        <div class="sport-meta">
-          @if (hasPrice) { <span class="sport-price-tag">@($"Từ {minPrice.ToVnd()}đ/giờ")</span> }
-          <span class="count">@if (count > 0) { <span class="dot" aria-hidden="true">●</span> }@(count > 0 ? $"{count} sân đang mở" : "Sắp có sân")</span>
+<section class="pro-sec">
+  <h2 class="section-title">Chọn môn bạn chơi</h2>
+  <div class="sport-grid pro-sports">
+    @foreach (var s in sports)
+    {
+      var m = s.Meta();
+      var count = Model.CountBySport.GetValueOrDefault(s);
+      var hasPrice = Model.MinPriceBySport.TryGetValue(s, out var from);
+      <a class="sport-tile" style="--sport:@m.Color" asp-controller="Courts" asp-action="Index" asp-route-sport="@s" data-rv>
+        <img src="@m.Image" alt="" loading="lazy" />
+        <img class="pro-ball" src="/images/anim/ball-@(m.Key).svg" alt="" width="44" height="44" />
+        <div class="label sport-card-overlay">
+          <div class="name">@m.Label</div>
+          <div class="tagline">@m.Tagline</div>
+          <div class="sport-meta">
+            @if (hasPrice) { <span class="sport-price-tag">Từ @from.ToVnd()đ/giờ</span> }
+            <span class="count">@if (count > 0) { <span class="dot" aria-hidden="true">●</span> }@(count > 0 ? $"{count} sân đang mở" : "Sắp có sân")</span>
+          </div>
         </div>
-      </div>
-    </a>
-  }
-</div>
-
+      </a>
+    }
+  </div>
 </section>
 
-<section class="fss-feature-banner" aria-label="Điểm khác biệt của FSS">
-  <div class="fss-feature fss-feature-streak">
-    <div class="fss-feature-ico" aria-hidden="true">🔥</div>
+@if (Model.NextSlots.Any())
+{
+  <section class="pro-sec" aria-labelledby="slots-title">
+    <div class="pro-head">
+      <div>
+        <h2 id="slots-title">Còn trống @slotDayText</h2>
+        <p class="text-muted mb-0">Giờ trống gần nhất của từng sân. Bấm vào để xem lịch và giữ chỗ.</p>
+      </div>
+      <a asp-controller="Courts" asp-action="Calendar" asp-route-date="@Model.SlotDay.ToString("yyyy-MM-dd")">Xem cả @Model.FreeSlots khung giờ</a>
+    </div>
+    <div class="pro-slots" tabindex="0" aria-label="Danh sách khung giờ trống, cuộn ngang để xem thêm">
+      @foreach (var f in Model.NextSlots)
+      {
+        var m = f.Court.SportType.Meta();
+        <a class="pro-slot" style="--sport:@m.Color" asp-controller="Courts" asp-action="Details" asp-route-id="@f.Court.Id" asp-route-date="@f.Start.ToString("yyyy-MM-dd")">
+          <img src="@(Images.GetUrl("courts", f.Court.Id.ToString()) ?? m.Image)" alt="" loading="lazy" />
+          <span class="pro-slot-time">@f.Start.ToString("HH:mm")<small>đến @f.End.ToString("HH:mm")</small></span>
+          <span class="pro-slot-name">@f.Court.Name</span>
+          <span class="pro-slot-meta">@f.Court.District <b>@f.Court.PricePerHour.ToVnd() đ/giờ</b></span>
+        </a>
+      }
+    </div>
+  </section>
+}
+
+@if (Model.Featured.Any())
+{
+  <section class="pro-sec">
+    <div class="pro-head">
+      <h2>Sân đang mở đặt</h2>
+      <a asp-controller="Courts" asp-action="Index">Xem tất cả sân</a>
+    </div>
+    <div class="row g-4">
+      @foreach (var c in Model.Featured)
+      {
+        <div class="col-md-6 col-lg-4" data-rv>@await Html.PartialAsync("_CourtCard", c)</div>
+      }
+    </div>
+  </section>
+}
+
+<section class="pro-sec pro-steps-sec" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="section-title">Đặt sân trong ba bước</h2>
+  <ol class="pro-steps" data-rv>
+    <li><div class="pro-step-ico"><i class="bi bi-calendar-check" aria-hidden="true"></i></div><h5>Chọn sân và giờ</h5><p class="text-muted">Xem lịch trống theo ngày, bấm vào khung giờ bạn muốn chơi.</p></li>
+    <li><div class="pro-step-ico"><i class="bi bi-qr-code-scan" aria-hidden="true"></i></div><h5>Thanh toán chuyển khoản</h5><p class="text-muted">Quét mã VietQR đã điền sẵn số tiền, rồi bấm "Tôi đã chuyển khoản".</p></li>
+    <li><div class="pro-step-ico"><i class="bi bi-patch-check" aria-hidden="true"></i></div><h5>Nhận xác nhận</h5><p class="text-muted">Xác nhận tự động khi chuyển khoản. Bạn xem lịch trong mục Lịch của tôi.</p></li>
+  </ol>
+  <div class="fss-quick" aria-label="Thông tin nhanh về đặt sân">
+    <div class="panel-card"><span aria-hidden="true">⏱️</span>Giữ chỗ @IBookingService.PaymentTimeoutMinutes phút để thanh toán</div>
+    <div class="panel-card"><span aria-hidden="true">📱</span>Chuyển khoản bằng mã VietQR</div>
+    <div class="panel-card"><span aria-hidden="true">🚑</span>SOS y tế: hạn tiếp nhận 5 phút</div>
+    <div class="panel-card"><span aria-hidden="true">🔥</span>Chuỗi từ 7 ngày được tặng nước</div>
+  </div>
+</section>
+
+<section class="fss-feature-banner pro-sec" aria-label="Điểm khác biệt của FSS">
+  <div class="fss-feature fss-feature-streak" data-rv>
+    <div class="fss-feature-ico pro-flame" aria-hidden="true">🔥</div>
     <div>
-      <h3>Đặt sân giữ chuỗi Streak — Nhận nước miễn phí</h3>
+      <h3>Đặt sân giữ chuỗi Streak, nhận nước miễn phí</h3>
       <p class="text-muted">Duy trì chuỗi tập luyện để nhận nước suối miễn phí mỗi lần đặt sân.</p>
       <a asp-controller="Home" asp-action="Faq">Tìm hiểu thêm →</a>
     </div>
   </div>
-  <div class="fss-feature fss-feature-ai">
-    <div class="fss-feature-ico" aria-hidden="true">🤖</div>
+  <div class="fss-feature fss-feature-ai" data-rv>
+    <div class="fss-feature-ico pro-robot" aria-hidden="true">🤖</div>
     <div>
       <h3>Trợ lý AI gợi ý môn cho người mới</h3>
       <p class="text-muted">Trả lời vài câu hỏi nhanh, trợ lý gợi ý môn hợp với bạn kèm link đặt sân.</p>
@@ -82,25 +171,45 @@
   </div>
 </section>
 
-@if (Model.Featured.Any())
+@if (Model.Events.Any())
 {
-  <section class="fss-band fss-band-alt">
-  <div class="d-flex align-items-end justify-content-between section-title">
-    <h2 class="mb-0">Sân đang mở đặt</h2>
-    <a asp-controller="Courts" asp-action="Index">Xem tất cả sân</a>
-  </div>
-  <div class="row g-3">
-    @foreach (var c in Model.Featured)
-    {
-      <div class="col-md-6 col-lg-4">@await Html.PartialAsync("_CourtCard", c)</div>
-    }
-  </div>
+  <section class="pro-sec">
+    <div class="pro-head">
+      <h2>Sự kiện đang nhận đăng ký</h2>
+      <a asp-controller="Events" asp-action="Index">Xem tất cả sự kiện</a>
+    </div>
+    <div class="row g-4">
+      @foreach (var e in Model.Events) { <div class="col-md-6 col-lg-4" data-rv><partial name="_EventCard" model="e" /></div> }
+    </div>
   </section>
 }
 
-<section class="fss-band" aria-labelledby="tips-title">
-  <div class="d-flex align-items-center justify-content-between section-title">
-    <h2 id="tips-title" class="mb-0">Mẹo chơi</h2>
+@if (Model.Reviews.Any())
+{
+  <section class="pro-sec">
+    <div class="pro-head"><div><h2>Người chơi nói gì</h2><p class="text-muted mb-0">Chỉ khách đã đặt và chơi xong mới đánh giá được.</p></div></div>
+    <div class="row g-4">
+      @foreach (var r in Model.Reviews)
+      {
+        var name = r.Customer?.FullName ?? "Khách";
+        <div class="col-md-6 col-lg-4" data-rv>
+          <figure class="panel-card pro-quote">
+            <div class="rating-stars" aria-label="@r.Rating trên 5 sao">@(new string('★', r.Rating))<span class="off">@(new string('★', 5 - r.Rating))</span></div>
+            <blockquote>@r.Comment</blockquote>
+            <figcaption>
+              <span class="avatar avatar-sm" aria-hidden="true">@name.Trim().Split(' ').Last()[..Math.Min(1, name.Trim().Split(' ').Last().Length)].ToUpper()</span>
+              <span><b>@name</b><a asp-controller="Courts" asp-action="Details" asp-route-id="@r.CourtId">@r.Court?.Name</a></span>
+            </figcaption>
+          </figure>
+        </div>
+      }
+    </div>
+  </section>
+}
+
+<section class="pro-sec" aria-labelledby="tips-title">
+  <div class="pro-head">
+    <h2 id="tips-title">Mẹo chơi</h2>
     <div>
       <button type="button" class="btn btn-sm btn-outline-success" data-tips="-1" aria-label="Mẹo trước">←</button>
       <button type="button" class="btn btn-sm btn-outline-success" data-tips="1" aria-label="Mẹo sau">→</button>
@@ -115,14 +224,16 @@
   </div>
 </section>
 
-<section class="fss-band">
-<h2 class="section-title">Đặt sân trong ba bước</h2>
-<div class="steps fss-steps">
-  <div class="fss-step"><div class="fss-step-ico"><i class="bi bi-calendar-check"></i></div><div class="step-no">1</div><h5 class="mt-1">Chọn sân và giờ</h5><p class="text-muted mb-0">Xem lịch trống theo ngày, bấm vào khung giờ bạn muốn chơi.</p></div>
-  <div class="fss-step"><div class="fss-step-ico"><i class="bi bi-bank"></i></div><div class="step-no">2</div><h5 class="mt-1">Thanh toán chuyển khoản</h5><p class="text-muted mb-0">Chuyển khoản theo thông tin hiển thị, rồi bấm "Tôi đã chuyển khoản".</p></div>
-  <div class="fss-step"><div class="fss-step-ico"><i class="bi bi-patch-check"></i></div><div class="step-no">3</div><h5 class="mt-1">Nhận xác nhận</h5><p class="text-muted mb-0">Xác nhận tự động khi chuyển khoản. Bạn xem lịch trong mục Lịch của tôi.</p></div>
-</div>
-</section>
+@if (guest)
+{
+  <section class="pro-cta" data-rv>
+    <div>
+      <h2>Bạn có sân cho thuê?</h2>
+      <p>Đăng ký tài khoản chủ sân để nhận lịch đặt, thanh toán, sự cố và xem thống kê doanh thu ở một chỗ.</p>
+    </div>
+    <a class="btn btn-lime btn-lg" asp-controller="Account" asp-action="Register">Đăng ký chủ sân</a>
+  </section>
+}
 
 <script>
   // Nút Trợ lý AI ở hero và banner: mở widget có sẵn trong _Layout (cùng cách với trang FAQ), đã mở thì giữ nguyên

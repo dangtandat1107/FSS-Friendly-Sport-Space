@@ -41,6 +41,7 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IIncidentService, IncidentService>();
 builder.Services.AddScoped<IStreakService, StreakService>();
 builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IChatbotService, ChatbotService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IPromotionService, PromotionService>();
@@ -51,6 +52,7 @@ builder.Services.AddSingleton<IVietQrService, VietQrService>();
 builder.Services.AddSingleton<IAvatarService, AvatarService>();
 builder.Services.AddSingleton<IImageStore, ImageStore>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddResponseCompression();   // nén gzip/brotli cho HTML, CSS, JS, SVG
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 
 var app = builder.Build();
@@ -61,8 +63,25 @@ using (var scope = app.Services.CreateScope())
 
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Home/Error");
 
-app.UseSerilogRequestLogging();
-app.UseStaticFiles();
+// Chuông thông báo hỏi server mỗi 5 giây nên không ghi log các lần gọi đó ở mức Information
+app.UseSerilogRequestLogging(o => o.GetLevel = (ctx, _, ex) =>
+    ex != null || ctx.Response.StatusCode >= 500 ? Serilog.Events.LogEventLevel.Error
+    : ctx.Request.Path.StartsWithSegments("/Notifications/UnreadCount") ? Serilog.Events.LogEventLevel.Debug
+    : Serilog.Events.LogEventLevel.Information);
+app.UseResponseCompression();
+// Trang 404 có giao diện, chỉ khi trình duyệt mở trang (Accept: text/html); ảnh thiếu và các lệnh gọi AJAX vẫn trả mã lỗi như cũ
+app.UseWhen(ctx => ctx.Request.Headers.Accept.ToString().Contains("text/html"),
+    b => b.UseStatusCodePagesWithReExecute("/Home/Status/{0}"));
+app.UseStaticFiles(new StaticFileOptions
+{
+    // Tệp có ?v= trên đường dẫn (CSS, JS, ảnh sân) đổi nội dung là đổi ?v=, nên trình duyệt được giữ lâu. Ảnh khác giữ 1 ngày
+    OnPrepareResponse = c =>
+    {
+        var req = c.Context.Request;
+        if (req.Query.ContainsKey("v")) c.Context.Response.Headers.CacheControl = "public,max-age=31536000,immutable";
+        else if (req.Path.StartsWithSegments("/images")) c.Context.Response.Headers.CacheControl = "public,max-age=86400";
+    }
+});
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

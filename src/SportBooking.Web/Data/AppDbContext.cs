@@ -26,6 +26,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<UserFavorite> UserFavorites => Set<UserFavorite>();
     public DbSet<Event> Events => Set<Event>();
     public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -164,6 +165,17 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.HasOne(x => x.Event).WithMany(x => x.Registrations).HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.EventId, x.UserId }).IsUnique();   // lớp chặn cuối chống đăng ký trùng
+        });
+
+        // Thông báo (chuông trên thanh menu)
+        b.Entity<Notification>(e =>
+        {
+            e.Property(x => x.Title).HasMaxLength(150).IsRequired();
+            e.Property(x => x.Message).HasMaxLength(500).IsRequired();
+            e.Property(x => x.LinkUrl).HasMaxLength(300);
+            e.Property(x => x.IsRead).HasDefaultValue(false);
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.UserId, x.IsRead });   // đếm chưa đọc nhanh (trình duyệt hỏi mỗi 5 giây)
         });
 
         // Trợ lý AI tư vấn chọn môn

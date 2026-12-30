@@ -1,0 +1,14 @@
+@model int
+@{
+    var notFound = Model == 404;
+    ViewData["Title"] = notFound ? "Không tìm thấy trang" : "Có lỗi xảy ra";
+}
+<div class="panel-card pro-empty">
+  <img src="~/images/anim/lost-ball.svg" alt="" width="320" height="180" />
+  <h3>@(notFound ? "Không tìm thấy trang này" : $"Yêu cầu chưa thực hiện được (mã {Model})")</h3>
+  <p class="text-muted">@(notFound ? "Đường dẫn có thể đã đổi, hoặc bạn không có quyền xem nội dung này." : "Tải lại trang rồi thử lần nữa. Nếu vẫn lỗi, hãy đăng nhập lại.")</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <a class="btn btn-success" asp-controller="Courts" asp-action="Index">Tìm sân</a>
+    <a class="btn btn-outline-success" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+  </div>
+</div>

@@ -188,3 +188,139 @@
       .catch(function () { form.submit(); });
   });
 })();
+
+/* ---------- Chuông thông báo ----------
+   Mỗi 5 giây hỏi server số tin chưa đọc. Mọi tab, mọi trình duyệt cùng đọc một database (volume sqldata) nên khách đặt sân ở tab A
+   thì chuông của chủ sân ở tab B tự rung sau tối đa 5 giây. Không cần SignalR hay thư viện push. */
+(function () {
+  'use strict';
+  var root = document.getElementById('notif');
+  if (!root) return;                                   // chưa đăng nhập: layout không vẽ chuông
+
+  var POLL_MS = 5000;
+  var bell = document.getElementById('notif-bell');
+  var badge = bell.querySelector('.notif-badge');
+  var panel = document.getElementById('notif-dropdown');
+  var list = document.getElementById('notif-list');
+  var live = document.getElementById('notif-live');
+  var nav = root.closest('.site-nav');
+  var token = root.querySelector('input[name="__RequestVerificationToken"]').value;
+  var KEY = 'fss-notif-' + root.dataset.user;          // số lần trước, giữ qua các lần chuyển trang trong cùng tab
+  var last = null, timer = null, shakeTimer = null, seq = 0;
+  try { var saved = sessionStorage.getItem(KEY); if (saved !== null) last = +saved; } catch (e) { }
+
+  function request(url, method) {
+    var h = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };   // có header này thì hết phiên trả 401 thay vì chuyển sang trang đăng nhập
+    if (method === 'POST') h['RequestVerificationToken'] = token;
+    return fetch(url, { method: method || 'GET', credentials: 'same-origin', headers: h, keepalive: method === 'POST' }).then(function (r) {
+      if (r.status === 401 && timer) { clearInterval(timer); timer = null; }          // đã đăng xuất ở tab khác: ngừng hỏi
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function setCount(n) {
+    var grew = last !== null && n > last;
+    badge.textContent = n > 99 ? '99+' : n;
+    badge.hidden = n === 0;
+    nav.classList.toggle('has-unread', n > 0);
+    bell.setAttribute('aria-label', n > 0 ? 'Thông báo, ' + n + ' tin chưa đọc' : 'Thông báo');
+    if (grew) {
+      clearTimeout(shakeTimer);
+      bell.classList.remove('shake'); void bell.offsetWidth; bell.classList.add('shake');
+      shakeTimer = setTimeout(function () { bell.classList.remove('shake'); }, 1000);
+      live.textContent = 'Bạn có ' + n + ' thông báo chưa đọc';
+    }
+    last = n;
+    try { sessionStorage.setItem(KEY, n); } catch (e) { }
+    return grew;
+  }
+
+  function poll() {
+    var mine = ++seq;                                  // bỏ câu trả lời cũ về muộn (ví dụ vừa bấm "Đọc tất cả")
+    return request(root.dataset.countUrl).then(function (d) {
+      if (mine !== seq) return;
+      if (setCount(d.count) && !panel.hidden) load();
+    }).catch(function () { /* mất mạng tạm thời: lần sau thử lại */ });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;            // textContent: nội dung do khách nhập không thể chèn HTML
+    return e;
+  }
+
+  function row(n) {
+    var li = el('li'), a = el('a', 'notif-item js-notif ' + n.css + (n.isRead ? '' : ' unread'));
+    a.href = n.linkUrl || root.querySelector('.notif-foot').getAttribute('href');
+    a.dataset.id = n.id;
+    if (!n.linkUrl) a.dataset.stay = '1';
+    a.appendChild(el('span', 'notif-ico', n.emoji)).setAttribute('aria-hidden', 'true');
+    var body = a.appendChild(el('span', 'notif-body'));
+    body.appendChild(el('span', 'notif-title', n.title));
+    body.appendChild(el('span', 'notif-msg', n.message));
+    body.appendChild(el('span', 'notif-time', n.timeAgo));
+    if (!n.isRead) body.appendChild(el('span', 'visually-hidden', 'Chưa đọc'));
+    li.appendChild(a);
+    return li;
+  }
+
+  function note(text, img) {
+    var li = el('li', 'notif-empty');
+    if (img) { var i = el('img'); i.src = '/images/anim/empty-bell.svg'; i.alt = ''; li.appendChild(i); }
+    li.appendChild(document.createTextNode(text));
+    list.replaceChildren(li);
+  }
+
+  function load() {
+    if (!list.querySelector('.js-notif')) list.replaceChildren(el('li', 'notif-skel'), el('li', 'notif-skel'), el('li', 'notif-skel'));
+    return request(root.dataset.listUrl).then(function (d) {
+      if (d.items.length) list.replaceChildren.apply(list, d.items.map(row));
+      else note('Bạn chưa có thông báo nào.', true);
+    }).catch(function () { note('Chưa tải được thông báo. Đóng rồi mở lại chuông để thử lần nữa.'); });
+  }
+
+  function toggle(open) {
+    panel.hidden = !open;
+    bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) load();
+  }
+
+  bell.addEventListener('click', function () { toggle(panel.hidden); });
+  document.addEventListener('click', function (e) { if (!panel.hidden && !root.contains(e.target)) toggle(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { toggle(false); bell.focus(); } });
+
+  // Bấm một tin (dropdown và trang Inbox): đánh dấu đã đọc rồi mới chuyển trang. Ctrl/chuột giữa vẫn mở tab mới như liên kết thường
+  function markRead(a) {
+    if (!a.classList.contains('unread')) return Promise.resolve();
+    document.querySelectorAll('.js-notif[data-id="' + a.dataset.id + '"]').forEach(function (x) { x.classList.remove('unread'); });
+    seq++;
+    if (last > 0) setCount(last - 1);
+    return request(root.dataset.readUrl.replace(/0$/, a.dataset.id), 'POST').then(poll, poll);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.js-notif');
+    if (!a) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) { markRead(a); return; }
+    e.preventDefault();
+    var done = markRead(a);
+    if (!a.dataset.stay) done.then(function () { window.location.href = a.href; });
+  });
+  document.addEventListener('auxclick', function (e) { var a = e.button === 1 && e.target.closest('.js-notif'); if (a) markRead(a); });
+
+  document.querySelectorAll('.js-notif-readall').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      seq++;
+      request(root.dataset.readallUrl, 'POST').then(function () {
+        document.querySelectorAll('.js-notif.unread').forEach(function (x) { x.classList.remove('unread'); });
+        setCount(0);
+      }).catch(function () { window.showToast('Chưa đánh dấu được, vui lòng thử lại.'); }).then(function () { b.disabled = false; });
+    });
+  });
+
+  poll();
+  timer = setInterval(poll, POLL_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && timer) poll(); });   // quay lại tab thì cập nhật ngay, không chờ hết 5 giây
+})();

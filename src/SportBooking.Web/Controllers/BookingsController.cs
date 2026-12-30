@@ -20,10 +20,12 @@ public class BookingsController : Controller
     private readonly IDrinkOrderService _drinks;
     private readonly IIncidentService _incidents;
     private readonly IImageStore _images;
+    private readonly INotificationService _notifications;
 
     public BookingsController(AppDbContext db, IBookingService svc, IStreakService streaks, IProductService products,
-        IPromotionService promos, IDrinkOrderService drinks, IIncidentService incidents, IImageStore images)
-    { _db = db; _svc = svc; _streaks = streaks; _products = products; _promos = promos; _drinks = drinks; _incidents = incidents; _images = images; }
+        IPromotionService promos, IDrinkOrderService drinks, IIncidentService incidents, IImageStore images,
+        INotificationService notifications)
+    { _db = db; _svc = svc; _streaks = streaks; _products = products; _promos = promos; _drinks = drinks; _incidents = incidents; _images = images; _notifications = notifications; }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -198,6 +200,7 @@ public class BookingsController : Controller
         await _db.SaveChangesAsync();
         await _streaks.UpdateStreakAsync(b.CustomerId, b.StartTime);   // lịch hủy không còn được tính vào chuỗi
         await _drinks.OnCancelledAsync(b);                             // đơn nước: hoàn kho nếu chưa chuẩn bị. Tiền nước được ghi nhận hoàn cùng đơn
+        await _notifications.CreateManyAsync(_db.Courts.Where(c => c.Id == b.CourtId).Select(c => new NotificationTarget { UserId = c.OwnerId, Name = c.Name }), NotificationType.BookingCancelled, "Khách hủy lịch", court => $"{court}, {b.StartTime:HH:mm} - {b.EndTime:HH:mm} ngày {b.StartTime:dd/MM/yyyy}. Mã {b.Code}, khung giờ đã trống lại.", "/Bookings/Manage?status=cancelled");
 
         TempData["Msg"] = hadPaid ? "Đã hủy lịch. Khoản thanh toán được ghi nhận hoàn tiền."
             : hadAwaiting ? "Đã hủy lịch. Nếu bạn đã chuyển tiền, hãy liên hệ chủ sân để được hoàn lại."

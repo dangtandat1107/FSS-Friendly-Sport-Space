@@ -35,6 +35,7 @@ FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông,
 | 🚨 **Sự cố hai luồng** | SOS trong giờ chơi (SLA 5–15 phút) và phản hồi sau buổi chơi (24–72 giờ), có nhật ký và leo thang |
 | 🔥 **Streak & huy hiệu** | Chuỗi ngày tập giữ khi nghỉ ≤ 2 ngày, ngày chấn thương được tha; 4 mốc huy hiệu, chuỗi ≥ 7 ngày tặng nước |
 | 🧠 **Chatbot luật** | Hỏi đáp luật chơi + gợi ý môn theo hồ sơ thể trạng, chạy bằng luật viết tay, không gọi LLM |
+| 🔔 **Chuông thông báo** | Số tin chưa đọc trên thanh menu, tự cập nhật mỗi 5 giây: lịch mới, thanh toán, hủy lịch, sự cố, sự kiện |
 | 🎯 **Thử tài** | Quiz kiến thức thể thao theo môn, chỉ hiển thị với tài khoản Khách hàng |
 | 🔐 **4 vai trò** | Guest · Customer · Owner · Staff · Admin — phân quyền theo RBAC + quyền sở hữu sân |
 
@@ -72,7 +73,7 @@ Luồng tổng quát:
 
 ## 🗄️ Cơ sở dữ liệu
 
-**19 bảng nghiệp vụ, 27 quan hệ** (không tính 4 bảng phụ Identity tự tạo). Chia 6 nhóm:
+**23 bảng, 34 quan hệ, 16 migration** (không tính 4 bảng phụ Identity tự tạo và bảng lịch sử migration của EF). Chia 8 nhóm:
 
 | Nhóm | Bảng |
 |---|---|
@@ -82,6 +83,8 @@ Luồng tổng quát:
 | Đánh giá – Sự cố | `Reviews`, `Incidents`, `IncidentLogs` |
 | Gamification | `UserStats`, `Badges`, `UserBadges` |
 | Chatbot & gợi ý | `ChatMessages`, `UserPreferences`, `WorkoutFeedback` |
+| Sự kiện & yêu thích | `Events`, `EventRegistrations`, `UserFavorites` |
+| Thông báo | `Notifications` |
 
 Năm quan hệ then chốt:
 
@@ -164,7 +167,8 @@ Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 
 2. **Chống trùng**: mở tab ẩn danh, đăng nhập khách khác, đặt đúng khung giờ vừa rồi → nhận thông báo từ chối.
 3. **Thanh toán**: vào trang thanh toán → quét QR bằng app ngân hàng (chỉ xem, đừng chuyển tiền thật) → bấm "Tôi đã chuyển khoản".
 4. **SOS**: trong giờ chơi → báo sự cố y tế → đăng nhập owner/staff → tiếp nhận → xem nhật ký trạng thái.
-5. **Streak & quiz**: trang Hồ sơ xem chuỗi + huy hiệu; bấm "Thử tài" (chỉ khách hàng thấy nút).
+5. **Chuông thông báo**: mở 2 trình duyệt, một bên là khách, một bên là chủ sân. Khách đặt sân, trong 5 giây chuông của chủ sân rung và tăng 1. Hai tab dùng chung một database (volume `sqldata`) nên hỏi lại mỗi 5 giây là đủ, không cần SignalR.
+6. **Streak & quiz**: trang Hồ sơ xem chuỗi + huy hiệu; bấm "Thử tài" (chỉ khách hàng thấy nút).
 
 ## ⚠️ Hạn chế
 

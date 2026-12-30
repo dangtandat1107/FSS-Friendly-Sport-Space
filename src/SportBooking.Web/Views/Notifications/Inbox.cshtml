@@ -1,0 +1,51 @@
+@model NotificationInboxVm
+@{
+    ViewData["Title"] = "Thông báo";
+    var today = DateTime.Today;
+    string Day(DateTime d) => d.Date == today ? "Hôm nay" : d.Date == today.AddDays(-1) ? "Hôm qua" : d.ToString("dd/MM/yyyy");
+    bool? filter = Model.OnlyUnread ? true : null;
+}
+<div class="notif-page mx-auto" style="max-width:760px">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="mb-0">Thông báo</h3>
+    @if (Model.Unread > 0) { <button type="button" class="btn btn-sm btn-outline-success js-notif-readall">Đọc tất cả</button> }
+  </div>
+  <div class="d-flex gap-2">
+    <a class="chip @(Model.OnlyUnread ? "" : "active")" asp-action="Inbox">Tất cả</a>
+    <a class="chip @(Model.OnlyUnread ? "active" : "")" asp-action="Inbox" asp-route-unread="true">Chưa đọc</a>
+  </div>
+
+  @if (Model.Items.Count == 0)
+  {
+    <div class="panel-card notif-empty mt-3 p-4">
+      <img src="~/images/anim/empty-bell.svg" alt="" />
+      @(Model.OnlyUnread ? "Bạn đã đọc hết thông báo." : "Bạn chưa có thông báo nào.")
+    </div>
+  }
+  @foreach (var day in Model.Items.GroupBy(n => Day(n.CreatedAt)))
+  {
+    <h2 class="notif-day">@day.Key</h2>
+    <div class="panel-card p-2">
+      @foreach (var n in day)
+      {
+        <a class="notif-item js-notif @n.Css @(n.IsRead ? "" : "unread")" data-id="@n.Id" data-stay="@(n.LinkUrl == null ? "1" : null)" href="@(n.LinkUrl ?? Url.Action("Inbox"))">
+          <span class="notif-ico" aria-hidden="true">@n.Emoji</span>
+          <span class="notif-body">
+            <span class="notif-title">@n.Title</span>
+            <span class="notif-msg">@n.Message</span>
+            <span class="notif-time" title="@n.CreatedAt.ToString("HH:mm dd/MM/yyyy")">@n.TimeAgo</span>
+          </span>
+        </a>
+      }
+    </div>
+  }
+
+  @if (Model.TotalPages > 1)
+  {
+    <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Phân trang thông báo">
+      @if (Model.Page > 1) { <a class="btn btn-sm btn-outline-success" asp-action="Inbox" asp-route-page="@(Model.Page - 1)" asp-route-unread="@filter">← Mới hơn</a> } else { <span></span> }
+      <span class="small text-muted">Trang @Model.Page / @Model.TotalPages</span>
+      @if (Model.Page < Model.TotalPages) { <a class="btn btn-sm btn-outline-success" asp-action="Inbox" asp-route-page="@(Model.Page + 1)" asp-route-unread="@filter">Cũ hơn →</a> } else { <span></span> }
+    </nav>
+  }
+</div>

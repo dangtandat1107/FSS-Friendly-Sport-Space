@@ -25,7 +25,9 @@ public class BookingService : IBookingService
     private readonly AppDbContext _db;
     private readonly ILogger<BookingService> _log;
     private readonly IPromotionService _promos;
-    public BookingService(AppDbContext db, ILogger<BookingService> log, IPromotionService promos) { _db = db; _log = log; _promos = promos; }
+    private readonly INotificationService _notifications;
+    public BookingService(AppDbContext db, ILogger<BookingService> log, IPromotionService promos, INotificationService notifications)
+    { _db = db; _log = log; _promos = promos; _notifications = notifications; }
 
     public async Task<BookingResult> CreateAsync(string customerId, int courtId, DateTime start, int slots,
         IReadOnlyList<OrderLine>? items = null, int streakDays = 0)
@@ -98,6 +100,7 @@ public class BookingService : IBookingService
             await tx.CommitAsync();
 
             _log.LogInformation("Booking {Id} created: court {Court} {Start:u} x{Slots} slot ({Dur} phút)", booking.Id, courtId, start, slots, dur);
+            await _notifications.CreateAsync(court.OwnerId, NotificationType.BookingCreated, "Lịch đặt mới", $"{court.Name}, {start:HH:mm} - {end:HH:mm} ngày {start:dd/MM/yyyy}. Mã {booking.Code}, đang chờ thanh toán.", "/Bookings/Manage");
             return new(true, null, booking);
         }
         catch (Exception ex) when (ex is DbUpdateException or SqlException

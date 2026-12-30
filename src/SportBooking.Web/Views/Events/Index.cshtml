@@ -21,16 +21,16 @@
   @foreach (var e in Model.Events)
   {
     var n = Model.Registered.GetValueOrDefault(e.Id);
-    <div class="col-md-6 col-lg-4">
-      <div class="panel-card p-3 h-100 d-flex flex-column">
-        <div class="small text-muted">@e.SportType.Meta().Label</div>
-        <h5>@e.Title</h5>
-        <div class="small">🗓 @e.StartTime.ToString("dd/MM/yyyy HH:mm")</div>
-        <div class="small">📍 @(e.Court == null ? "Chưa chọn sân" : e.Court.Status == CourtStatus.Closed ? "Sân đã ngừng hoạt động" : e.Court.Name)</div>
-        <div class="small mb-2">👥 @n/@e.MaxParticipants · @(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + "đ")</div>
-        <a class="btn btn-sm btn-outline-success mt-auto" asp-action="Details" asp-route-id="@e.Id">Xem chi tiết</a>
-      </div>
+    <div class="col-md-6 col-lg-4" data-rv>
+      <partial name="_EventCard" model="new EventCardVm(e, n)" />
     </div>
   }
 </div>
-@if (!Model.Events.Any()) { <div class="panel-card p-4 text-muted">Chưa có sự kiện phù hợp.</div> }
+@if (!Model.Events.Any())
+{
+  <div class="panel-card pro-empty">
+    <img src="~/images/anim/empty-calendar.svg" alt="" width="180" height="135" />
+    <p class="text-muted">Chưa có sự kiện phù hợp. Thử chọn môn hoặc ngày khác.</p>
+    <a class="btn btn-outline-success" asp-action="Index">Xem tất cả sự kiện</a>
+  </div>
+}

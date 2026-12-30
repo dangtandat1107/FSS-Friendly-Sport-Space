@@ -11,7 +11,7 @@
     var image = Images.GetUrl("courts", c.Id.ToString()) ?? m.Image;   // ảnh riêng của sân, không có thì dùng ảnh của môn
 }
 <div style="--sport:@m.Color">
-  <section class="court-banner mb-4">
+  <section class="court-banner pro-banner mb-4">
     <img src="@image" alt="Ảnh sân @c.Name" />
     <div class="inner">
       <div class="fw-semibold">@m.Label</div>
@@ -35,7 +35,23 @@
   }
 
   @* Chỉ để tham khảo: cùng phép tính với BookingService (giá giờ x số phút / 60, làm tròn). Sân slot 90/120 phút chỉ đặt được tối đa 2 slot *@
-  <div class="panel-card p-3 mb-4" style="max-width:28rem">
+  <div class="row g-3 mb-4">
+  <div class="col-lg-7">
+  <div class="panel-card p-3 h-100">
+    <h5 class="mb-3">Thông tin sân</h5>
+    <div class="pro-facts">
+      <div><i class="bi bi-clock" aria-hidden="true"></i><span>Giờ mở cửa<b>@($"{c.OpenHour:D2}:00 - {c.CloseHour:D2}:00")</b></span></div>
+      <div><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Mỗi slot<b>@SlotSchedule.Duration(c) phút</b></span></div>
+      <div><i class="bi bi-bounding-box" aria-hidden="true"></i><span>Mặt sân<b>@c.Surface.DisplayName()</b></span></div>
+      <div><i class="bi @(c.IsIndoor ? "bi-house" : "bi-sun")" aria-hidden="true"></i><span>Vị trí<b>@(c.IsIndoor ? "Trong nhà" : "Ngoài trời")</b></span></div>
+      <div><i class="bi bi-shield-check" aria-hidden="true"></i><span>Giữ chỗ<b>@IBookingService.PaymentTimeoutMinutes phút</b></span></div>
+      <div><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Hủy lịch đã trả tiền<b>Trước giờ chơi 2 giờ</b></span></div>
+    </div>
+    <a class="d-inline-block mt-3" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=@Uri.EscapeDataString($"{c.Address}, {c.District}, TP.HCM")"><i class="bi bi-geo-alt" aria-hidden="true"></i> @c.Address, @c.District (mở bản đồ)</a>
+  </div>
+  </div>
+  <div class="col-lg-5">
+  <div class="panel-card p-3 h-100">
     <h5 class="mb-2">Giá theo số slot</h5>
     <table class="table table-sm mb-0">
       @for (var n = 1; n <= Math.Min(3, SlotSchedule.MaxSlots(c)); n++)
@@ -46,8 +62,10 @@
       }
     </table>
   </div>
+  </div>
+  </div>
 
-  <h4>Chọn ngày</h4>
+  <h4 id="chon-gio">Chọn ngày</h4>
   <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
     @for (var i = 0; i < 7; i++)
     {
@@ -85,6 +103,17 @@
   }
   else
   {
+    @* Phân bố sao tính trên các đánh giá đang hiển thị (tối đa 20 đánh giá mới nhất) *@
+    <div class="panel-card pro-rating mb-3">
+      <div class="pro-rating-num"><b>@c.AvgRating.GetValueOrDefault().ToString("0.0")</b><span>@c.ReviewCount đánh giá</span></div>
+      <div class="pro-rating-bars">
+        @for (var star = 5; star >= 1; star--)
+        {
+          var cnt = Model.Reviews.Count(r => r.Rating == star);
+          <div aria-label="@star sao: @cnt đánh giá"><span>@star ★</span><i style="--p:@(cnt * 100 / Model.Reviews.Count)%"></i><span>@cnt</span></div>
+        }
+      </div>
+    </div>
     <div class="d-grid gap-2">
       @foreach (var r in Model.Reviews)
       {
@@ -102,3 +131,12 @@
     </div>
   }
 </div>
+
+@* Điện thoại: thanh giá + nút luôn nằm dưới màn hình, tự ẩn khi đã cuộn tới phần chọn giờ (js/fss-pro.js) *@
+@if (c.Status == CourtStatus.Active)
+{
+  <div class="pro-bookbar" id="pro-bookbar" hidden>
+    <div><b>@c.PricePerHour.ToVnd() đ</b>/giờ<small>@c.Name</small></div>
+    <a class="btn btn-success" href="#chon-gio">Chọn giờ</a>
+  </div>
+}

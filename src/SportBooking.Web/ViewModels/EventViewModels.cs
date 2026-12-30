@@ -12,6 +12,9 @@ public class EventListVm
     public DateTime? Date { get; set; }
 }
 
+// Thẻ sự kiện, dùng chung cho trang chủ và trang Sự kiện (_EventCard.cshtml)
+public record EventCardVm(Event Event, int Registered);
+
 public class EventDetailsVm
 {
     public Event Event { get; set; } = null!;

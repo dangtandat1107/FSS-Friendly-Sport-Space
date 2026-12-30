@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SportBooking.Web.Data;
+using SportBooking.Web.Extensions;
 using SportBooking.Web.Models;
 using SportBooking.Web.Services;
 using SportBooking.Web.ViewModels;
@@ -17,10 +18,11 @@ public class PaymentsController : Controller
     private readonly IVietQrService _qr;
     private readonly PaymentOptions _opt;
     private readonly IWebHostEnvironment _env;
+    private readonly INotificationService _notifications;
 
     public PaymentsController(AppDbContext db, IPaymentService svc, IVietQrService qr,
-        IOptions<PaymentOptions> opt, IWebHostEnvironment env)
-    { _db = db; _svc = svc; _qr = qr; _opt = opt.Value; _env = env; }
+        IOptions<PaymentOptions> opt, IWebHostEnvironment env, INotificationService notifications)
+    { _db = db; _svc = svc; _qr = qr; _opt = opt.Value; _env = env; _notifications = notifications; }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -79,6 +81,8 @@ public class PaymentsController : Controller
         var r = await _svc.ReportTransferAsync(UserId, paymentId);
         if (!r.Success) { TempData["Err"] = r.Error; return RedirectToAction("My", "Bookings"); }
 
+        await _notifications.CreateManyAsync(_db.Payments.Where(p => p.Id == paymentId).Select(p => new NotificationTarget { UserId = p.Booking!.Court!.OwnerId, Name = p.Booking!.Court!.Name }), NotificationType.PaymentConfirmed, "Thanh toán xác nhận", court => $"{court}: đã nhận {r.Payment!.Amount.ToVnd()} đ cho lịch {r.Payment.Booking!.Code}.", "/Bookings/Manage?status=confirmed");
+
         // Ghép thông báo: thành công + quà tặng (nếu có) + chuỗi tập luyện (nếu có)
         var booking = r.Payment!.Booking!;
         var toast = "✅ Thanh toán thành công!";
@@ -98,6 +102,7 @@ public class PaymentsController : Controller
     public async Task<IActionResult> Confirm(int paymentId)
     {
         var r = await _svc.ConfirmAsync(UserId, User.IsInRole("Admin"), paymentId);
+        if (r.Success) await _notifications.CreateManyAsync(_db.Payments.Where(p => p.Id == paymentId).Select(p => new NotificationTarget { UserId = p.Booking!.Court!.OwnerId, Name = p.Booking!.Court!.Name }), NotificationType.PaymentConfirmed, "Thanh toán xác nhận", court => $"{court}: đã nhận {r.Payment!.Amount.ToVnd()} đ cho lịch {r.Payment.Booking!.Code}.", "/Bookings/Manage?status=confirmed");
         if (r.Success) TempData["Msg"] = "Đã xác nhận nhận tiền. Lịch đặt đã được xác nhận.";
         else TempData["Err"] = r.Error;
         return RedirectToAction("Manage", "Bookings");

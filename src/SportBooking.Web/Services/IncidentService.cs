@@ -57,9 +57,10 @@ public class IncidentService : IIncidentService
     private readonly AppDbContext _db;
     private readonly IAppEmailSender _email;
     private readonly ILogger<IncidentService> _log;
+    private readonly INotificationService _notifications;
 
-    public IncidentService(AppDbContext db, IAppEmailSender email, ILogger<IncidentService> log)
-    { _db = db; _email = email; _log = log; }
+    public IncidentService(AppDbContext db, IAppEmailSender email, ILogger<IncidentService> log, INotificationService notifications)
+    { _db = db; _email = email; _log = log; _notifications = notifications; }
 
     // ================= Tạo báo cáo =================
     public async Task<IncidentResult> CreateIncidentAsync(string reporterId, CreateIncidentRequest req)
@@ -150,6 +151,9 @@ public class IncidentService : IIncidentService
 
         try { await _db.SaveChangesAsync(); }
         catch (DbUpdateException) { return Fail("Báo cáo của bạn đã được gửi trước đó."); }
+
+        // Chuông: chủ sân + các nhân viên đang được giao sân này
+        await _notifications.CreateManyAsync(_db.Courts.Where(c => c.Id == incident.CourtId).Select(c => new NotificationTarget { UserId = c.OwnerId, Name = c.Name }).Concat(_db.Staffs.Where(s => s.CourtId == incident.CourtId && s.IsActive).Select(s => new NotificationTarget { UserId = s.UserId, Name = s.Court!.Name })), NotificationType.IncidentReported, isRealTime ? "Sự cố mới - SOS" : "Phản hồi sau buổi chơi", court => $"{court}: {category.DisplayName()}. {description}", $"/Incidents/Details/{incident.Id}");
 
         // Thông báo: SOS thì nhân viên và chủ sân thấy ngay qua thông báo trên màn hình (xem Incidents/Poll);
         // phản hồi thì gửi email cho chủ sân, không báo khẩn. Báo trùng không gửi lại để khỏi làm phiền.
