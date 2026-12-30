@@ -181,7 +181,7 @@
                       <span class="badge ms-1" style="background:@m.Color">@m.Label</span>
                       <div class="small text-muted">@c.District</div>
                     </div>
-                    <a class="btn btn-sm btn-outline-success" asp-controller="Courts" asp-action="Dashboard" asp-route-id="@c.CourtId">📊 Thống kê</a>
+                    <a class="btn btn-sm btn-outline-success" asp-controller="Courts" asp-action="Dashboard" asp-route-id="@c.CourtId"><partial name="_Icon" model='new IconVm("chart", 15, "me-1")' />Thống kê</a>
                   </li>
                 }
               </ul>

@@ -61,8 +61,8 @@ public class IncidentsController : Controller
         if (vm.Photo != null) await _images.SaveAsync("incidents", incident.Id.ToString(), vm.Photo, PhotoMaxBytes);   // đã kiểm tra ở trên
 
         TempData["Toast"] = incident.IsRealTime
-            ? $"🚨 Đã gửi SOS {incident.Code}. Nhân viên sân đang được thông báo."
-            : $"✅ Đã gửi phản hồi {incident.Code}. Chủ sân sẽ xem xét và phản hồi bạn.";
+            ? $"Đã gửi SOS {incident.Code}. Nhân viên sân đang được thông báo."
+            : $"Đã gửi phản hồi {incident.Code}. Chủ sân sẽ xem xét và phản hồi bạn.";
         return RedirectToAction(nameof(Details), new { id = incident.Id });
     }
 
@@ -140,7 +140,7 @@ public class IncidentsController : Controller
     public async Task<IActionResult> UpdateStatus(int id, IncidentStatus to, string? note)
     {
         var (ok, error) = await _incidents.ChangeStatusAsync(Actor(), id, to, note);
-        if (ok) TempData["Toast"] = $"✅ Đã chuyển sang \"{to.DisplayName()}\"";
+        if (ok) TempData["Toast"] = $"Đã chuyển sang \"{to.DisplayName()}\"";
         else TempData["Err"] = error;
         return RedirectToAction(nameof(Details), new { id });
     }
@@ -149,7 +149,7 @@ public class IncidentsController : Controller
     public async Task<IActionResult> Respond(int id, string? response, CompensationType compensation)
     {
         var (ok, error) = await _incidents.RespondAsync(Actor(), id, response ?? "", compensation);
-        if (ok) TempData["Toast"] = "✅ Đã gửi phản hồi cho khách";
+        if (ok) TempData["Toast"] = "Đã gửi phản hồi cho khách";
         else TempData["Err"] = error;
         return RedirectToAction(nameof(Details), new { id });
     }
@@ -171,7 +171,7 @@ public class IncidentsController : Controller
         return Json(items.Select(i => new
         {
             id = i.Id,
-            text = (actor.Role == "Admin" ? "⚠️ Quá hạn " : "🚨 SOS ") + $"{i.Code} tại {i.Court?.Name}: {i.Category.DisplayName()}",
+            text = (actor.Role == "Admin" ? "Quá hạn " : "SOS ") + $"{i.Code} tại {i.Court?.Name}: {i.Category.DisplayName()}",
             url = Url.Action(nameof(Details), new { id = i.Id })
         }));
     }

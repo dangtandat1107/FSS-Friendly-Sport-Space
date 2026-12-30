@@ -35,7 +35,7 @@ public class BookingsController : Controller
         var r = await _svc.CreateAsync(UserId, courtId, date.Date.AddMinutes(startMinute), slots);
         if (r.Success)
         {
-            TempData["Toast"] = $"✅ Đặt sân thành công! Mã đơn: {r.Booking!.Code}";
+            TempData["Toast"] = $"Đặt sân thành công! Mã đơn: {r.Booking!.Code}";
             TempData["Msg"] = $"Đã giữ chỗ. Vui lòng thanh toán trong {IBookingService.PaymentTimeoutMinutes} phút.";
             return RedirectToAction("Pay", "Payments", new { bookingId = r.Booking!.Id });
         }
@@ -119,7 +119,7 @@ public class BookingsController : Controller
         if (r.Success)
         {
             var b = r.Booking!;
-            TempData["Toast"] = $"✅ Đặt sân thành công! Mã đơn: {b.Code}";
+            TempData["Toast"] = $"Đặt sân thành công! Mã đơn: {b.Code}";
             TempData["Msg"] = (b.DrinkStatus == DrinkOrderStatus.None ? "" : "Đơn nước đã được thêm vào đơn. ")
                 + $"Đã giữ chỗ. Vui lòng thanh toán trong {IBookingService.PaymentTimeoutMinutes} phút.";
             return RedirectToAction("Pay", "Payments", new { bookingId = b.Id });
@@ -157,7 +157,7 @@ public class BookingsController : Controller
             $"Không nhận được đồ uống đã đặt kèm lịch {b.Code} tại {b.Court?.Name}. Đơn nước: {list}."));
         if (!r.Ok) { TempData["Err"] = r.Error; return RedirectToAction(nameof(Detail), new { id }); }
 
-        TempData["Toast"] = $"✅ Đã gửi báo cáo {r.Incident!.Code}. Chủ sân sẽ kiểm tra đơn nước giúp bạn.";
+        TempData["Toast"] = $"Đã gửi báo cáo {r.Incident!.Code}. Chủ sân sẽ kiểm tra đơn nước giúp bạn.";
         return RedirectToAction("Details", "Incidents", new { id = r.Incident.Id });
     }
 
@@ -201,6 +201,7 @@ public class BookingsController : Controller
         await _streaks.UpdateStreakAsync(b.CustomerId, b.StartTime);   // lịch hủy không còn được tính vào chuỗi
         await _drinks.OnCancelledAsync(b);                             // đơn nước: hoàn kho nếu chưa chuẩn bị. Tiền nước được ghi nhận hoàn cùng đơn
         await _notifications.CreateManyAsync(_db.Courts.Where(c => c.Id == b.CourtId).Select(c => new NotificationTarget { UserId = c.OwnerId, Name = c.Name }), NotificationType.BookingCancelled, "Khách hủy lịch", court => $"{court}, {b.StartTime:HH:mm} - {b.EndTime:HH:mm} ngày {b.StartTime:dd/MM/yyyy}. Mã {b.Code}, khung giờ đã trống lại.", "/Bookings/Manage?status=cancelled");
+        await _notifications.CreateManyAsync(_db.Courts.Where(c => c.Id == b.CourtId).Select(c => new NotificationTarget { UserId = b.CustomerId, Name = c.Name }), NotificationType.BookingCancelled, "Đã hủy lịch", court => $"Đã hủy lịch {b.StartTime:HH:mm}–{b.EndTime:HH:mm} ngày {b.StartTime:dd/MM/yyyy}, {court}. Mã {b.Code}.", "/Bookings/My");
 
         TempData["Msg"] = hadPaid ? "Đã hủy lịch. Khoản thanh toán được ghi nhận hoàn tiền."
             : hadAwaiting ? "Đã hủy lịch. Nếu bạn đã chuyển tiền, hãy liên hệ chủ sân để được hoàn lại."

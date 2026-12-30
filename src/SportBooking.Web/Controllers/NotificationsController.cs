@@ -26,7 +26,7 @@ public class NotificationsController : Controller
         {
             items = list.Select(n => new
             {
-                id = n.Id, type = n.Type.ToString(), emoji = n.Emoji, css = n.Css, title = n.Title, message = n.Message,
+                id = n.Id, type = n.Type.ToString(), icon = n.Icon, css = n.Css, title = n.Title, message = n.Message,
                 linkUrl = n.LinkUrl, isRead = n.IsRead, timeAgo = n.TimeAgo
             })
         });

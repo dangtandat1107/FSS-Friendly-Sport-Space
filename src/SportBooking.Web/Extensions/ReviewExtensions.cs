@@ -24,6 +24,6 @@ public static class ReviewExtensions
         }
     }
 
-    // Định dạng điểm kiểu "4.8⭐". Dùng InvariantCulture để luôn là dấu chấm, không phụ thuộc cấu hình máy
-    public static string Stars(this double avg) => avg.ToString("0.0", CultureInfo.InvariantCulture) + "⭐";
+    // Định dạng điểm kiểu "4.8★" (ký tự ★ thường, không phải emoji, nên lấy đúng màu chữ). Dùng InvariantCulture để luôn là dấu chấm, không phụ thuộc cấu hình máy
+    public static string Stars(this double avg) => avg.ToString("0.0", CultureInfo.InvariantCulture) + "★";
 }

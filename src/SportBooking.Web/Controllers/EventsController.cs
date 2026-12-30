@@ -109,6 +109,7 @@ public class EventsController : Controller
         Apply(vm, ev);
         _db.Events.Add(ev);
         await _db.SaveChangesAsync();
+        if (ev.Status == EventStatus.Published && ev.CourtId != null) await _notifications.CreateManyAsync(FavoriteTargets(ev), NotificationType.EventRegistration, "Sự kiện mới tại sân bạn thích", court => $"\"{ev.Title}\" tại {court}, {ev.StartTime:HH:mm} ngày {ev.StartTime:dd/MM/yyyy}.", $"/Events/Details/{ev.Id}");
         TempData["Msg"] = "Đã tạo sự kiện.";
         return RedirectToAction(nameof(Mine));
     }
@@ -137,8 +138,10 @@ public class EventsController : Controller
         await ValidateAsync(vm, taken, ev?.CourtId);
         if (!ModelState.IsValid) return View("Form", await FillAsync(vm));
 
+        var wasPublished = ev.Status == EventStatus.Published;   // chỉ báo "sự kiện mới" khi vừa chuyển từ nháp sang công khai
         Apply(vm, ev);
         await _db.SaveChangesAsync();
+        if (!wasPublished && ev.Status == EventStatus.Published && ev.CourtId != null) await _notifications.CreateManyAsync(FavoriteTargets(ev), NotificationType.EventRegistration, "Sự kiện mới tại sân bạn thích", court => $"\"{ev.Title}\" tại {court}, {ev.StartTime:HH:mm} ngày {ev.StartTime:dd/MM/yyyy}.", $"/Events/Details/{ev.Id}");
         if (ev.Status == EventStatus.Published) await _notifications.CreateManyAsync(RegisteredTargets(id), NotificationType.EventRegistration, "Sự kiện bạn đăng ký có cập nhật", title => $"\"{title}\" bắt đầu lúc {ev.StartTime:HH:mm dd/MM/yyyy}. Bấm để xem thông tin mới.", $"/Events/Details/{id}");
         TempData["Msg"] = "Đã cập nhật sự kiện.";
         return RedirectToAction(nameof(Mine));
@@ -162,6 +165,16 @@ public class EventsController : Controller
     private IQueryable<NotificationTarget> RegisteredTargets(int id) =>
         _db.EventRegistrations.Where(r => r.EventId == id && r.Status == RegistrationStatus.Registered)
             .Select(r => new NotificationTarget { UserId = r.UserId, Name = r.Event!.Title });
+
+    // Chỉ những khách đã thích đúng sân của sự kiện. Ai đã nhận tin về sự kiện này rồi thì bỏ qua, để ẩn rồi mở lại không báo lặp
+    private IQueryable<NotificationTarget> FavoriteTargets(Event ev)
+    {
+        var (link, title) = ($"/Events/Details/{ev.Id}", "Sự kiện mới tại sân bạn thích");
+        return _db.UserFavorites
+            .Where(f => f.CourtId == ev.CourtId && f.UserId != ev.OwnerId
+                && !_db.Notifications.Any(n => n.UserId == f.UserId && n.LinkUrl == link && n.Title == title))
+            .Select(f => new NotificationTarget { UserId = f.UserId, Name = f.Court!.Name });
+    }
 
     private Task<Event?> FindOwnedAsync(int id) =>
         _db.Events.FirstOrDefaultAsync(e => e.Id == id && e.OwnerId == UserId);

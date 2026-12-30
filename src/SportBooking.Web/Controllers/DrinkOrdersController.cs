@@ -43,7 +43,7 @@ public class DrinkOrdersController : Controller
     public async Task<IActionResult> SetStatus(int id, DrinkOrderStatus to, DateTime? date)
     {
         var (ok, error) = await _drinks.SetStatusAsync(UserId, Role, id, to);
-        if (ok) TempData["Toast"] = $"✅ Đã chuyển sang \"{to.DisplayName()}\"";
+        if (ok) TempData["Toast"] = $"Đã chuyển sang \"{to.DisplayName()}\"";
         else TempData["Err"] = error;
         return RedirectToAction(nameof(Index), new { date = (date ?? DateTime.Today).ToString("yyyy-MM-dd") });
     }

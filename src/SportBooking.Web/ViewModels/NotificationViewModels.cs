@@ -6,8 +6,8 @@ public class NotificationDto
 {
     public int Id { get; set; }
     public NotificationType Type { get; set; }
-    public string Emoji { get; set; } = "";
-    public string Css { get; set; } = "";             // class màu, xem NotificationService.MapEmoji
+    public string Icon { get; set; } = "";            // tên icon, xem NotificationService.MapIcon
+    public string Css { get; set; } = "";             // class màu, xem NotificationService.MapColor
     public string Title { get; set; } = "";
     public string Message { get; set; } = "";
     public string? LinkUrl { get; set; }

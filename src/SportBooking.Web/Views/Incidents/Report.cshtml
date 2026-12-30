@@ -17,7 +17,7 @@
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="panel-card p-4 h-100 @(sos ? "incident-card-sos" : "incident-card-off")">
-      <h5>🚨 Cần hỗ trợ ngay</h5>
+      <h5><partial name="_Icon" model='new IconVm("alert", 20, "me-1")' />Cần hỗ trợ ngay</h5>
       <p class="text-muted small">Chấn thương, ngất xỉu, ẩu đả hoặc sự cố khẩn cấp ngay tại sân. Nhân viên và chủ sân được báo tức thì. Chỉ dùng được trong giờ chơi đã đặt.</p>
       @if (sos && Model.HasSos)
       {
@@ -45,8 +45,8 @@
             <label class="form-label" for="sos-photo">Ảnh minh họa (không bắt buộc)</label>
             <input class="form-control" type="file" name="Photo" id="sos-photo" accept="image/jpeg,image/png,image/webp" />
           </div>
-          <button class="btn btn-danger">🚨 Gửi SOS</button>
-          <a class="btn btn-outline-danger" href="tel:115">📞 Gọi 115 (cấp cứu)</a>
+          <button class="btn btn-danger"><partial name="_Icon" model='new IconVm("alert", 18, "me-1")' />Gửi SOS</button>
+          <a class="btn btn-outline-danger" href="tel:115"><partial name="_Icon" model='new IconVm("phone", 18, "me-1")' />Gọi 115 (cấp cứu)</a>
         </form>
       }
       else
@@ -60,7 +60,7 @@
 
   <div class="col-lg-6">
     <div class="panel-card p-4 h-100 @(feedback ? "incident-card-fb" : "incident-card-off")">
-      <h5>📝 Gửi phản hồi, khiếu nại</h5>
+      <h5><partial name="_Icon" model='new IconVm("message", 20, "me-1")' />Gửi phản hồi, khiếu nại</h5>
       <p class="text-muted small">Về nhà mới thấy đau nhức, sân không đúng mô tả, để quên đồ hoặc khiếu nại thanh toán. Gửi được trong @IncidentPolicy.FeedbackWindowHours giờ sau khi hết giờ chơi. Chủ sân sẽ xem xét và phản hồi qua email.</p>
       @if (feedback && Model.HasFeedback)
       {

@@ -112,7 +112,7 @@ public class ChatbotController : Controller
         {
             r.Danger = true;
             r.Lines.Add("Hiện không có lịch nào đang trong giờ chơi nên chưa gửi được SOS. Nếu khẩn cấp, hãy gọi 115 hoặc báo ngay nhân viên sân.");
-            r.Links.Add(new ChatLink("📞 Gọi 115", "tel:115"));
+            r.Links.Add(new ChatLink("Gọi 115", "tel:115"));
         }
         else
         {
@@ -122,7 +122,7 @@ public class ChatbotController : Controller
             {
                 r.Danger = true;
                 r.Lines.Add(res.Error ?? "Chưa gửi được SOS. Vui lòng báo trực tiếp nhân viên sân hoặc gọi 115.");
-                r.Links.Add(new ChatLink("📞 Gọi 115", "tel:115"));
+                r.Links.Add(new ChatLink("Gọi 115", "tel:115"));
             }
             else
             {
@@ -130,7 +130,7 @@ public class ChatbotController : Controller
                 r.Links.Add(new ChatLink("Xem báo cáo →", $"~/Incidents/Details/{res.Incident.Id}"));
             }
         }
-        await _chat.LogBotAsync(uid, r, "🚨 Báo SOS khẩn cấp");
+        await _chat.LogBotAsync(uid, r, "Báo SOS khẩn cấp");
         return PartialView("_ChatBotMessage", r);
     }
 }

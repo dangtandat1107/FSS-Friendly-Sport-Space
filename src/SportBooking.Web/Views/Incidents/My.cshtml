@@ -14,7 +14,7 @@ else
       <tr>
         <td class="fw-semibold">@i.Code</td>
         <td>@i.Court?.Name</td>
-        <td>@(i.IsRealTime ? "🚨 SOS" : "📝 Phản hồi")<div class="small text-muted">@i.Category.DisplayName()</div></td>
+        <td><partial name="_Icon" model='new IconVm(i.IsRealTime ? "alert" : "message", 16, "me-1")' />@(i.IsRealTime ? "SOS" : "Phản hồi")<div class="small text-muted">@i.Category.DisplayName()</div></td>
         <td>@await Html.PartialAsync("_IncidentBadges", i)</td>
         <td>@i.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
         <td class="text-end"><a class="btn btn-sm btn-outline-success" asp-action="Details" asp-route-id="@i.Id">Xem</a></td>

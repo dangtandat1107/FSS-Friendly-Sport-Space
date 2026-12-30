@@ -39,8 +39,18 @@
 
   var toastRoot = document.getElementById('toast-root');
 
-  // href (không bắt buộc): bấm vào toast thì mở trang đó thay vì chỉ đóng
-  window.showToast = function (message, ms, href) {
+  // Icon SVG cho nội dung do JavaScript tạo, cùng bộ với partial _Icon.cshtml. Màu theo chữ xung quanh (currentColor)
+  window.fssIcon = function (name, size, cls) {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
+    s.setAttribute('class', 'ico' + (cls ? ' ' + cls : '')); s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('width', size || 18); s.setAttribute('height', size || 18); s.setAttribute('aria-hidden', 'true');
+    u.setAttribute('href', '/images/icons/' + name + '.svg#i');
+    s.appendChild(u);
+    return s;
+  };
+
+  // href (không bắt buộc): bấm vào toast thì mở trang đó thay vì chỉ đóng. icon (không bắt buộc): tên icon ở đầu dòng
+  window.showToast = function (message, ms, href, icon) {
     var host = document.getElementById('toast-root');
     if (!host || !message) return;
 
@@ -48,6 +58,7 @@
     toast.className = 'fss-toast';
     toast.setAttribute('role', 'status');
     toast.textContent = message;          // textContent: không chèn HTML, an toàn với nội dung bất kỳ
+    if (icon) toast.prepend(window.fssIcon(icon, 18, 'me-2'));
     toast.title = href ? 'Bấm để xem' : 'Bấm để đóng';
     host.appendChild(toast);
     requestAnimationFrame(function () { toast.classList.add('show'); });
@@ -76,7 +87,7 @@
           items.forEach(function (it) {
             if (seen.indexOf(it.id) !== -1) return;     // mỗi sự cố chỉ báo một lần trong một phiên làm việc
             seen.push(it.id);
-            window.showToast(it.text, 15000, it.url);   // sự cố khẩn thì giữ lâu hơn 4 giây
+            window.showToast(it.text, 15000, it.url, 'alert');   // sự cố khẩn thì giữ lâu hơn 4 giây
           });
           seen = seen.slice(-50);
           try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) { }
@@ -100,7 +111,7 @@
           items.forEach(function (it) {
             if (reviewSeen.indexOf(it.id) !== -1) return;   // mỗi đánh giá chỉ báo một lần trong một phiên làm việc
             reviewSeen.push(it.id);
-            window.showToast(it.text, 8000, it.url);
+            window.showToast(it.text, 8000, it.url, 'star');
           });
           reviewSeen = reviewSeen.slice(-50);
           try { sessionStorage.setItem(REVIEW_SEEN_KEY, JSON.stringify(reviewSeen)); } catch (e) { }
@@ -124,7 +135,7 @@
           items.forEach(function (it) {
             if (bookingSeen.indexOf(it.id) !== -1) return;   // mỗi giao dịch chỉ báo một lần trong một phiên làm việc
             bookingSeen.push(it.id);
-            window.showToast(it.text, 8000, it.url);
+            window.showToast(it.text, 8000, it.url, 'calendar');
           });
           bookingSeen = bookingSeen.slice(-50);
           try { sessionStorage.setItem(BOOKING_SEEN_KEY, JSON.stringify(bookingSeen)); } catch (e) { }
@@ -159,7 +170,10 @@
 
   // Server đặt thông báo qua TempData["Toast"]
   var data = document.getElementById('toast-data');
-  if (data) window.showToast(data.getAttribute('data-message'));
+  if (data) {
+    var text = data.getAttribute('data-message');
+    window.showToast(text, 0, null, /^[A-ZÀ-Ỹ]/.test(text) ? 'check' : null);   // toast huy hiệu, chuỗi tập đã có hình riêng ở đầu câu thì thôi
+  }
 })();
 
 /* Sân yêu thích: toggle bằng fetch, không tải lại trang. Lỗi thì gửi form như bình thường */
@@ -256,7 +270,7 @@
     a.href = n.linkUrl || root.querySelector('.notif-foot').getAttribute('href');
     a.dataset.id = n.id;
     if (!n.linkUrl) a.dataset.stay = '1';
-    a.appendChild(el('span', 'notif-ico', n.emoji)).setAttribute('aria-hidden', 'true');
+    a.appendChild(el('span', 'notif-ico')).appendChild(window.fssIcon(n.icon, 20));
     var body = a.appendChild(el('span', 'notif-body'));
     body.appendChild(el('span', 'notif-title', n.title));
     body.appendChild(el('span', 'notif-msg', n.message));

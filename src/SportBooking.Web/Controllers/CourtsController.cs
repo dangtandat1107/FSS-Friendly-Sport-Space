@@ -218,7 +218,7 @@ public class CourtsController : Controller
         return Json(items.Select(i => new
         {
             id = i.Id,
-            text = $"⭐ Sân {i.CourtName} vừa được đánh giá {i.Rating} sao",
+            text = $"Sân {i.CourtName} vừa được đánh giá {i.Rating} sao",
             url = Url.Action(nameof(Reviews), new { id = i.CourtId })
         }));
     }
@@ -239,7 +239,7 @@ public class CourtsController : Controller
         return Json(items.Select(i => new
         {
             id = i.Id,   // mỗi giao dịch chỉ báo một lần trong một phiên
-            text = $"📢 Sân {i.CourtName} ngày {i.Start:dd/MM/yyyy HH:mm} đã được đặt và thanh toán",
+            text = $"Sân {i.CourtName} ngày {i.Start:dd/MM/yyyy HH:mm} đã được đặt và thanh toán",
             url = Url.Action("Manage", "Bookings")
         }));
     }

@@ -151,7 +151,7 @@ public class ChatbotService : IChatbotService
         var r = new ChatReply { Danger = true };
         r.Lines.Add("⚠️ Đây có thể là tình huống y tế khẩn cấp. Vui lòng dừng chơi và liên hệ nhân viên sân hoặc gọi 115 ngay.");
         r.Lines.Add("Tôi không thể thay thế nhân viên y tế.");
-        r.Links.Add(new ChatLink("📞 Gọi 115", "tel:115"));
+        r.Links.Add(new ChatLink("Gọi 115", "tel:115"));
         if (userId != null) r.SosBookingId = await FindPlayingBookingIdAsync(userId);   // chưa có lịch đang chơi thì ẩn nút SOS
         return r;
     }

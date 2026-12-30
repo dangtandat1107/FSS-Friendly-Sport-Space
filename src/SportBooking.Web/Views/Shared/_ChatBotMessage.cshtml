@@ -27,7 +27,7 @@
   }
   @if (Model.SosBookingId != null)
   {
-    <button type="button" class="fss-chat-sos" data-sos="@Model.SosBookingId">🚨 Báo SOS khẩn cấp</button>
+    <button type="button" class="fss-chat-sos" data-sos="@Model.SosBookingId"><partial name="_Icon" model='new IconVm("alert", 16, "me-1")' />Báo SOS khẩn cấp</button>
   }
 </div>
 @if (Model.Group != null)

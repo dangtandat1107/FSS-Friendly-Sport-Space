@@ -316,7 +316,7 @@
 
     el.gifts.innerHTML = '';
     if (state.quote) state.quote.lines.filter(function (l) { return l.isFree; }).forEach(function (l) {
-      el.gifts.appendChild(h('div', 'gift-line', '🎁 Tặng ' + l.quantity + ' x ' + l.name + ' (0 đ)'));
+      el.gifts.appendChild(h('div', 'gift-line', 'Tặng ' + l.quantity + ' x ' + l.name + ' (0 đ)'));
     });
   }
 

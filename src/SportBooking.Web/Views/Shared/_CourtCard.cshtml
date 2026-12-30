@@ -41,7 +41,7 @@
     @* Giờ hoạt động và độ dài slot; sân bảo trì không hiện giờ (đã có nhãn "Đang bảo trì" ở cuối thẻ) *@
     @if (Model.Status != CourtStatus.Maintenance)
     {
-      <div class="small text-muted mb-2">⏰ @($"{Model.OpenHour:D2}:00 - {Model.CloseHour:D2}:00") (slot @Model.SlotDurationMinutes phút)</div>
+      <div class="small text-muted mb-2"><partial name="_Icon" model='new IconVm("clock", 14, "me-1")' />@($"{Model.OpenHour:D2}:00 - {Model.CloseHour:D2}:00") (slot @Model.SlotDurationMinutes phút)</div>
     }
     else { <div class="mb-2"></div> }
     <div>

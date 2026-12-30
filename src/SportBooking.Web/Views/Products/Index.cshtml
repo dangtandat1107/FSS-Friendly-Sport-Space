@@ -33,12 +33,10 @@
         {
           <tr>
             <td>
-              @if (Model.ImageUrls.TryGetValue(p.Id, out var img)) { <img class="product-thumb" src="@img" alt="@p.Name" /> }
-              else
-              {
-                var icon = DrinkPolicy.Icon(p.Category);   // "bi-xxx" = Bootstrap Icons, còn lại là emoji
-                <span class="product-thumb-icon">@if (icon.StartsWith("bi-")) { <i class="bi @icon" aria-hidden="true"></i> } else { @icon }</span>
-              }
+              @* Không có ảnh, hoặc ảnh tải lỗi (onerror), thì hiện icon theo loại *@
+              @{ var hasImg = Model.ImageUrls.TryGetValue(p.Id, out var img); }
+              @if (hasImg) { <img class="product-thumb" src="@img" alt="@p.Name" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;" /> }
+              <span class="product-thumb-icon" hidden="@hasImg"><i class="bi @DrinkPolicy.Icon(p.Category)" aria-hidden="true"></i></span>
             </td>
             <td class="fw-semibold">@p.Name @if (!string.IsNullOrWhiteSpace(p.Description)) { <div class="small text-muted fw-normal">@p.Description</div> }</td>
             <td>@p.Category.DisplayName()</td>

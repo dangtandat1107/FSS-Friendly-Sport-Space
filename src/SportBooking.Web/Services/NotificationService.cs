@@ -125,25 +125,36 @@ public class NotificationService : INotificationService
             .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
 
     // ================= Hiển thị =================
-    // Emoji + class màu theo loại. Màu thật nằm trong site.css (.notif-green, .notif-blue...) và đều đọc từ biến CSS
-    public static (string Emoji, string Css) MapEmoji(NotificationType t) => t switch
+    // Tên icon theo loại, là tên file trong wwwroot/images/icons. View vẽ bằng partial _Icon, chuông vẽ bằng fssIcon() trong site.js
+    public static string MapIcon(NotificationType t) => t switch
     {
-        NotificationType.BookingCreated    => ("🏟️", "notif-green"),
-        NotificationType.PaymentConfirmed  => ("💳", "notif-blue"),
-        NotificationType.IncidentReported  => ("🚨", "notif-red"),
-        NotificationType.IncidentEscalated => ("⚠️", "notif-orange"),
-        NotificationType.BookingCancelled  => ("❌", "notif-gray"),
-        NotificationType.EventRegistration => ("📅", "notif-purple"),
-        NotificationType.Reminder          => ("⏰", "notif-yellow"),
-        _                                  => ("ℹ️", "notif-gray")
+        NotificationType.BookingCreated    => "calendar",
+        NotificationType.PaymentConfirmed  => "check",
+        NotificationType.IncidentReported  => "alert",
+        NotificationType.IncidentEscalated => "flame",
+        NotificationType.BookingCancelled  => "x",
+        NotificationType.EventRegistration => "ticket",
+        NotificationType.Reminder          => "clock",
+        _                                  => "info"
+    };
+
+    // Class màu theo loại. Màu thật nằm trong site.css (.notif-green, .notif-blue...) và đều đọc từ biến CSS
+    public static string MapColor(NotificationType t) => t switch
+    {
+        NotificationType.BookingCreated    => "notif-green",
+        NotificationType.PaymentConfirmed  => "notif-blue",
+        NotificationType.IncidentReported  => "notif-red",
+        NotificationType.IncidentEscalated => "notif-orange",
+        NotificationType.EventRegistration => "notif-purple",
+        NotificationType.Reminder          => "notif-yellow",
+        _                                  => "notif-gray"
     };
 
     private static NotificationDto ToDto(Notification n)
     {
-        var (emoji, css) = MapEmoji(n.Type);
         return new NotificationDto
         {
-            Id = n.Id, Type = n.Type, Emoji = emoji, Css = css, Title = n.Title, Message = n.Message,
+            Id = n.Id, Type = n.Type, Icon = MapIcon(n.Type), Css = MapColor(n.Type), Title = n.Title, Message = n.Message,
             LinkUrl = n.LinkUrl, IsRead = n.IsRead, CreatedAt = n.CreatedAt
         };
     }

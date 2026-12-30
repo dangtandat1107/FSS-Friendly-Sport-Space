@@ -17,13 +17,34 @@ body { overflow-x: clip; }
   .site-nav.pro-stuck { background: color-mix(in srgb, var(--surface, #fff) 86%, transparent); }
   .site-nav.pro-stuck::before { content: ""; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(14px); }   /* đặt ở ::before để không tạo khung chứa mới cho dropdown của chuông trên điện thoại */
 }
-.site-nav .nav-link { position: relative; white-space: nowrap; }
-.site-nav .nav-link[aria-current="page"] { color: var(--pro-text-accent); font-weight: 700; }
+/* Mục menu: mặc định chữ thường màu dịu; rê chuột hoặc đang mở thì đậm, đổi màu và có gạch chân */
+.site-nav .nav-link { position: relative; display: flex; align-items: center; gap: .4rem; white-space: nowrap; border: 0; background: none; color: var(--muted); font-weight: 400; }
+.site-nav .nav-link > span { display: grid; }
+.site-nav .nav-link > span[data-t]::after { content: attr(data-t); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }   /* giữ sẵn chỗ cho chữ đậm để menu không giật khi rê chuột */
+.site-nav .nav-link:hover, .site-nav .nav-link:focus-visible, .site-nav .nav-link[aria-current="page"] { color: var(--pro-text-accent); font-weight: 600; background: none; }
+.site-nav .nav-link .ico { opacity: .75; }
+.site-nav .nav-link:hover .ico, .site-nav .nav-link[aria-current="page"] .ico { opacity: 1; }
+.nav-mine-list { list-style: none; margin: 0; padding: 0; }
 @media (min-width: 992px) {
-  .site-nav .nav-link::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .15rem; height: 3px; border-radius: 3px; background: var(--brand); transform: scaleX(0); transition: transform .22s ease; }
+  .site-nav .navbar-nav { align-items: center; gap: .35rem; }
+  .site-nav .nav-link { padding: .5rem .6rem; font-size: .95rem; }
+  .site-nav .nav-link::after { content: ""; position: absolute; left: .6rem; right: .6rem; bottom: .05rem; height: 2px; border-radius: 2px; background: var(--brand); transform: scaleX(0); transition: transform .22s ease; }
   .site-nav .nav-link:hover::after, .site-nav .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+  .nav-group { position: relative; margin-left: 1.9rem; }
+  .nav-group::before { content: ""; position: absolute; left: -.95rem; top: 22%; bottom: 22%; width: 1px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+  .nav-mine-toggle.nav-link { display: none; }
+  .nav-mine-list, .nav-mine-list.collapse:not(.show) { display: flex; gap: .35rem; }
 }
-@media (min-width: 992px) and (max-width: 1399.98px) { .site-nav .nav-link { padding-inline: .5rem; font-size: .93rem; } .site-nav .nav-link::after { left: .5rem; right: .5rem; } }
+/* Chỗ hẹp thì ẩn icon để chữ có khoảng thở: menu dài (chủ sân, Admin) chỉ có icon trên điện thoại, menu khác ẩn icon dưới 1200px */
+@media (min-width: 992px) { .nav-long .nav-link { padding-inline: .45rem; font-size: .9rem; } .nav-long .nav-link::after { left: .45rem; right: .45rem; } .nav-long .nav-link .ico { display: none; } .nav-long .nav-group { margin-left: 1.5rem; } .nav-long .nav-group::before { left: -.75rem; } .nav-long { gap: .15rem !important; } }
+@media (min-width: 992px) and (max-width: 1199.98px) { .navbar-nav:not(.nav-long) .nav-link .ico { display: none; } }
+@media (max-width: 991.98px) {
+  .site-nav .nav-link { width: 100%; padding: .6rem .5rem; }
+  .nav-group { margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--mist); }
+  .nav-mine-toggle::after { content: ""; margin-left: auto; width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s ease; }
+  .nav-mine-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
+  .nav-mine-list { padding-left: 1.2rem; }
+}
 .toast-root { top: 86px; }                          /* thông báo nổi nằm dưới thanh menu, không che chuông */
 [id] { scroll-margin-top: 90px; }
 
@@ -57,6 +78,7 @@ body { overflow-x: clip; }
 .pro-pause { margin-left: .4rem; }
 
 .pro-glass { padding: 1rem; background: rgba(8, 36, 26, .5); }
+
 .pro-anim { display: block; width: 100%; height: auto; border-radius: 14px; }
 .pro-now { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .9rem .25rem; }
 .pro-now[hidden] { display: none; }
@@ -236,17 +258,15 @@ body { overflow-x: clip; }
 .pro-js [data-rv]:not(.in) { opacity: 0; transform: translateY(22px); }
 .pro-js [data-rv].in:not(.done) { transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .3, 1); transition-delay: calc(var(--d, 0) * 70ms); }
 
-@media (prefers-reduced-motion: reduce) {
-  .pro-slide, .pro-slide.on, .pro-word.swap, .pro-banner > img, .pro-flame, .pro-robot, .pro-wait::before, .pro-hero .fss-search-pill .btn-lime::before { animation: none; transition: none; }
-  .pro-js [data-rv]:not(.in) { opacity: 1; transform: none; }
-  .pro-steps::after, .pro-sports .sport-tile .pro-ball, .pro-cats a img, .pro-slot, .pro-event, .pro-event-img img, .site-nav .nav-link::after, .pro-loading.on { transition: none; }
-}
 @media print { .pro-js [data-rv]:not(.in) { opacity: 1; transform: none; } .pro-top, .pro-bookbar { display: none !important; } }
+/* Nút tạm dừng ở hero dừng cả ảnh nền */
+.pro-hero.paused .pro-slide { animation-play-state: paused; }
 /* Điện thoại: cột đầu của bảng không bị ép thành một chữ mỗi dòng */
 @media (max-width: 767.98px) { .table-responsive > .table > thead th:first-child, .table-responsive > .table > tbody td:first-child:not([colspan]) { min-width: 9.5rem; } }
 /* Màn hình 992-1199px: menu chủ sân và Admin nhiều mục, thu gọn lại để không tràn ngang */
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .site-nav .navbar-nav { margin-left: .5rem !important; }
-  .site-nav .nav-link { font-size: .84rem; padding-inline: .38rem !important; white-space: nowrap; }
+  .nav-long .nav-link { font-size: .82rem; padding-inline: .3rem !important; }
+  .nav-long .nav-group { margin-left: 1rem; } .nav-long .nav-group::before { left: -.5rem; }
   .site-nav .dropdown-toggle { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
 }

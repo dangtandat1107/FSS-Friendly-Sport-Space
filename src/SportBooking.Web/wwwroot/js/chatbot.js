@@ -148,7 +148,7 @@
     }
 
     var sos = e.target.closest('.fss-chat-sos');
-    if (sos) run('POST', urls.sos, { bookingId: sos.getAttribute('data-sos') }, '🚨 Báo SOS khẩn cấp');
+    if (sos) run('POST', urls.sos, { bookingId: sos.getAttribute('data-sos') }, 'Báo SOS khẩn cấp');
   });
 
   // ===== Vòng phản hồi sau buổi chơi (khối .fss-fb trong Views/Bookings/My) =====
@@ -184,7 +184,7 @@
         warn.className = 'fss-fb-warn';
         warn.textContent = 'Nếu còn đau, hãy hỏi nhân viên sân. Bạn muốn báo sự cố y tế không?';
         var inc = document.createElement('button');
-        inc.type = 'button'; inc.className = 'btn btn-sm btn-outline-danger fss-fb-incident'; inc.textContent = '🚑 Báo sự cố y tế';
+        inc.type = 'button'; inc.className = 'btn btn-sm btn-outline-danger fss-fb-incident'; inc.textContent = 'Báo sự cố y tế'; inc.prepend(window.fssIcon('alert', 15, 'me-1'));
         inc.setAttribute('data-booking', box.getAttribute('data-booking'));
         result.appendChild(warn); result.appendChild(inc);
       }

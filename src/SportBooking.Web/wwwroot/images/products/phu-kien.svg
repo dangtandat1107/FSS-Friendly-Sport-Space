@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Tự vẽ cho FSS, không dùng nhãn hiệu. Nền trong suốt, màu nền do CSS (.product-thumb, .drink-img) đặt theo giao diện sáng/tối -->
+<ellipse cx="25" cy="22" rx="13" ry="16" transform="rotate(-28 25 22)" fill="#e7f1ec" stroke="#12804f" stroke-width="3"/><path d="M15 15l19 13M13 22l17 12M20 10l15 11M22 36 29 8M15 31 23 7M29 33l6-19" stroke="#7fb79c" stroke-width="1.200"/><path d="m33 36 6 10" stroke="#12804f" stroke-width="4"/><path d="m39 46 7 12" stroke="#d99a1c" stroke-width="7" stroke-linecap="round"/><path d="M47 13l7 3-5 13h-7z" fill="#fff" stroke="#94a3b8" stroke-width="1.500"/><path d="M41.500 29h8a4 4 0 0 1-8 0z" fill="#e2574c"/>
+</svg>

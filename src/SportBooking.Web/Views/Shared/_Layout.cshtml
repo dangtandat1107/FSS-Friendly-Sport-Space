@@ -31,6 +31,7 @@
 <body>
 <a class="pro-skip" href="#noi-dung">Bỏ qua menu, tới nội dung chính</a>
 <div id="pro-loading" class="pro-loading" aria-hidden="true"></div>
+@{ var inMine = (ViewContext.RouteData.Values["controller"] as string) is "Favorites" or "Events"; }
 <nav class="navbar navbar-expand-lg site-nav">
   <div class="container">
     <a class="navbar-brand" asp-controller="Home" asp-action="Index">
@@ -40,33 +41,46 @@
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Mở menu"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav me-auto ms-lg-3">
-        <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Index">Tìm sân</a></li>
-        <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Calendar">Lịch trống</a></li>
-        @if (User.IsInRole("Customer")) { <li class="nav-item"><a class="nav-link" asp-controller="Bookings" asp-action="My">Lịch của tôi</a></li> }
-        @if (User.IsInRole("Customer")) { <li class="nav-item"><button type="button" id="quiz-open" class="nav-link btn btn-link" aria-haspopup="dialog">Thử tài</button></li> }
-        @if (User.IsInRole("Customer")) { <li class="nav-item"><a class="nav-link" asp-controller="Favorites" asp-action="Index">Yêu thích</a></li> }
-        @if (User.IsInRole("Owner")) { <li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Mine">Sự kiện của tôi</a></li> }
-        else { <li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Index">Sự kiện</a></li> }
+      @* Nhóm 1 "Tra cứu" và nhóm 2 "Của tôi" cách nhau bằng vạch mờ (.nav-group). Điện thoại: Thử tài, Yêu thích, Sự kiện của khách gom vào mục "Của tôi" bấm để mở *@
+      <ul class="navbar-nav me-auto ms-lg-3 @(User.IsInRole("Owner") || User.IsInRole("Admin") ? "nav-long" : "")">
+        <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Index"><partial name="_Icon" model='new IconVm("search", 17)' /><span data-t="Tìm sân">Tìm sân</span></a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Calendar"><partial name="_Icon" model='new IconVm("calendar", 17)' /><span data-t="Lịch trống">Lịch trống</span></a></li>
+        @if (User.IsInRole("Customer"))
+        {
+          <li class="nav-item nav-group"><a class="nav-link" asp-controller="Bookings" asp-action="My"><partial name="_Icon" model='new IconVm("ticket", 17)' /><span data-t="Lịch của tôi">Lịch của tôi</span></a></li>
+          <li class="nav-item nav-mine">
+            <button type="button" class="nav-link nav-mine-toggle" data-bs-toggle="collapse" data-bs-target="#nav-mine" aria-expanded="@(inMine ? "true" : "false")" aria-controls="nav-mine"><partial name="_Icon" model='new IconVm("heart", 17)' /><span>Của tôi</span></button>
+            <ul id="nav-mine" class="nav-mine-list collapse @(inMine ? "show" : "")">
+              <li class="nav-item"><button type="button" id="quiz-open" class="nav-link" aria-haspopup="dialog"><partial name="_Icon" model='new IconVm("star", 17)' /><span data-t="Thử tài">Thử tài</span></button></li>
+              <li class="nav-item"><a class="nav-link" asp-controller="Favorites" asp-action="Index"><partial name="_Icon" model='new IconVm("heart", 17)' /><span data-t="Yêu thích">Yêu thích</span></a></li>
+              <li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Index"><partial name="_Icon" model='new IconVm("flame", 17)' /><span data-t="Sự kiện">Sự kiện</span></a></li>
+            </ul>
+          </li>
+        }
+        else if (User.IsInRole("Owner"))
+        {
+          <li class="nav-item nav-group"><a class="nav-link" asp-controller="Events" asp-action="Mine"><partial name="_Icon" model='new IconVm("flame", 17)' /><span data-t="Sự kiện của tôi">Sự kiện của tôi</span></a></li>
+        }
+        else
+        {
+          <li class="nav-item nav-group"><a class="nav-link" asp-controller="Events" asp-action="Index"><partial name="_Icon" model='new IconVm("flame", 17)' /><span data-t="Sự kiện">Sự kiện</span></a></li>
+        }
         @if (User.IsInRole("Owner") || User.IsInRole("Admin"))
         {
-          <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Manage">Quản lý sân</a></li>
-          <li class="nav-item"><a class="nav-link" asp-controller="Bookings" asp-action="Manage">Quản lý đặt sân</a></li>
-          <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Đồ uống</a></li>
+          <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Manage"><partial name="_Icon" model='new IconVm("map-pin", 17)' /><span data-t="Quản lý sân">Quản lý sân</span></a></li>
+          <li class="nav-item"><a class="nav-link" asp-controller="Bookings" asp-action="Manage"><partial name="_Icon" model='new IconVm("ticket", 17)' /><span data-t="Quản lý đặt sân">Quản lý đặt sân</span></a></li>
+          <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index"><partial name="_Icon" model='new IconVm("cup", 17)' /><span data-t="Đồ uống">Đồ uống</span></a></li>
         }
         @if (User.IsInRole("Staff") && !User.IsInRole("Owner") && !User.IsInRole("Admin"))
         {
-          <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Manage">Sân &amp; đánh giá</a></li>
+          <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Manage"><partial name="_Icon" model='new IconVm("star", 17)' /><span data-t="Sân &amp; đánh giá">Sân &amp; đánh giá</span></a></li>
         }
         @if (User.IsInRole("Owner") || User.IsInRole("Admin") || User.IsInRole("Staff"))
         {
-          <li class="nav-item"><a class="nav-link" asp-controller="DrinkOrders" asp-action="Index">Đơn nước</a></li>
+          <li class="nav-item"><a class="nav-link" asp-controller="DrinkOrders" asp-action="Index"><partial name="_Icon" model='new IconVm("check", 17)' /><span data-t="Đơn nước">Đơn nước</span></a></li>
+          <li class="nav-item"><a class="nav-link" asp-controller="Incidents" asp-action="Manage"><partial name="_Icon" model='new IconVm("alert", 17)' /><span data-t="Sự cố">Sự cố</span></a></li>
         }
-        @if (User.IsInRole("Owner") || User.IsInRole("Admin") || User.IsInRole("Staff"))
-        {
-          <li class="nav-item"><a class="nav-link" asp-controller="Incidents" asp-action="Manage">Sự cố</a></li>
-        }
-        @if (User.IsInRole("Admin")) { <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Admin</a></li> }
+        @if (User.IsInRole("Admin")) { <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index"><partial name="_Icon" model='new IconVm("chart", 17)' /><span data-t="Admin">Admin</span></a></li> }
       </ul>
       <div class="d-flex align-items-center gap-2">
         @if (User.Identity?.IsAuthenticated == true)
@@ -77,7 +91,7 @@
                data-read-url="@Url.Action("Read", "Notifications", new { id = 0 })" data-readall-url="@Url.Action("ReadAll", "Notifications")">
             @Html.AntiForgeryToken()
             <button type="button" id="notif-bell" class="bell" aria-expanded="false" aria-controls="notif-dropdown" aria-label="Thông báo" title="Thông báo">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+              <partial name="_Icon" model='new IconVm("bell", 26)' />
               <span class="notif-badge" hidden>0</span>
             </button>
             <div id="notif-dropdown" class="notif-dropdown" hidden>
@@ -182,7 +196,7 @@
          data-comeback-url="@Url.Action("Comeback", "Chatbot")"
          data-nudge-url="@(User.IsInRole("Customer") ? Url.Action("Nudge", "Chatbot") : null)">
   <header class="fss-chat-header">
-    <span>🤖 Trợ lý FSS</span>
+    <span><partial name="_Icon" model='new IconVm("message", 18, "me-1")' />Trợ lý FSS</span>
     <button type="button" id="fss-chat-close" class="fss-chat-close" aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>
   </header>
   <div class="fss-chat-disclaimer">Bạn đang trò chuyện với trợ lý AI. Thông tin có thể chưa chính xác, hãy kiểm tra trước khi quyết định.</div>

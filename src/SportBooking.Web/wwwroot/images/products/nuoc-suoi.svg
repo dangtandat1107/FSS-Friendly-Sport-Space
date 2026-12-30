@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Tự vẽ cho FSS, không dùng nhãn hiệu. Nền trong suốt, màu nền do CSS (.product-thumb, .drink-img) đặt theo giao diện sáng/tối -->
+<path d="M26 6h12v7H26z" fill="#2563eb"/><path d="M27 13h10v4l6 7v31a4 4 0 0 1-4 4H25a4 4 0 0 1-4-4V24l6-7z" fill="#bfe3fb" stroke="#3b82c4" stroke-width="2"/><path d="M21 31h22v14H21z" fill="#2f8fdd"/><path d="M32 33.500c2 2.700 3.200 4.200 3.200 5.900a3.200 3.200 0 0 1-6.400 0c0-1.700 1.200-3.200 3.200-5.900z" fill="#fff"/>
+</svg>

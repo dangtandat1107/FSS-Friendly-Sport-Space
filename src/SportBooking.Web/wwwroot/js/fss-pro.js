@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   var html = document.documentElement;
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // người dùng bật "giảm chuyển động" trong hệ điều hành
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------- Thanh menu: đổ bóng khi cuộn, tô đậm mục đang mở, nút lên đầu trang ---------- */
@@ -15,7 +14,7 @@
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
-  top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   var path = location.pathname.toLowerCase().replace(/\/index$/, '');
   $$('.site-nav .navbar-nav a.nav-link').forEach(function (a) {
@@ -36,7 +35,7 @@
   /* ---------- Đếm số ---------- */
   function countUp(el) {
     var target = parseInt(el.textContent.replace(/\D/g, ''), 10);
-    if (calm || !(target > 0)) return;
+    if (!(target > 0)) return;
     var final = el.textContent, t0 = null;
     requestAnimationFrame(function step(t) {
       if (t0 === null) t0 = t;
@@ -77,7 +76,25 @@
   if (hero) {
     var slides = $$('.pro-slide', hero), dots = $$('.pro-dot', hero), word = document.getElementById('pro-word');
     var anim = document.getElementById('pro-anim'), pause = document.getElementById('pro-pause');
-    var cur = 0, timer = null, paused = calm;
+    var cur = 0, timer = null, paused = false;
+
+    // Nhúng thẳng SVG vào trang (thay cho thẻ img) để hoạt cảnh chạy trên mọi trình duyệt và nút tạm dừng dừng được nó.
+    // Shadow DOM giữ CSS trong SVG không lẫn ra ngoài. Không tải được thì ảnh <img> ban đầu vẫn còn.
+    var stage = null, cache = {};
+    var play = function (url) {
+      anim.dataset.url = url;
+      (cache[url] = cache[url] || fetch(url).then(function (r) { if (!r.ok) throw 0; return r.text(); })).then(function (svg) {
+        if (anim.dataset.url !== url) return;                           // đã chuyển sang môn khác trong lúc tải
+        if (!stage) {
+          var box = document.createElement('div');
+          box.className = 'pro-anim'; box.id = 'pro-anim'; box.setAttribute('aria-hidden', 'true'); box.dataset.url = url;
+          stage = box.attachShadow({ mode: 'open' });
+          anim.replaceWith(box); anim = box;
+        }
+        stage.innerHTML = '<style>:host{overflow:hidden}svg{display:block;width:100%;height:auto}:host(.paused) *{animation-play-state:paused!important}</style>' + svg;
+        anim.classList.toggle('paused', paused);
+      }).catch(function () { delete cache[url]; if (!stage) anim.src = url; });
+    };
 
     var show = function (i) {
       var s = slides[i];
@@ -89,7 +106,7 @@
       });
       word.textContent = dots[i].dataset.word;
       word.classList.remove('swap'); void word.offsetWidth; word.classList.add('swap');
-      anim.src = dots[i].dataset.anim;
+      play(dots[i].dataset.anim);
       cur = i;
       var next = slides[(i + 1) % slides.length];                       // tải trước ảnh kế tiếp để không bị nháy
       if (!next.style.backgroundImage) { var pre = new Image(); pre.onload = function () { next.style.backgroundImage = "url('" + next.dataset.bg + "')"; }; pre.src = next.dataset.bg; }
@@ -97,6 +114,7 @@
     var run = function () {
       clearInterval(timer);
       if (!paused) timer = setInterval(function () { if (!document.hidden) show((cur + 1) % slides.length); }, 6000);
+      hero.classList.toggle('paused', paused); anim.classList.toggle('paused', paused);
       pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
       var label = paused ? 'Tiếp tục chuyển ảnh' : 'Dừng chuyển ảnh';
       pause.setAttribute('aria-label', label); pause.title = label;
@@ -104,7 +122,7 @@
     };
     dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); run(); }); });
     pause.addEventListener('click', function () { paused = !paused; run(); });
-    window.addEventListener('load', function () { run(); });
+    window.addEventListener('load', function () { play(dots[0].dataset.anim); run(); });
   }
 
   /* ---------- Tìm sân: sắp xếp tại chỗ ---------- */

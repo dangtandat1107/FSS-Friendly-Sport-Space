@@ -628,4 +628,17 @@ body:has(.auth-card) main > .alert { width: 100%; max-width: 420px; }
 .site-nav .navbar-toggler { position: relative; }
 .site-nav.has-unread .navbar-toggler::after { content: ""; position: absolute; top: -5px; right: -5px; width: 13px; height: 13px; border-radius: 50%; background: var(--bs-danger); box-shadow: 0 0 0 2px var(--surface, var(--bs-body-bg)); }
 @media (max-width: 991.98px) { .notif { position: static; } .notif-dropdown { left: 12px; right: 12px; width: auto; max-width: none; } }
-@media (prefers-reduced-motion: reduce) { .bell.shake svg, .bell.shake .notif-badge, .notif-dropdown, .notif-skel { animation: none; } }
+
+/* ===== Icon SVG (partial _Icon, hàm fssIcon) ===== Nét vẽ dùng currentColor nên tự theo màu chữ, không cần rule riêng cho giao diện tối */
+.ico { flex: none; vertical-align: -.18em; }
+.notif-ico { color: color-mix(in srgb, var(--notif) 62%, var(--ink)); }
+.fss-toast .ico { color: var(--accent-text, var(--brand)); }
+.fss-quick .ico, .fss-feature-ico .ico { color: var(--accent-text, var(--brand)); display: block; }
+.fss-feature-ico.pro-flame .ico { color: var(--bs-orange); }
+.streak-flame .ico { color: var(--bs-orange); display: block; }
+.streak-flame.warn .ico { color: var(--bs-danger); }
+
+/* Ảnh sản phẩm: SVG nền trong suốt, nền ô lấy theo biến màu */
+.product-thumb, .drink-img { background: color-mix(in srgb, var(--brand) 12%, var(--surface, var(--bs-body-bg))); }
+.product-thumb[src$=".svg"], .drink-img img[src$=".svg"] { object-fit: contain; padding: 4px; }
+.product-thumb-icon[hidden] { display: none; }

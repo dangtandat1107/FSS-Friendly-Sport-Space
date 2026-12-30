@@ -12,9 +12,9 @@
 </div>
 
 <ul class="nav nav-tabs mb-3">
-  <li class="nav-item"><a class="nav-link @(Model.Tab == "sos" ? "active" : "")" asp-action="Manage" asp-route-tab="sos" asp-route-all="@Model.ShowAll">🚨 Sự cố khẩn cấp @if (Model.OpenSos > 0) { <span class="badge bg-danger">@Model.OpenSos</span> }</a></li>
-  <li class="nav-item"><a class="nav-link @(Model.Tab == "feedback" ? "active" : "")" asp-action="Manage" asp-route-tab="feedback" asp-route-all="@Model.ShowAll">📝 Phản hồi cần xử lý @if (Model.OpenFeedback > 0) { <span class="badge bg-warning text-dark">@Model.OpenFeedback</span> }</a></li>
-  <li class="nav-item"><a class="nav-link @(Model.Tab == "escalated" ? "active" : "")" asp-action="Manage" asp-route-tab="escalated">⚠️ Đã leo thang @if (Model.EscalatedCount > 0) { <span class="badge bg-danger">@Model.EscalatedCount</span> }</a></li>
+  <li class="nav-item"><a class="nav-link @(Model.Tab == "sos" ? "active" : "")" asp-action="Manage" asp-route-tab="sos" asp-route-all="@Model.ShowAll"><partial name="_Icon" model='new IconVm("alert", 17, "me-1")' />Sự cố khẩn cấp @if (Model.OpenSos > 0) { <span class="badge bg-danger">@Model.OpenSos</span> }</a></li>
+  <li class="nav-item"><a class="nav-link @(Model.Tab == "feedback" ? "active" : "")" asp-action="Manage" asp-route-tab="feedback" asp-route-all="@Model.ShowAll"><partial name="_Icon" model='new IconVm("message", 17, "me-1")' />Phản hồi cần xử lý @if (Model.OpenFeedback > 0) { <span class="badge bg-warning text-dark">@Model.OpenFeedback</span> }</a></li>
+  <li class="nav-item"><a class="nav-link @(Model.Tab == "escalated" ? "active" : "")" asp-action="Manage" asp-route-tab="escalated"><partial name="_Icon" model='new IconVm("flame", 17, "me-1")' />Đã leo thang @if (Model.EscalatedCount > 0) { <span class="badge bg-danger">@Model.EscalatedCount</span> }</a></li>
 </ul>
 
 @if (Model.Items.Count == 0)

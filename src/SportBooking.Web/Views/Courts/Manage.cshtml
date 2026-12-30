@@ -43,7 +43,7 @@
         <span class="badge @(c.Status == CourtStatus.Closed ? "bg-secondary" : c.Status == CourtStatus.Active ? "bg-success" : "bg-warning text-dark")">@c.Status.DisplayName()</span>
         @if (openFacility.TryGetValue(c.Id, out var nOpen))
         {
-          <a class="badge bg-danger text-decoration-none d-inline-block mt-1" asp-controller="Incidents" asp-action="Manage" title="Sự cố cơ sở vật chất chưa xử lý xong">⚠️ @nOpen sự cố cơ sở vật chất</a>
+          <a class="badge bg-danger text-decoration-none d-inline-block mt-1" asp-controller="Incidents" asp-action="Manage" title="Sự cố cơ sở vật chất chưa xử lý xong"><partial name="_Icon" model='new IconVm("alert", 13, "me-1")' />@nOpen sự cố cơ sở vật chất</a>
         }
       </td>
       <td class="text-end">
@@ -62,7 +62,7 @@
         }
         else
         {
-          <a class="btn btn-sm btn-outline-success" asp-action="Reviews" asp-route-id="@c.Id">📝 Xem đánh giá</a>
+          <a class="btn btn-sm btn-outline-success" asp-action="Reviews" asp-route-id="@c.Id"><partial name="_Icon" model='new IconVm("message", 15, "me-1")' />Xem đánh giá</a>
         }
       </td>
     </tr>

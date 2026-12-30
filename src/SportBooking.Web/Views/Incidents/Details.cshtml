@@ -27,12 +27,12 @@
 }
 <div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
   <div>
-    <h3 class="mb-1">@Model.Code @(Model.IsRealTime ? "🚨 SOS" : "📝 Phản hồi")</h3>
+    <h3 class="mb-1">@Model.Code <partial name="_Icon" model='new IconVm(Model.IsRealTime ? "alert" : "message", 22, "me-1")' />@(Model.IsRealTime ? "SOS" : "Phản hồi")</h3>
     <div>@await Html.PartialAsync("_IncidentBadges", Model)</div>
   </div>
   @if (Model.IsRealTime && Model.Category == IncidentCategory.Medical && Model.IsOpen)
   {
-    <a class="btn btn-danger" href="tel:115">📞 Gọi 115 (cấp cứu)</a>
+    <a class="btn btn-danger" href="tel:115"><partial name="_Icon" model='new IconVm("phone", 18, "me-1")' />Gọi 115 (cấp cứu)</a>
   }
 </div>
 

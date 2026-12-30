@@ -101,6 +101,7 @@ public class BookingService : IBookingService
 
             _log.LogInformation("Booking {Id} created: court {Court} {Start:u} x{Slots} slot ({Dur} phút)", booking.Id, courtId, start, slots, dur);
             await _notifications.CreateAsync(court.OwnerId, NotificationType.BookingCreated, "Lịch đặt mới", $"{court.Name}, {start:HH:mm} - {end:HH:mm} ngày {start:dd/MM/yyyy}. Mã {booking.Code}, đang chờ thanh toán.", "/Bookings/Manage");
+            await _notifications.CreateAsync(customerId, NotificationType.Reminder, "Đã giữ chỗ", $"Lịch {start:HH:mm}–{end:HH:mm} ngày {start:dd/MM/yyyy}, {court.Name} đã được giữ, bạn có {IBookingService.PaymentTimeoutMinutes} phút để thanh toán.", $"/Payments/Pay?bookingId={booking.Id}");
             return new(true, null, booking);
         }
         catch (Exception ex) when (ex is DbUpdateException or SqlException

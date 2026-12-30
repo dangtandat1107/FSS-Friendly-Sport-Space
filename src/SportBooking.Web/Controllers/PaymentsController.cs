@@ -82,15 +82,16 @@ public class PaymentsController : Controller
         if (!r.Success) { TempData["Err"] = r.Error; return RedirectToAction("My", "Bookings"); }
 
         await _notifications.CreateManyAsync(_db.Payments.Where(p => p.Id == paymentId).Select(p => new NotificationTarget { UserId = p.Booking!.Court!.OwnerId, Name = p.Booking!.Court!.Name }), NotificationType.PaymentConfirmed, "Thanh toán xác nhận", court => $"{court}: đã nhận {r.Payment!.Amount.ToVnd()} đ cho lịch {r.Payment.Booking!.Code}.", "/Bookings/Manage?status=confirmed");
+        await _notifications.CreateManyAsync(_db.Payments.Where(p => p.Id == paymentId).Select(p => new NotificationTarget { UserId = p.Booking!.CustomerId, Name = p.Booking!.Court!.Name }), NotificationType.PaymentConfirmed, "Thanh toán xác nhận, lịch đã được giữ", court => $"{court}, {r.Payment!.Booking!.StartTime:HH:mm}–{r.Payment.Booking.EndTime:HH:mm} ngày {r.Payment.Booking.StartTime:dd/MM/yyyy}. Mã {r.Payment.Booking.Code}, số tiền {r.Payment.Amount.ToVnd()} đ.", "/Bookings/My");
 
         // Ghép thông báo: thành công + quà tặng (nếu có) + chuỗi tập luyện (nếu có)
         var booking = r.Payment!.Booking!;
-        var toast = "✅ Thanh toán thành công!";
+        var toast = "Thanh toán thành công!";
         var gifts = booking.Items.Where(i => i.IsFreeGift).ToList();
         if (gifts.Count > 0)
-            toast += " 🎉 Bạn được tặng " + string.Join(", ", gifts.Select(g => $"{g.Quantity} x {g.ProductName}")) + ".";
+            toast += " Bạn được tặng " + string.Join(", ", gifts.Select(g => $"{g.Quantity} x {g.ProductName}")) + ".";
         if (r.Stats is { CurrentStreak: > 0 } stats)
-            toast += $" 🔥 Chuỗi tập luyện: {stats.CurrentStreak} ngày!";
+            toast += $" Chuỗi tập luyện: {stats.CurrentStreak} ngày!";
         TempData["Toast"] = toast;
         // Về trang chi tiết (không về "Lịch của tôi") vì My() có thể ghi đè TempData["Toast"] bằng toast huy hiệu mới
         return RedirectToAction("Detail", "Bookings", new { id = booking.Id });
@@ -103,6 +104,7 @@ public class PaymentsController : Controller
     {
         var r = await _svc.ConfirmAsync(UserId, User.IsInRole("Admin"), paymentId);
         if (r.Success) await _notifications.CreateManyAsync(_db.Payments.Where(p => p.Id == paymentId).Select(p => new NotificationTarget { UserId = p.Booking!.Court!.OwnerId, Name = p.Booking!.Court!.Name }), NotificationType.PaymentConfirmed, "Thanh toán xác nhận", court => $"{court}: đã nhận {r.Payment!.Amount.ToVnd()} đ cho lịch {r.Payment.Booking!.Code}.", "/Bookings/Manage?status=confirmed");
+        if (r.Success) await _notifications.CreateManyAsync(_db.Payments.Where(p => p.Id == paymentId).Select(p => new NotificationTarget { UserId = p.Booking!.CustomerId, Name = p.Booking!.Court!.Name }), NotificationType.PaymentConfirmed, "Thanh toán xác nhận, lịch đã được giữ", court => $"{court}, {r.Payment!.Booking!.StartTime:HH:mm}–{r.Payment.Booking.EndTime:HH:mm} ngày {r.Payment.Booking.StartTime:dd/MM/yyyy}. Mã {r.Payment.Booking.Code}, số tiền {r.Payment.Amount.ToVnd()} đ.", "/Bookings/My");
         if (r.Success) TempData["Msg"] = "Đã xác nhận nhận tiền. Lịch đặt đã được xác nhận.";
         else TempData["Err"] = r.Error;
         return RedirectToAction("Manage", "Bookings");

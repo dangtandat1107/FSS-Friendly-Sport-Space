@@ -4,7 +4,7 @@
   <h3 class="mb-0">Lịch đặt của tôi
     @if (ViewData["Streak"] is StreakSummary streak && streak.Stats.CurrentStreak > 0)
     {
-      <a class="badge bg-warning text-dark text-decoration-none ms-2 align-middle fs-6" asp-controller="Profile" asp-action="Index" title="Xem chuỗi tập luyện và huy hiệu">🔥 Chuỗi @streak.Stats.CurrentStreak ngày</a>
+      <a class="badge bg-warning text-dark text-decoration-none ms-2 align-middle fs-6" asp-controller="Profile" asp-action="Index" title="Xem chuỗi tập luyện và huy hiệu"><partial name="_Icon" model='new IconVm("flame", 16, "me-1")' />Chuỗi @streak.Stats.CurrentStreak ngày</a>
     }
   </h3>
   <a class="btn btn-sm btn-outline-secondary" asp-controller="Incidents" asp-action="My">Báo cáo sự cố của tôi</a>
@@ -28,7 +28,7 @@
   var awaiting = b.Payments.FirstOrDefault(p => p.Status == PaymentStatus.AwaitingConfirmation);
   <tr>
     <td>@b.Court?.Name<div class="small text-muted">@b.Code</div>
-      @if (b.DrinkStatus != DrinkOrderStatus.None) { <div class="small mt-1">🥤 Đơn nước <partial name="_DrinkStatusBadge" model="b.DrinkStatus" /></div> }
+      @if (b.DrinkStatus != DrinkOrderStatus.None) { <div class="small mt-1"><partial name="_Icon" model='new IconVm("cup", 15, "me-1")' />Đơn nước <partial name="_DrinkStatusBadge" model="b.DrinkStatus" /></div> }
     </td>
     <td>@b.StartTime.ToString("dd/MM/yyyy HH:mm") - @b.EndTime.ToString("HH:mm")</td>
     <td>@b.GrandTotal.ToVnd()@if (b.DrinksTotal > 0) { <div class="small text-muted">gồm nước @b.DrinksTotal.ToVnd()</div> }</td>
@@ -63,7 +63,7 @@
       {
         if (b.Review != null)
         {
-          <span class="small text-muted">Bạn đã đánh giá @(b.Review.Rating)⭐</span>
+          <span class="small text-muted">Bạn đã đánh giá @(b.Review.Rating)★</span>
         }
         else
         {
@@ -73,7 +73,7 @@
       @if (b.Status == BookingStatus.Confirmed && b.StartTime <= DateTime.Now && DateTime.Now <= b.EndTime.AddHours(IncidentPolicy.FeedbackWindowHours))
       {
         var inGame = DateTime.Now < b.EndTime;
-        <a class="btn btn-sm @(inGame ? "btn-danger" : "btn-outline-danger")" asp-controller="Incidents" asp-action="Report" asp-route-bookingId="@b.Id">@(inGame ? "🚨 Báo sự cố" : "Báo sự cố")</a>
+        <a class="btn btn-sm @(inGame ? "btn-danger" : "btn-outline-danger")" asp-controller="Incidents" asp-action="Report" asp-route-bookingId="@b.Id">@if (inGame) { <partial name="_Icon" model='new IconVm("alert", 15, "me-1")' /> }Báo sự cố</a>
       }
       @if (b.Status != BookingStatus.Cancelled && (awaiting != null || !b.IsExpired) && b.StartTime > DateTime.Now)
       {

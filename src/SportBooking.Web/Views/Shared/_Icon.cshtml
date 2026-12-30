@@ -1,0 +1,4 @@
+@model IconVm
+@* Icon nét đơn sắc từ wwwroot/images/icons. Icon dùng currentColor nên luôn theo màu chữ xung quanh, giao diện tối cũng vậy.
+   Cách dùng: <partial name="_Icon" model='new IconVm("bell", 20, "me-1")' />. Bản JavaScript tương đương là window.fssIcon trong site.js *@
+<svg class="ico @Model.Class" width="@Model.Size" height="@Model.Size" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/icons/@(Model.Name).svg#i"></use></svg>

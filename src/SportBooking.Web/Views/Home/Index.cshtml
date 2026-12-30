@@ -57,7 +57,7 @@
       }
       @if (Model.Streak is int streak)
       {
-        <div class="hero-glass-stat">🔥 Chuỗi của bạn: <strong>@streak</strong> ngày</div>
+        <div class="hero-glass-stat"><partial name="_Icon" model='new IconVm("flame", 20, "me-1")' />Chuỗi của bạn: <strong>@streak</strong> ngày</div>
       }
       <button type="button" class="btn pro-ghost js-open-chat"><i class="bi bi-chat-dots" aria-hidden="true"></i> Chưa biết chơi môn gì? Hỏi trợ lý AI</button>
     </aside>
@@ -145,16 +145,16 @@
     <li><div class="pro-step-ico"><i class="bi bi-patch-check" aria-hidden="true"></i></div><h5>Nhận xác nhận</h5><p class="text-muted">Xác nhận tự động khi chuyển khoản. Bạn xem lịch trong mục Lịch của tôi.</p></li>
   </ol>
   <div class="fss-quick" aria-label="Thông tin nhanh về đặt sân">
-    <div class="panel-card"><span aria-hidden="true">⏱️</span>Giữ chỗ @IBookingService.PaymentTimeoutMinutes phút để thanh toán</div>
-    <div class="panel-card"><span aria-hidden="true">📱</span>Chuyển khoản bằng mã VietQR</div>
-    <div class="panel-card"><span aria-hidden="true">🚑</span>SOS y tế: hạn tiếp nhận 5 phút</div>
-    <div class="panel-card"><span aria-hidden="true">🔥</span>Chuỗi từ 7 ngày được tặng nước</div>
+    <div class="panel-card"><span aria-hidden="true"><partial name="_Icon" model='new IconVm("clock", 24)' /></span>Giữ chỗ @IBookingService.PaymentTimeoutMinutes phút để thanh toán</div>
+    <div class="panel-card"><span aria-hidden="true"><partial name="_Icon" model='new IconVm("card", 24)' /></span>Chuyển khoản bằng mã VietQR</div>
+    <div class="panel-card"><span aria-hidden="true"><partial name="_Icon" model='new IconVm("alert", 24)' /></span>SOS y tế: hạn tiếp nhận 5 phút</div>
+    <div class="panel-card"><span aria-hidden="true"><partial name="_Icon" model='new IconVm("flame", 24)' /></span>Chuỗi từ 7 ngày được tặng nước</div>
   </div>
 </section>
 
 <section class="fss-feature-banner pro-sec" aria-label="Điểm khác biệt của FSS">
   <div class="fss-feature fss-feature-streak" data-rv>
-    <div class="fss-feature-ico pro-flame" aria-hidden="true">🔥</div>
+    <div class="fss-feature-ico pro-flame" aria-hidden="true"><partial name="_Icon" model='new IconVm("flame", 28)' /></div>
     <div>
       <h3>Đặt sân giữ chuỗi Streak, nhận nước miễn phí</h3>
       <p class="text-muted">Duy trì chuỗi tập luyện để nhận nước suối miễn phí mỗi lần đặt sân.</p>
@@ -162,7 +162,7 @@
     </div>
   </div>
   <div class="fss-feature fss-feature-ai" data-rv>
-    <div class="fss-feature-ico pro-robot" aria-hidden="true">🤖</div>
+    <div class="fss-feature-ico pro-robot" aria-hidden="true"><partial name="_Icon" model='new IconVm("message", 26)' /></div>
     <div>
       <h3>Trợ lý AI gợi ý môn cho người mới</h3>
       <p class="text-muted">Trả lời vài câu hỏi nhanh, trợ lý gợi ý môn hợp với bạn kèm link đặt sân.</p>

@@ -29,7 +29,7 @@
       @foreach (var n in day)
       {
         <a class="notif-item js-notif @n.Css @(n.IsRead ? "" : "unread")" data-id="@n.Id" data-stay="@(n.LinkUrl == null ? "1" : null)" href="@(n.LinkUrl ?? Url.Action("Inbox"))">
-          <span class="notif-ico" aria-hidden="true">@n.Emoji</span>
+          <span class="notif-ico" aria-hidden="true"><partial name="_Icon" model='new IconVm(n.Icon, 20)' /></span>
           <span class="notif-body">
             <span class="notif-title">@n.Title</span>
             <span class="notif-msg">@n.Message</span>

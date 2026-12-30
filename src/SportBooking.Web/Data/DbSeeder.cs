@@ -157,43 +157,57 @@ public static class DbSeeder
     }
 
     // Một dòng trong menu đồ uống mẫu. OldName là tên cũ của cùng sản phẩm (đã seed ở phiên bản trước) để đổi tên thay vì tạo trùng
-    private record SampleProduct(string Name, string Desc, ProductCategory Cat, decimal Price, int Stock, string Image, string? OldName = null);
+    private record SampleProduct(string Name, string Desc, ProductCategory Cat, decimal Price, int Stock, string? OldName = null);
 
-    private const string ImgDir = "/images/products/";   // ảnh mẫu nằm trong wwwroot/images/products (tải về theo danh sách trong hướng dẫn)
+    // Ảnh minh họa theo nhóm, có sẵn trong wwwroot/images/products
+    private static string GroupImage(ProductCategory c) => "/images/products/" + c switch
+    {
+        ProductCategory.Water => "nuoc-suoi.svg",
+        ProductCategory.Electrolyte => "nuoc-dien-giai.svg",
+        ProductCategory.EnergyTea => "tang-luc-tra.svg",
+        ProductCategory.SoftDrink => "nuoc-ngot.svg",
+        ProductCategory.Snack => "an-nhe.svg",
+        ProductCategory.Towel => "khan-lanh.svg",
+        _ => "phu-kien.svg"
+    };
+
+    // Phiên bản trước gán đường dẫn ảnh .jpg nhưng file ảnh không có trong repo, nên trang Đồ uống hiện ảnh vỡ
+    private static bool NeedsGroupImage(string? url) =>
+        string.IsNullOrEmpty(url) || (url.StartsWith("/images/products/") && url.EndsWith(".jpg"));
 
     private static readonly SampleProduct[] DrinkMenu =
     {
         // Nước suối
-        new("Nước suối Aquafina 500ml",     "Mát lạnh, uống liền giữa set",        ProductCategory.Water,       8000m, 100, ImgDir + "nuoc-suoi-aquafina-500.jpg"),
-        new("Nước suối La Vie 500ml",       "Chai nhỏ gọn, bỏ túi vợt",            ProductCategory.Water,       8000m, 100, ImgDir + "nuoc-suoi-lavie-500.jpg", "Nước suối Lavie 500ml"),
-        new("Nước suối Aquafina 1,5L",      "Chai lớn dùng chung cả nhóm",         ProductCategory.Water,      15000m,  60, ImgDir + "nuoc-suoi-aquafina-1500.jpg"),
+        new("Nước suối Aquafina 500ml",     "Mát lạnh, uống liền giữa set",        ProductCategory.Water,       8000m, 100),
+        new("Nước suối La Vie 500ml",       "Chai nhỏ gọn, bỏ túi vợt",            ProductCategory.Water,       8000m, 100, "Nước suối Lavie 500ml"),
+        new("Nước suối Aquafina 1,5L",      "Chai lớn dùng chung cả nhóm",         ProductCategory.Water,      15000m,  60),
         // Bù điện giải
-        new("Revive Chanh Muối 500ml",      "Bù muối khoáng chống chuột rút",      ProductCategory.Electrolyte,15000m,  80, ImgDir + "revive-chanh-muoi-500.jpg", "Nước điện giải Revive 500ml"),
-        new("Pocari Sweat 500ml",           "Bù nước, bù khoáng sau trận",         ProductCategory.Electrolyte,18000m,  60, ImgDir + "pocari-sweat-500.jpg"),
-        new("Aquarius 500ml",               "Nhẹ bụng, uống mát giữa hiệp",        ProductCategory.Electrolyte,15000m,  60, ImgDir + "aquarius-500.jpg"),
-        new("Nước dừa tươi đóng chai",      "Ngọt thanh, giải khát tự nhiên",      ProductCategory.Electrolyte,20000m,  40, ImgDir + "nuoc-dua-dong-chai.jpg"),
+        new("Revive Chanh Muối 500ml",      "Bù muối khoáng chống chuột rút",      ProductCategory.Electrolyte,15000m,  80, "Nước điện giải Revive 500ml"),
+        new("Pocari Sweat 500ml",           "Bù nước, bù khoáng sau trận",         ProductCategory.Electrolyte,18000m,  60),
+        new("Aquarius 500ml",               "Nhẹ bụng, uống mát giữa hiệp",        ProductCategory.Electrolyte,15000m,  60),
+        new("Nước dừa tươi đóng chai",      "Ngọt thanh, giải khát tự nhiên",      ProductCategory.Electrolyte,20000m,  40),
         // Tăng lực và trà
-        new("Red Bull lon",                 "Tỉnh táo cho hiệp quyết định",        ProductCategory.EnergyTea,  20000m,  60, ImgDir + "red-bull-lon.jpg"),
-        new("Sting lon",                    "Tăng lực giá mềm cho cả đội",         ProductCategory.EnergyTea,  18000m,  60, ImgDir + "sting-lon.jpg"),
-        new("Warrior lon",                  "Nạp lại năng lượng nhanh",            ProductCategory.EnergyTea,  15000m,  60, ImgDir + "warrior-lon.jpg"),
-        new("Trà xanh Không Độ",            "Trà xanh không đường, đỡ ngán",       ProductCategory.EnergyTea,  10000m,  80, ImgDir + "tra-xanh-khong-do.jpg"),
-        new("Trà Ô Long Tea+ Plus",         "Thanh nhiệt, ít ngọt",                ProductCategory.EnergyTea,  12000m,  80, ImgDir + "tra-o-long-tea-plus.jpg"),
-        new("Trà bí đao",                   "Mát gan, giải nhiệt ngày nóng",       ProductCategory.EnergyTea,  10000m,  80, ImgDir + "tra-bi-dao.jpg"),
+        new("Red Bull lon",                 "Tỉnh táo cho hiệp quyết định",        ProductCategory.EnergyTea,  20000m,  60),
+        new("Sting lon",                    "Tăng lực giá mềm cho cả đội",         ProductCategory.EnergyTea,  18000m,  60),
+        new("Warrior lon",                  "Nạp lại năng lượng nhanh",            ProductCategory.EnergyTea,  15000m,  60),
+        new("Trà xanh Không Độ",            "Trà xanh không đường, đỡ ngán",       ProductCategory.EnergyTea,  10000m,  80),
+        new("Trà Ô Long Tea+ Plus",         "Thanh nhiệt, ít ngọt",                ProductCategory.EnergyTea,  12000m,  80),
+        new("Trà bí đao",                   "Mát gan, giải nhiệt ngày nóng",       ProductCategory.EnergyTea,  10000m,  80),
         // Nước ngọt
-        new("Pepsi lon 330ml",              "Lon 330ml, uống lạnh sảng khoái",     ProductCategory.SoftDrink,  12000m,  80, ImgDir + "pepsi-lon-330.jpg"),
-        new("Coca-Cola lon 330ml",          "Lon 330ml, uống lạnh sảng khoái",     ProductCategory.SoftDrink,  12000m,  80, ImgDir + "coca-cola-lon-330.jpg"),
-        new("7Up lon 330ml",                "Chanh mát, không cafein",             ProductCategory.SoftDrink,  12000m,  80, ImgDir + "7up-lon-330.jpg"),
+        new("Pepsi lon 330ml",              "Lon 330ml, uống lạnh sảng khoái",     ProductCategory.SoftDrink,  12000m,  80),
+        new("Coca-Cola lon 330ml",          "Lon 330ml, uống lạnh sảng khoái",     ProductCategory.SoftDrink,  12000m,  80),
+        new("7Up lon 330ml",                "Chanh mát, không cafein",             ProductCategory.SoftDrink,  12000m,  80),
         // Ăn nhẹ, nạp năng lượng
-        new("Chuối",                        "Chống tụt đường giữa set",            ProductCategory.Snack,       5000m,  60, ImgDir + "chuoi.jpg"),
-        new("Chuối cặp 2 trái",             "Hai trái, tiện chia nhau",            ProductCategory.Snack,       9000m,  40, ImgDir + "chuoi-cap-2-trai.jpg"),
-        new("Thanh năng lượng Play More",   "Gọn trong túi, nạp nhanh",            ProductCategory.Snack,      15000m,  40, ImgDir + "thanh-nang-luong-play-more.jpg"),
-        new("Bánh AFC",                     "Giòn nhẹ, lót dạ trước giờ chơi",     ProductCategory.Snack,      10000m,  50, ImgDir + "banh-afc.jpg"),
-        new("Sữa chua uống",                "Dịu bụng, bổ sung men sau trận",      ProductCategory.Snack,      12000m,  50, ImgDir + "sua-chua-uong.jpg"),
+        new("Chuối",                        "Chống tụt đường giữa set",            ProductCategory.Snack,       5000m,  60),
+        new("Chuối cặp 2 trái",             "Hai trái, tiện chia nhau",            ProductCategory.Snack,       9000m,  40),
+        new("Thanh năng lượng Play More",   "Gọn trong túi, nạp nhanh",            ProductCategory.Snack,      15000m,  40),
+        new("Bánh AFC",                     "Giòn nhẹ, lót dạ trước giờ chơi",     ProductCategory.Snack,      10000m,  50),
+        new("Sữa chua uống",                "Dịu bụng, bổ sung men sau trận",      ProductCategory.Snack,      12000m,  50),
         // Khăn lạnh và phụ kiện
-        new("Khăn lạnh",                    "Lau mồ hôi tức thì",                  ProductCategory.Towel,       5000m, 100, ImgDir + "khan-lanh.jpg"),
-        new("Đá viên ly lớn",               "Ly lớn, mát lạnh cho cả nhóm",        ProductCategory.Accessory,  10000m,  60, ImgDir + "da-vien-ly-lon.jpg"),
-        new("Quấn cán vợt",                 "Quấn mới, cầm chắc tay, không trượt", ProductCategory.Accessory,  25000m,  30, ImgDir + "quan-can-vot.jpg"),
-        new("Ống cầu lông lẻ",              "Mua lẻ, không cần nguyên hộp",        ProductCategory.Accessory,  15000m,  30, ImgDir + "ong-cau-long-le.jpg")
+        new("Khăn lạnh",                    "Lau mồ hôi tức thì",                  ProductCategory.Towel,       5000m, 100),
+        new("Đá viên ly lớn",               "Ly lớn, mát lạnh cho cả nhóm",        ProductCategory.Accessory,  10000m,  60),
+        new("Quấn cán vợt",                 "Quấn mới, cầm chắc tay, không trượt", ProductCategory.Accessory,  25000m,  30),
+        new("Ống cầu lông lẻ",              "Mua lẻ, không cần nguyên hộp",        ProductCategory.Accessory,  15000m,  30)
     };
 
     // Đồ ăn nhẹ và phụ kiện dành riêng cho môn dùng vợt: chỉ seed cho cầu lông, tennis, pickleball
@@ -237,13 +251,13 @@ public static class DbSeeder
                 }
                 if (p == null)
                 {
-                    p = new Product { CourtId = courtId, Name = m.Name, Description = m.Desc, Category = m.Cat, Price = m.Price, Stock = m.Stock, ImageUrl = m.Image };
+                    p = new Product { CourtId = courtId, Name = m.Name, Description = m.Desc, Category = m.Cat, Price = m.Price, Stock = m.Stock, ImageUrl = GroupImage(m.Cat) };
                     db.Products.Add(p);
                     mine.Add(p);   // để vòng lặp sau không tạo trùng
                     continue;
                 }
                 p.Name = m.Name;
-                if (string.IsNullOrEmpty(p.ImageUrl)) p.ImageUrl = m.Image;
+                if (NeedsGroupImage(p.ImageUrl)) p.ImageUrl = GroupImage(m.Cat);
                 if (string.IsNullOrWhiteSpace(p.Description) || LegacyDescs.Contains(p.Description)) p.Description = m.Desc;
             }
         }

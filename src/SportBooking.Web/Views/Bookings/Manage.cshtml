@@ -64,7 +64,7 @@
     <td>@b.Court?.Name</td>
     <td>@b.Customer?.FullName</td>
     <td>@b.StartTime.ToString("dd/MM/yyyy HH:mm") - @b.EndTime.ToString("HH:mm")</td>
-    <td>@b.GrandTotal.ToVnd()@if (b.DrinksTotal > 0 || b.DrinkStatus != DrinkOrderStatus.None) { <div class="small text-muted">🥤 kèm đơn nước @(b.DrinksTotal > 0 ? "(" + b.DrinksTotal.ToVnd() + ")" : "(quà tặng)")</div> }</td>
+    <td>@b.GrandTotal.ToVnd()@if (b.DrinksTotal > 0 || b.DrinkStatus != DrinkOrderStatus.None) { <div class="small text-muted"><partial name="_Icon" model='new IconVm("cup", 14, "me-1")' />kèm đơn nước @(b.DrinksTotal > 0 ? "(" + b.DrinksTotal.ToVnd() + ")" : "(quà tặng)")</div> }</td>
     <td><span class="badge @bookingBadge">@bookingText</span></td>
     <td>
       @if (pay == null) { <span>-</span> }
@@ -89,7 +89,7 @@
           <button class="btn btn-sm btn-outline-danger">Hủy lịch</button>
         </form>
       }
-      <a class="btn btn-sm btn-outline-secondary" asp-controller="Courts" asp-action="Dashboard" asp-route-id="@b.CourtId">📊 Thống kê</a>
+      <a class="btn btn-sm btn-outline-secondary" asp-controller="Courts" asp-action="Dashboard" asp-route-id="@b.CourtId"><partial name="_Icon" model='new IconVm("chart", 15, "me-1")' />Thống kê</a>
     </td>
   </tr>
 }

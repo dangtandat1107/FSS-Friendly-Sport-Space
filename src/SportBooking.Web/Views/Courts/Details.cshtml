@@ -26,7 +26,7 @@
   @* Chỉ người có quyền xem Dashboard của sân này mới thấy nút; khách hàng không thấy *@
   @if (Model.CanViewDashboard)
   {
-    <div class="mb-3"><a class="btn btn-outline-success" asp-action="Dashboard" asp-route-id="@c.Id">📊 Thống kê</a></div>
+    <div class="mb-3"><a class="btn btn-outline-success" asp-action="Dashboard" asp-route-id="@c.Id"><partial name="_Icon" model='new IconVm("chart", 17, "me-1")' />Thống kê</a></div>
   }
 
   @if (c.Status == CourtStatus.Maintenance)
