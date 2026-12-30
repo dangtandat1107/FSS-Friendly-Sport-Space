@@ -11,7 +11,16 @@
   @if (e.Status != EventStatus.Published) { <div class="alert alert-warning">@e.Status.DisplayName()</div> }
   <p style="white-space:pre-line">@e.Description</p>
   <dl class="row">
-    <dt class="col-sm-3">Sân</dt><dd class="col-sm-9">@(e.Court?.Name ?? "Chưa chọn sân")</dd>
+    <dt class="col-sm-3">Sân</dt><dd class="col-sm-9">
+      @if (e.Court?.Status == CourtStatus.Closed)
+      {
+        <span>@e.Court.Name</span> <span class="text-muted">(sân đã ngừng hoạt động)</span>
+      }
+      else
+      {
+        @(e.Court?.Name ?? "Chưa chọn sân")
+      }
+    </dd>
     <dt class="col-sm-3">Địa chỉ</dt><dd class="col-sm-9">@(e.Court == null ? "—" : $"{e.Court.Address}, {e.Court.District}")</dd>
     <dt class="col-sm-3">Thời gian</dt><dd class="col-sm-9">@e.StartTime.ToString("dd/MM/yyyy HH:mm") - @e.EndTime.ToString("dd/MM/yyyy HH:mm")</dd>
     <dt class="col-sm-3">Hạn đăng ký</dt><dd class="col-sm-9">@e.RegistrationDeadline.ToString("dd/MM/yyyy HH:mm")</dd>

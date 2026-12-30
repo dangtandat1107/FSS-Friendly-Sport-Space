@@ -40,7 +40,7 @@
       <td>@c.District</td>
       <td>@c.PricePerHour.ToVnd() đ</td>
       <td>
-        <span class="badge @(c.Status == CourtStatus.Active ? "bg-success" : "bg-warning text-dark")">@c.Status.DisplayName()</span>
+        <span class="badge @(c.Status == CourtStatus.Closed ? "bg-secondary" : c.Status == CourtStatus.Active ? "bg-success" : "bg-warning text-dark")">@c.Status.DisplayName()</span>
         @if (openFacility.TryGetValue(c.Id, out var nOpen))
         {
           <a class="badge bg-danger text-decoration-none d-inline-block mt-1" asp-controller="Incidents" asp-action="Manage" title="Sự cố cơ sở vật chất chưa xử lý xong">⚠️ @nOpen sự cố cơ sở vật chất</a>
@@ -51,8 +51,14 @@
         {
           <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@c.Id">Sửa</a>
           <form asp-action="ToggleStatus" asp-route-id="@c.Id" method="post" class="d-inline">
-            <button class="btn btn-sm btn-outline-secondary">@(c.Status == CourtStatus.Active ? "Chuyển sang bảo trì" : "Mở lại sân")</button>
+            <button class="btn btn-sm btn-outline-secondary">@(c.Status == CourtStatus.Active ? "Chuyển sang bảo trì" : c.Status == CourtStatus.Closed ? "Mở lại" : "Mở lại sân")</button>
           </form>
+          if (c.Status != CourtStatus.Closed)
+          {
+            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa sân này? Khách sẽ không còn thấy sân.')">
+              <button class="btn btn-sm btn-danger">Xóa</button>
+            </form>
+          }
         }
         else
         {

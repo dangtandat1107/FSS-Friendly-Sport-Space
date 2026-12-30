@@ -1,0 +1,183 @@
+diff --git a/src/SportBooking.Web/Views/Account/Login.cshtml b/src/SportBooking.Web/Views/Account/Login.cshtml
+index 6042948..1835221 100644
+--- a/src/SportBooking.Web/Views/Account/Login.cshtml
++++ b/src/SportBooking.Web/Views/Account/Login.cshtml
+@@ -1,16 +1,45 @@
+ @model LoginVm
+ @{ ViewData["Title"] = "Đăng nhập"; }
+-<div class="row justify-content-center"><div class="col-md-5">
+-  <div class="card panel-card"><div class="card-body p-4">
+-    <h4>Đăng nhập FSS</h4>
++<div class="card panel-card auth-card">
++  <div class="card-body">
++    <h1 class="auth-title">Đăng nhập</h1>
+     <form method="post"><input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+-      <div asp-validation-summary="All" class="text-danger"></div>
+-      <div class="mb-3"><label class="form-label" asp-for="Email"></label><input class="form-control" asp-for="Email" /></div>
+-      <div class="mb-3"><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" /></div>
+-      <button class="btn btn-success w-100">Đăng nhập</button>
++      <div asp-validation-summary="All" class="text-danger auth-errors"></div>
++      <div class="auth-field">
++        <label class="auth-label" asp-for="Email"></label>
++        <div class="auth-input">
++          <i class="bi bi-envelope auth-icon" aria-hidden="true"></i>
++          <input class="form-control" asp-for="Email" placeholder="Nhập email của bạn (*)" autocomplete="username" />
++        </div>
++      </div>
++      <div class="auth-field">
++        <label class="auth-label" asp-for="Password"></label>
++        <div class="auth-input">
++          <i class="bi bi-lock auth-icon" aria-hidden="true"></i>
++          <input class="form-control" asp-for="Password" placeholder="Nhập mật khẩu (*)" autocomplete="current-password" />
++          <button type="button" class="auth-eye" aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="Password">
++            <i class="bi bi-eye-slash" aria-hidden="true"></i>
++          </button>
++        </div>
++      </div>
++      <button class="btn btn-success w-100 auth-submit">Đăng nhập</button>
+     </form>
+-    <div class="d-flex justify-content-between mt-3"><a asp-action="ForgotPassword">Quên mật khẩu?</a><a asp-action="Register">Tạo tài khoản</a></div>
+-    <hr />
+-    <p class="text-muted mb-0 small">Demo: admin@demo.com / Admin@123, owner@demo.com / Owner@123, customer@demo.com / Customer@123</p>
+-  </div></div>
+-</div></div>
++    <p class="auth-help">Bạn quên mật khẩu? <a asp-action="ForgotPassword">Quên mật khẩu</a></p>
++    <p class="auth-help">Bạn chưa có tài khoản? <a asp-action="Register">Đăng ký</a></p>
++    <p class="auth-demo">Demo: admin@demo.com / Admin@123, owner@demo.com / Owner@123, customer@demo.com / Customer@123</p>
++  </div>
++</div>
++
++<script>
++  // Chỉ đổi type của ô mật khẩu để hiện/ẩn, không can thiệp submit
++  document.querySelectorAll('.auth-eye').forEach(function (btn) {
++    btn.addEventListener('click', function () {
++      var input = document.getElementById(btn.getAttribute('aria-controls'));
++      var show = input.type === 'password';
++      input.type = show ? 'text' : 'password';
++      btn.setAttribute('aria-pressed', show);
++      btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
++      btn.firstElementChild.className = show ? 'bi bi-eye' : 'bi bi-eye-slash';
++    });
++  });
++</script>
+diff --git a/src/SportBooking.Web/Views/Account/Register.cshtml b/src/SportBooking.Web/Views/Account/Register.cshtml
+index 29580bc..83c9b7f 100644
+--- a/src/SportBooking.Web/Views/Account/Register.cshtml
++++ b/src/SportBooking.Web/Views/Account/Register.cshtml
+@@ -1,17 +1,58 @@
+ @model RegisterVm
+ @{ ViewData["Title"] = "Đăng ký"; }
+-<div class="row justify-content-center"><div class="col-md-5">
+-  <div class="card panel-card"><div class="card-body p-4">
+-    <h4>Đăng ký FSS</h4>
++<div class="card panel-card auth-card">
++  <div class="card-body">
++    <h1 class="auth-title">Đăng ký</h1>
+     <form method="post">
+-      <div asp-validation-summary="All" class="text-danger"></div>
+-      <div class="mb-3"><label class="form-label" asp-for="FullName"></label><input class="form-control" asp-for="FullName" /></div>
+-      <div class="mb-3"><label class="form-label" asp-for="Email"></label><input class="form-control" asp-for="Email" /></div>
+-      <div class="mb-3"><label class="form-label" asp-for="Password"></label><input class="form-control" asp-for="Password" /><div class="form-text">Ít nhất 6 ký tự, gồm chữ hoa, chữ thường và số.</div></div>
+-      <div class="mb-3"><label class="form-label" asp-for="Role"></label>
+-        <select class="form-select" asp-for="Role"><option value="Customer">Khách hàng</option><option value="Owner">Chủ sân</option></select></div>
+-      <button class="btn btn-success w-100">Tạo tài khoản</button>
++      <div asp-validation-summary="All" class="text-danger auth-errors"></div>
++      <div class="auth-field">
++        <label class="auth-label" asp-for="FullName"></label>
++        <div class="auth-input">
++          <i class="bi bi-person auth-icon" aria-hidden="true"></i>
++          <input class="form-control" asp-for="FullName" placeholder="Nhập họ tên của bạn (*)" autocomplete="name" />
++        </div>
++      </div>
++      <div class="auth-field">
++        <label class="auth-label" asp-for="Email"></label>
++        <div class="auth-input">
++          <i class="bi bi-envelope auth-icon" aria-hidden="true"></i>
++          <input class="form-control" asp-for="Email" placeholder="Nhập email của bạn (*)" autocomplete="email" />
++        </div>
++      </div>
++      <div class="auth-field">
++        <label class="auth-label" asp-for="Password"></label>
++        <div class="auth-input">
++          <i class="bi bi-lock auth-icon" aria-hidden="true"></i>
++          <input class="form-control" asp-for="Password" placeholder="Nhập mật khẩu (*)" autocomplete="new-password" />
++          <button type="button" class="auth-eye" aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="Password">
++            <i class="bi bi-eye-slash" aria-hidden="true"></i>
++          </button>
++        </div>
++        <div class="form-text">Ít nhất 6 ký tự, gồm chữ hoa, chữ thường và số.</div>
++      </div>
++      <div class="auth-field">
++        <label class="auth-label" asp-for="Role"></label>
++        <div class="auth-input">
++          <i class="bi bi-people auth-icon" aria-hidden="true"></i>
++          <select class="form-select" asp-for="Role"><option value="Customer">Khách hàng</option><option value="Owner">Chủ sân</option></select>
++        </div>
++      </div>
++      <button class="btn btn-success w-100 auth-submit">Đăng ký</button>
+     </form>
+-    <div class="text-center mt-3">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></div>
+-  </div></div>
+-</div></div>
++    <p class="auth-help">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
++  </div>
++</div>
++
++<script>
++  // Chỉ đổi type của ô mật khẩu để hiện/ẩn, không can thiệp submit
++  document.querySelectorAll('.auth-eye').forEach(function (btn) {
++    btn.addEventListener('click', function () {
++      var input = document.getElementById(btn.getAttribute('aria-controls'));
++      var show = input.type === 'password';
++      input.type = show ? 'text' : 'password';
++      btn.setAttribute('aria-pressed', show);
++      btn.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
++      btn.firstElementChild.className = show ? 'bi bi-eye' : 'bi bi-eye-slash';
++    });
++  });
++</script>
+diff --git a/src/SportBooking.Web/wwwroot/css/site.css b/src/SportBooking.Web/wwwroot/css/site.css
+index 9ce65ab..55385e1 100644
+--- a/src/SportBooking.Web/wwwroot/css/site.css
++++ b/src/SportBooking.Web/wwwroot/css/site.css
+@@ -527,3 +527,40 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
+   .pill-btn, #bk-skip, #bk-add { transition: none; }
+   .pill-btn:hover, #bk-skip:hover, #bk-add:hover { transform: none; }
+ }
++
++/* ===== Trang Đăng nhập / Đăng ký (chỉ áp dụng cho trang có .auth-card) ===== */
++body:has(.auth-card) main.container {
++  max-width: none; min-height: calc(100vh - 90px); padding-block: 2.5rem;
++  display: flex; flex-direction: column; align-items: center; justify-content: center;
++  background: linear-gradient(160deg, #0f3d2e 0%, #12804f 60%, #3a9d68 100%);
++}
++body:has(.auth-card) .fss-footer { margin-top: 0; }
++body:has(.auth-card) main > .alert { width: 100%; max-width: 420px; }
++.card.auth-card { width: 100%; max-width: 420px; border: 0; border-top: 4px solid var(--lime); border-radius: 16px;
++  box-shadow: 0 18px 40px rgba(6, 30, 20, .28); }
++.auth-card .card-body { padding: 36px; }
++.auth-title { font-size: 2rem; text-align: center; margin-bottom: 1.25rem; }
++.auth-errors ul { padding-left: 1.1rem; font-size: 14px; }
++.auth-errors.validation-summary-valid { display: none; }
++.auth-field { margin-bottom: 1rem; }
++.auth-label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px; }
++.auth-input { position: relative; }
++.auth-input .form-control, .auth-input .form-select { height: 46px; border-radius: 8px; border-color: #d1d5db; padding-left: 40px; font-size: 15px; }
++.auth-input .form-control:focus, .auth-input .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 .2rem rgba(18, 128, 79, .2); }
++.auth-input input[name="Password"] { padding-right: 46px; }
++.auth-input input::-ms-reveal { display: none; }   /* Edge tự thêm nút mắt, ẩn để không bị hai nút */
++.auth-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
++.auth-eye { position: absolute; right: 4px; top: 4px; width: 38px; height: 38px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); }
++.auth-eye:hover { color: var(--brand); }
++.auth-submit { border-radius: 8px; padding-block: 12px; margin-top: .5rem; font-weight: 600; text-transform: uppercase;
++  --bs-btn-hover-bg: #0a5c37; --bs-btn-hover-border-color: #0a5c37; }
++.auth-help { text-align: center; font-size: 14px; color: var(--muted); margin: 14px 0 0; }
++.auth-help a { color: var(--muted); font-weight: 600; }
++.auth-help a:hover { color: var(--brand); }
++.auth-demo { font-size: 12px; color: var(--muted); border-top: 1px solid var(--mist); margin: 20px 0 0; padding-top: 14px; overflow-wrap: anywhere; }
++[data-bs-theme="dark"] body:has(.auth-card) main.container { background: linear-gradient(160deg, #071a13 0%, #0f3d2e 100%); }
++[data-bs-theme="dark"] .auth-label { color: var(--ink); }
++@media (max-width: 480px) {
++  .card.auth-card, body:has(.auth-card) main > .alert { width: 90vw; }
++  .auth-card .card-body { padding: 24px; }
++}

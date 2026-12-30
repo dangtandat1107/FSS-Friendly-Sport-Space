@@ -24,7 +24,7 @@ public class ProductsController : Controller
     // Sân thuộc quyền quản lý: sân của mình (Admin thì tất cả)
     private IQueryable<Court> MyCourts()
     {
-        var q = _db.Courts.AsQueryable();
+        var q = _db.Courts.Where(c => c.Status != CourtStatus.Closed);
         return User.IsInRole("Admin") ? q : q.Where(c => c.OwnerId == UserId);
     }
 

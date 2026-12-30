@@ -13,7 +13,9 @@ public enum SportType
 public enum CourtStatus
 {
     [Display(Name = "Hoạt động")] Active,
-    [Display(Name = "Bảo trì")] Maintenance
+    [Display(Name = "Bảo trì")] Maintenance,
+    [Display(Name = "Đã ngừng hoạt động")]
+    Closed = 2
 }
 
 public enum BookingStatus

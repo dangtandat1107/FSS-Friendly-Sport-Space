@@ -1,6 +1,8 @@
+using System.Data;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SportBooking.Web.Data;
 using SportBooking.Web.Extensions;
@@ -17,8 +19,9 @@ public class CourtsController : Controller
     private readonly AppDbContext _db;
     private readonly IBookingService _bookings;
     private readonly IImageStore _images;
-    public CourtsController(AppDbContext db, IBookingService bookings, IImageStore images)
-    { _db = db; _bookings = bookings; _images = images; }
+    private readonly ILogger<CourtsController> _log;
+    public CourtsController(AppDbContext db, IBookingService bookings, IImageStore images, ILogger<CourtsController> log)
+    { _db = db; _bookings = bookings; _images = images; _log = log; }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -28,7 +31,7 @@ public class CourtsController : Controller
         // Bóng đá không có lọc trong nhà/ngoài trời: bỏ giá trị cũ còn sót trên URL (ví dụ đang lọc "Trong nhà" ở "Tất cả môn" rồi bấm Bóng đá)
         if (sport != null && !CourtOptions.HasIndoorOption(sport.Value)) indoor = null;
 
-        var q = _db.Courts.AsNoTracking().AsQueryable();
+        var q = _db.Courts.AsNoTracking().Where(c => c.Status != CourtStatus.Closed);
         if (sport != null) q = q.Where(c => c.SportType == sport);
         if (format is { } f && f != CourtFormat.None) q = q.Where(c => c.CourtFormat == f);
         if (surface is { } sf && sf != CourtSurface.Unspecified) q = q.Where(c => c.Surface == sf);
@@ -75,6 +78,11 @@ public class CourtsController : Controller
         var canDashboard = await CanViewDashboardAsync(court);
         if (canDashboard && view != "calendar")
             return RedirectToAction(nameof(Dashboard), new { id });
+        if (court.Status == CourtStatus.Closed && !canDashboard)
+        {
+            TempData["Err"] = "Sân đã ngừng hoạt động.";
+            return RedirectToAction(nameof(Index));
+        }
         await _db.LoadRatingsAsync(new[] { court });
 
         var d = date?.Date ?? DefaultDate();
@@ -265,7 +273,7 @@ public class CourtsController : Controller
     // Lịch dạng lưới: hàng là sân, cột là khung giờ, xem được nhiều sân của một môn trong cùng một ngày
     public async Task<IActionResult> Calendar(SportType? sport, DateTime? date)
     {
-        var q = _db.Courts.AsNoTracking().AsQueryable();
+        var q = _db.Courts.AsNoTracking().Where(c => c.Status != CourtStatus.Closed);
         if (sport != null) q = q.Where(c => c.SportType == sport);
         var courts = await q.OrderBy(c => c.SportType).ThenBy(c => c.Name).ToListAsync();
         await _db.LoadRatingsAsync(courts);
@@ -416,6 +424,42 @@ public class CourtsController : Controller
         return RedirectToAction(nameof(Manage));
     }
 
+    // Xóa mềm: chỉ đổi trạng thái sang Closed, giữ nguyên lịch đặt, đánh giá và các dữ liệu liên quan
+    [Authorize(Roles = "Owner,Admin"), HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var c = await FindManageable(id);
+        if (c == null) return NotFound();
+
+        try
+        {
+            // Kiểm tra lịch sắp tới nằm TRONG transaction Serializable để không có lịch mới chen vào giữa lúc kiểm tra và lúc đóng sân
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            var now = DateTime.Now;
+            var hasUpcoming = await _db.Bookings.AnyAsync(b => b.CourtId == id && b.StartTime >= now
+                && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed));
+            if (hasUpcoming)
+            {
+                TempData["Err"] = "Sân còn lịch đặt sắp tới, hãy hủy hoặc chờ qua lịch.";
+                return RedirectToAction(nameof(Manage));
+            }
+
+            c.Status = CourtStatus.Closed;
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            _log.LogInformation("Court {id} closed by user {userId}", c.Id, UserId);
+            TempData["Msg"] = "Đã xóa sân (ngừng hoạt động).";
+        }
+        catch (Exception ex) when (ex is DbUpdateException or SqlException or InvalidOperationException)
+        {
+            _log.LogWarning(ex, "Could not close court {id}", id);
+            TempData["Err"] = "Hệ thống đang bận, vui lòng thử lại.";
+        }
+        return RedirectToAction(nameof(Manage));
+    }
+
     // Chủ sân chỉ sửa được sân của mình; Admin sửa được tất cả
     // Quyền xem Dashboard của một sân, dùng chung cho Details (để chuyển hướng) và Dashboard (để chặn truy cập)
     private async Task<bool> CanViewDashboardAsync(Court court)
@@ -435,7 +479,7 @@ public class CourtsController : Controller
         var isStaff = User.IsInRole("Staff");
         var uid = UserId;
         return _db.Courts.Where(c => (isOwner && c.OwnerId == uid)
-            || (isStaff && _db.Staffs.Any(s => s.UserId == uid && s.CourtId == c.Id && s.IsActive)));
+            || (isStaff && c.Status != CourtStatus.Closed && _db.Staffs.Any(s => s.UserId == uid && s.CourtId == c.Id && s.IsActive)));
     }
 
     private Task<Court?> FindManageable(int id) =>

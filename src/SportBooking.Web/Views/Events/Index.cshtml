@@ -26,7 +26,7 @@
         <div class="small text-muted">@e.SportType.Meta().Label</div>
         <h5>@e.Title</h5>
         <div class="small">🗓 @e.StartTime.ToString("dd/MM/yyyy HH:mm")</div>
-        <div class="small">📍 @(e.Court?.Name ?? "Chưa chọn sân")</div>
+        <div class="small">📍 @(e.Court == null ? "Chưa chọn sân" : e.Court.Status == CourtStatus.Closed ? "Sân đã ngừng hoạt động" : e.Court.Name)</div>
         <div class="small mb-2">👥 @n/@e.MaxParticipants · @(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + "đ")</div>
         <a class="btn btn-sm btn-outline-success mt-auto" asp-action="Details" asp-route-id="@e.Id">Xem chi tiết</a>
       </div>

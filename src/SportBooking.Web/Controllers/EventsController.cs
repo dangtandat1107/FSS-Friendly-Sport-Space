@@ -22,7 +22,7 @@ public class EventsController : Controller
         var now = DateTime.Now;
         var open = _db.Events.AsNoTracking().Where(e => e.Status == EventStatus.Published && e.EndTime >= now);
         var courts = await _db.Courts.AsNoTracking()
-            .Where(c => open.Any(e => e.CourtId == c.Id)).OrderBy(c => c.Name).ToListAsync();
+            .Where(c => c.Status != CourtStatus.Closed && open.Any(e => e.CourtId == c.Id)).OrderBy(c => c.Name).ToListAsync();
 
         var q = open;
         if (sport != null) q = q.Where(e => e.SportType == sport);
@@ -95,7 +95,7 @@ public class EventsController : Controller
     public async Task<IActionResult> Create(EventFormVm vm)
     {
         vm.Id = 0;
-        await ValidateAsync(vm, 0);
+        await ValidateAsync(vm, 0, null);
         if (!ModelState.IsValid) return View("Form", await FillAsync(vm));
 
         var ev = new Event { OwnerId = UserId! };
@@ -127,7 +127,7 @@ public class EventsController : Controller
         vm.Id = id;
 
         var taken = await _db.EventRegistrations.CountAsync(r => r.EventId == id && r.Status == RegistrationStatus.Registered);
-        await ValidateAsync(vm, taken);
+        await ValidateAsync(vm, taken, ev?.CourtId);
         if (!ModelState.IsValid) return View("Form", await FillAsync(vm));
 
         Apply(vm, ev);
@@ -154,17 +154,21 @@ public class EventsController : Controller
 
     private async Task<EventFormVm> FillAsync(EventFormVm vm)
     {
-        vm.MyCourts = await _db.Courts.AsNoTracking().Where(c => c.OwnerId == UserId).OrderBy(c => c.Name).ToListAsync();
+        // Ẩn sân đã ngừng hoạt động, trừ sân đang gắn với sự kiện này
+        vm.MyCourts = await _db.Courts.AsNoTracking()
+            .Where(c => c.OwnerId == UserId && (c.Status != CourtStatus.Closed || c.Id == vm.CourtId))
+            .OrderBy(c => c.Name).ToListAsync();
         return vm;
     }
 
-    private async Task ValidateAsync(EventFormVm vm, int taken)
+    private async Task ValidateAsync(EventFormVm vm, int taken, int? currentCourtId)
     {
         if (vm.CourtId != null)
         {
             // Chỉ được chọn sân của chính mình; môn lấy theo sân để không lệch dữ liệu
             var court = await _db.Courts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == vm.CourtId && c.OwnerId == UserId);
-            if (court == null) ModelState.AddModelError(nameof(vm.CourtId), "Sân không hợp lệ.");
+            if (court == null || (court.Status == CourtStatus.Closed && court.Id != currentCourtId))
+                ModelState.AddModelError(nameof(vm.CourtId), "Sân không hợp lệ hoặc đã ngừng hoạt động.");
             else vm.SportType = court.SportType;
         }
         if (vm.StartTime <= DateTime.Now) ModelState.AddModelError(nameof(vm.StartTime), "Giờ bắt đầu phải ở tương lai.");

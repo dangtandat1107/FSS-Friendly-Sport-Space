@@ -13,7 +13,7 @@
       <label class="form-label" asp-for="CourtId">Sân (không bắt buộc)</label>
       <select asp-for="CourtId" class="form-select">
         <option value="">Không gắn sân</option>
-        @foreach (var c in Model.MyCourts) { <option value="@c.Id">@c.Name</option> }
+        @foreach (var c in Model.MyCourts) { <option value="@c.Id">@(c.Name + (c.Status == CourtStatus.Closed ? " (đã ngừng hoạt động)" : ""))</option> }
       </select>
     </div>
     <div class="col-md-5">

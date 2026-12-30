@@ -155,7 +155,7 @@ public class ProfileController : Controller
         }
         else if (role == "Owner")
         {
-            var courts = await _db.Courts.AsNoTracking().Where(c => c.OwnerId == user.Id).OrderBy(c => c.Name).ToListAsync();
+            var courts = await _db.Courts.AsNoTracking().Where(c => c.OwnerId == user.Id && c.Status != CourtStatus.Closed).OrderBy(c => c.Name).ToListAsync();
             // Thanh toán đã tự xác nhận nên không còn "chờ xác nhận"; thay bằng số lịch mới đặt và đã thanh toán trong 24 giờ qua
             var since24h = DateTime.Now.AddHours(-24);
             var newPaid = await _db.Payments.CountAsync(p => p.Status == PaymentStatus.Paid && p.PaidAt >= since24h && p.Booking!.Court!.OwnerId == user.Id);

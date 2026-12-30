@@ -18,7 +18,7 @@ public class FavoritesController : Controller
     public async Task<IActionResult> Index()
     {
         var courts = await _db.UserFavorites.AsNoTracking()
-            .Where(f => f.UserId == UserId).OrderByDescending(f => f.CreatedAt)
+            .Where(f => f.UserId == UserId && f.Court!.Status != CourtStatus.Closed).OrderByDescending(f => f.CreatedAt)
             .Select(f => f.Court!).ToListAsync();
         foreach (var c in courts) c.IsFavorite = true;
         await _db.LoadRatingsAsync(courts);
@@ -33,7 +33,7 @@ public class FavoritesController : Controller
         if (fav != null) _db.UserFavorites.Remove(fav);
         else
         {
-            if (!await _db.Courts.AnyAsync(c => c.Id == courtId)) return NotFound();
+            if (!await _db.Courts.AnyAsync(c => c.Id == courtId && c.Status != CourtStatus.Closed)) return NotFound();
             _db.UserFavorites.Add(new UserFavorite { UserId = UserId, CourtId = courtId });
         }
 
