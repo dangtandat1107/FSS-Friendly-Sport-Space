@@ -41,7 +41,7 @@
           var m = sports[i].Meta();
           <button type="button" class="pro-dot @(i == 0 ? "on" : "")" data-word="@m.Label.ToLower()." data-anim="/images/anim/@(m.Key).svg" data-panel="pro-now-@i" aria-label="@m.Label" title="@m.Label"><img src="/images/anim/ball-@(m.Key).svg" alt="" width="22" height="22" /></button>
         }
-        <button type="button" class="pro-pause" id="pro-pause" aria-pressed="false" aria-label="Dừng chuyển ảnh" title="Dừng chuyển ảnh"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+        <button type="button" class="pro-pause" id="pro-pause" aria-pressed="false" aria-label="Tạm dừng hoạt cảnh" title="Tạm dừng hoạt cảnh"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
       </div>
     </div>
 

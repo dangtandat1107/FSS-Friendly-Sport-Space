@@ -7,10 +7,8 @@
 <article class="court-card sport-@Model.SportType.ToString().ToLowerInvariant()" style="--sport:@m.Color">
   <div class="thumb">
     <img src="@image" alt="Sân @Model.Name" loading="lazy" />
-    @* Ba icon trang trí bay lên khi rê chuột (emoji nằm trong CSS theo class môn). Đặt trong .thumb để không đè lên chữ *@
-    <span class="sport-icon sport-icon-1" aria-hidden="true"></span>
-    <span class="sport-icon sport-icon-2" aria-hidden="true"></span>
-    <span class="sport-icon sport-icon-3" aria-hidden="true"></span>
+    @* Icon môn trượt lên khi rê chuột (CSS trong fss-pro.css). Đặt trong .thumb để không đè lên chữ *@
+    <img class="court-ball" src="/images/anim/ball-@(Model.SportType.ToString().ToLowerInvariant()).svg" alt="" width="46" height="46" loading="lazy" />
     <span class="price">@Model.PricePerHour.ToVnd() đ/giờ</span>
   </div>
   @* Trái tim đặt NGOÀI .thumb (thumb có isolation riêng) để nằm trên stretched-link, bấm không bị chuyển trang *@

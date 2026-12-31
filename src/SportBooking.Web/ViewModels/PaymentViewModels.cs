@@ -11,7 +11,8 @@ public class PayVm
 
 public class GatewayVm
 {
-    public Payment Payment { get; set; } = null!;
+    public Payment Payment { get; set; } = null!;   // chỉ có khi thanh toán đặt sân; phí sự kiện không tạo Payment
+    public bool IsMomo { get; set; }
     public string BankName { get; set; } = "";
     public string AccountNo { get; set; } = "";
     public string AccountName { get; set; } = "";

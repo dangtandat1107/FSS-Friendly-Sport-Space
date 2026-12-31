@@ -84,7 +84,7 @@ public class HomeController : Controller
             var now = DateTime.Now;
             vm.Events = (await _db.Events.AsNoTracking().Include(e => e.Court)
                     .Where(e => e.Status == EventStatus.Published && e.RegistrationDeadline > now).OrderBy(e => e.StartTime).Take(3)
-                    .Select(e => new { Event = e, e.Court, N = e.Registrations.Count(r => r.Status == RegistrationStatus.Registered) }).ToListAsync())
+                    .Select(e => new { Event = e, e.Court, N = e.Registrations.Count(r => r.Status != RegistrationStatus.Cancelled) }).ToListAsync())
                 .Select(x => { x.Event.Court = x.Court; return new EventCardVm(x.Event, x.N); }).ToList();
 
             vm.Reviews = await _db.Reviews.AsNoTracking().Include(r => r.Court).Include(r => r.Customer)

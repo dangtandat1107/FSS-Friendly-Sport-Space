@@ -14,10 +14,10 @@ public interface IImageStore
     void Delete(string folder, string key);
 }
 
-// Ảnh lưu trong wwwroot/uploads/<thư mục>/<mã>.<đuôi>. Không cần thêm cột nào trong database.
+// Ảnh lưu trong wwwroot/uploads/<thư mục>/<mã>.<đuôi>. Riêng sự kiện lưu thêm đường dẫn vào Events.ImageUrl.
 public class ImageStore : IImageStore
 {
-    private static readonly string[] Folders = { "avatars", "courts", "incidents", "products" };
+    private static readonly string[] Folders = { "avatars", "courts", "events", "incidents", "products" };
     private static readonly string[] Extensions = { ".jpg", ".png", ".webp" };
     private readonly string _root;
 

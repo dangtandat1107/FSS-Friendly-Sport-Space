@@ -17,7 +17,7 @@ public enum SportGoal
     [Display(Name = "Giảm cân")] LoseWeight = 0,
     [Display(Name = "Tăng sức bền")] Endurance = 1,
     [Display(Name = "Vui với bạn bè")] FunWithFriends = 2,
-    [Display(Name = "Thi đấu")] Competition = 3
+    [Display(Name = "Thi đấu nhẹ")] Competition = 3
 }
 
 public enum TrainingFrequency
@@ -25,6 +25,37 @@ public enum TrainingFrequency
     [Display(Name = "1 lần/tuần")] OnceWeek = 1,
     [Display(Name = "2-3 lần/tuần")] TwoThreeWeek = 2,
     [Display(Name = "Hàng ngày")] Daily = 3
+}
+
+// Ngân sách thuê sân mỗi giờ. Mốc lấy theo giá sân thật của FSS (cầu lông, pickleball từ 150k; bóng đá từ 350k)
+public enum BudgetLevel
+{
+    [Display(Name = "Dưới 200k")] Under200 = 1,
+    [Display(Name = "200k đến 350k")] From200To350 = 2,
+    [Display(Name = "350k đến 700k")] From350To700 = 3,
+    [Display(Name = "Trên 700k")] Over700 = 4
+}
+
+public enum IntensityLevel
+{
+    [Display(Name = "Nhẹ")] Light = 1,
+    [Display(Name = "Vừa")] Medium = 2,
+    [Display(Name = "Cao")] High = 3
+}
+
+public enum InjuryArea
+{
+    [Display(Name = "Không")] None = 0,
+    [Display(Name = "Đầu gối")] Knee = 1,
+    [Display(Name = "Cổ chân")] Ankle = 2,
+    [Display(Name = "Vai")] Shoulder = 3
+}
+
+public enum FreeTimeSlot
+{
+    [Display(Name = "Buổi sáng")] Morning = 1,
+    [Display(Name = "Buổi trưa")] Noon = 2,
+    [Display(Name = "Buổi tối")] Evening = 3
 }
 
 public enum WorkoutLevel
@@ -54,6 +85,12 @@ public class UserPreferences
     public bool PrefersTeam { get; set; }                 // true: thích đồng đội, false: thích cá nhân
     public int? HeightCm { get; set; }                    // chiều cao (cm), lấy giá trị giữa của khoảng khách chọn; null = khách bỏ qua. Chỉ để gợi ý, không hiển thị công khai
     public decimal? WeightKg { get; set; }                // cân nặng (kg), cùng quy ước với HeightCm
+    // Năm chiều thêm ở bản chấm điểm (SportScoring). null = hồ sơ cũ chưa trả lời, chiều đó không tính điểm
+    public int? PartySize { get; set; }                   // số người đi cùng, lấy số đại diện của khoảng: 1, 2, 4 (3-5), 8 (6-10), 12 (trên 10)
+    public BudgetLevel? Budget { get; set; }
+    public IntensityLevel? Intensity { get; set; }
+    public InjuryArea? Injury { get; set; }
+    public FreeTimeSlot? FreeTime { get; set; }
     public DateTime? LastRecommendationAt { get; set; }
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }

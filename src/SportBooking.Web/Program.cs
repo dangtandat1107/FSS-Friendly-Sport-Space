@@ -49,6 +49,7 @@ builder.Services.AddScoped<IDrinkOrderService, DrinkOrderService>();
 builder.Services.AddHostedService<DrinkNoShowWorker>();
 builder.Services.AddHostedService<IncidentEscalationWorker>();
 builder.Services.AddSingleton<IVietQrService, VietQrService>();
+builder.Services.AddScoped<IGatewayVmFactory, GatewayVmFactory>();
 builder.Services.AddSingleton<IAvatarService, AvatarService>();
 builder.Services.AddSingleton<IImageStore, ImageStore>();
 builder.Services.AddControllersWithViews();

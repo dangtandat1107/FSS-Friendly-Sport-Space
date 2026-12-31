@@ -1,0 +1,36 @@
+@model EventPayVm
+@{
+    ViewData["Title"] = "Phí tham gia sự kiện";
+    var e = Model.Event;
+}
+<div class="row justify-content-center"><div class="col-lg-6">
+
+  @if (Model.Qr.IsDemo)
+  {
+    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền. Khi demo, bấm "Tôi đã chuyển khoản" thì hệ thống tự xác nhận ngay.</div>
+  }
+
+  <div class="card panel-card"><div class="card-body p-4">
+    <h4 class="mb-3">Phí tham gia sự kiện</h4>
+    <partial name="_PaymentQr" model="Model.Qr" />
+
+    <table class="table">
+      <tr><th style="width:35%">Ngân hàng</th><td>@Model.Qr.BankName</td></tr>
+      <tr><th>Số tài khoản</th><td>@Model.Qr.AccountNo</td></tr>
+      <tr><th>Chủ tài khoản</th><td>@Model.Qr.AccountName</td></tr>
+      <tr><th>Số tiền</th><td class="fw-bold">@e.EntryFee.ToVnd() đ</td></tr>
+      <tr><th>Mã thanh toán</th><td><code class="text-break">@Model.PaymentCode</code></td></tr>
+      <tr><th>Nội dung chuyển khoản</th><td><code class="text-break">@Model.BankContent</code><div class="small text-muted">Là mã trên bỏ dấu gạch và rút còn 25 ký tự theo giới hạn của mã QR.</div></td></tr>
+      <tr><th>Sự kiện</th><td>@e.Title</td></tr>
+      <tr><th>Sân</th><td>@(e.Court?.Name ?? "Chưa chọn sân")</td></tr>
+      <tr><th>Thời gian</th><td>@e.StartTime.ToString("dd/MM/yyyy HH:mm") - @e.EndTime.ToString("HH:mm")</td></tr>
+    </table>
+
+    <form asp-action="ConfirmPayment" asp-route-id="@e.Id" method="post">
+      <input type="hidden" name="fee" value="@e.EntryFee.ToString("0")" />
+      <button class="btn btn-success w-100">Tôi đã chuyển khoản</button>
+    </form>
+    <div class="small text-muted mt-2">Chỉ bấm sau khi bạn đã chuyển tiền. Hệ thống xác nhận theo lời bạn báo, không kiểm tra được giao dịch ngân hàng.</div>
+    <div class="text-center mt-3"><a asp-action="Details" asp-route-id="@e.Id">Trả trực tiếp cho chủ sân</a></div>
+  </div></div>
+</div></div>

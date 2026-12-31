@@ -1,0 +1,86 @@
+@startuml
+title Sơ đồ Use Case tổng quát
+left to right direction
+skinparam packageStyle rectangle
+actor "Khách vãng lai" as KV
+actor "Khách hàng" as KH
+actor "Nhân viên" as NV
+actor "Chủ sân" as CS
+actor "Quản trị viên" as AD
+actor "Bộ đếm thời gian" as TG
+rectangle "FSS - Friendly Sport Space" {
+  usecase "Đăng ký, đăng nhập,\nquên mật khẩu" as u1
+  usecase "Tìm sân, xem chi tiết\nvà đánh giá" as u2
+  usecase "Xem lưới lịch trống" as u3
+  usecase "Xem sự kiện, FAQ" as u4
+  usecase "Hỏi trợ lý FSS\n(luật viết tay)" as u5
+  usecase "Đặt sân, 1-4 khung giờ" as c1
+  usecase "Xem và hủy lịch của tôi" as c2
+  usecase "Báo sự cố, SOS" as c3
+  usecase "Đánh giá sân" as c4
+  usecase "Yêu thích sân" as c5
+  usecase "Đăng ký, hủy sự kiện" as c6
+  usecase "Làm trắc nghiệm chọn môn" as c7
+  usecase "Đánh giá mức độ buổi tập" as c8
+  usecase "Xem hồ sơ, chuỗi ngày tập,\nhuy hiệu" as c9
+  usecase "Kiểm tra trùng giờ\n(Serializable)" as m1
+  usecase "Thanh toán VietQR" as m2
+  usecase "Đặt kèm đồ uống" as m3
+  usecase "Chuyển phí sự kiện\nqua VietQR" as m4
+  usecase "Chấm điểm 5 môn,\nnêu lý do" as m5
+  usecase "Tiếp nhận, xử lý sự cố" as r1
+  usecase "Xử lý đơn nước" as r2
+  usecase "Phản hồi đánh giá,\nxem bảng điều khiển sân" as r3
+  usecase "Quản lý sự kiện\n(ảnh, phí, công bố)" as r9
+  usecase "Xem người đăng ký\nvà mã thanh toán" as r10
+  usecase "Quản lý sân" as r4
+  usecase "Quản lý đặt sân" as r5
+  usecase "Quản lý đồ uống,\nbáo cáo doanh thu nước" as r6
+  usecase "Quản lý nhân viên" as r7
+  usecase "Trả lời, bồi thường sự cố" as r8
+  usecase "Xem tổng quan hệ thống" as r11
+  usecase "Leo thang sự cố quá hạn" as r13
+  usecase "Nhận thông báo (chuông)" as r12
+}
+KV <|-- KH
+NV <|-- CS
+NV <|-- AD
+KV --> u1
+KV --> u2
+KV --> u3
+KV --> u4
+KV --> u5
+KH --> c1
+KH --> c2
+KH --> c3
+KH --> c4
+KH --> c5
+KH --> c6
+KH --> c7
+KH --> c8
+KH --> c9
+NV --> r1
+NV --> r2
+NV --> r3
+CS --> r9
+CS --> r10
+CS --> r4
+AD --> r4
+CS --> r5
+AD --> r5
+CS --> r6
+AD --> r6
+CS --> r7
+AD --> r7
+CS --> r8
+AD --> r8
+AD --> r11
+TG --> r13
+NV --> r12
+KH --> r12
+c1 ..> m1 : <<include>>
+c1 ..> m2 : <<include>>
+m3 ..> c1 : <<extend>>
+m4 ..> c6 : <<extend>>
+c7 ..> m5 : <<include>>
+@enduml

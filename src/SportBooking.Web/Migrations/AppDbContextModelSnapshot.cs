@@ -478,6 +478,10 @@ namespace SportBooking.Web.Migrations
                         .HasPrecision(18)
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<int>("MaxParticipants")
                         .HasColumnType("int");
 
@@ -521,6 +525,10 @@ namespace SportBooking.Web.Migrations
 
                     b.Property<int>("EventId")
                         .HasColumnType("int");
+
+                    b.Property<string>("PaymentCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("RegisteredAt")
                         .HasColumnType("datetime2");
@@ -1002,7 +1010,13 @@ namespace SportBooking.Web.Migrations
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int?>("Budget")
+                        .HasColumnType("int");
+
                     b.Property<int>("FitnessLevel")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FreeTime")
                         .HasColumnType("int");
 
                     b.Property<int>("Frequency")
@@ -1017,8 +1031,17 @@ namespace SportBooking.Web.Migrations
                     b.Property<int?>("HeightCm")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Injury")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Intensity")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastRecommendationAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("PartySize")
+                        .HasColumnType("int");
 
                     b.Property<bool>("PrefersTeam")
                         .HasColumnType("bit");

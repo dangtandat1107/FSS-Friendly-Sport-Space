@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1430" width="1560" height="1430" font-family="DejaVu Sans, Arial, sans-serif"><rect width="1560" height="1430" fill="#fff"/><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L9 5L0 10" fill="none" stroke="#334155" stroke-width="1.4"/></marker><marker id="g" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0 0L12 6L0 12z" fill="#fff" stroke="#334155" stroke-width="1.2"/></marker></defs>
+<rect x="265" y="64" width="995" height="1340" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/><text x="762" y="98" text-anchor="middle" font-size="21" font-weight="700">FSS - Friendly Sport Space</text>
+<text x="780.0" y="38" text-anchor="middle" font-size="22" font-weight="700">Sơ đồ Use Case tổng quát</text>
+<path d="M144 314L378 180" stroke="#0e7490" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 314L344 257" stroke="#0e7490" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 314L302 314" stroke="#0e7490" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 314L344 371" stroke="#0e7490" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 314L378 448" stroke="#0e7490" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L399 632" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L387 723" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L361 812" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L308 886" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L336 946" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L376 1030" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L394 1120" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L403 1212" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M144 900L409 1303" stroke="#12804f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 246L1174 175" stroke="#b9631f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 246L1218 246" stroke="#b9631f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 246L1174 317" stroke="#b9631f" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1143 468" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1179 558" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1217 626" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1010L1117 662" stroke="#6d4fc2" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1169 700" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1010L1126 758" stroke="#6d4fc2" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1139 791" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1010L1142 852" stroke="#6d4fc2" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1124 886" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1010L1176 943" stroke="#6d4fc2" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 620L1116 982" stroke="#2d68b8" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1010L1218 1012" stroke="#6d4fc2" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1010L1172 1085" stroke="#6d4fc2" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 1206L1218 1206" stroke="#475569" stroke-width="1.4" stroke-opacity=".8"/>
+<path d="M1411 236L1330 112H905L848 224" fill="none" stroke="#b9631f" stroke-width="1.4"/>
+<path d="M144 880L284 539H640L728 283" fill="none" stroke="#12804f" stroke-width="1.4"/>
+<path d="M546 586L644 574" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="595" y="573" text-anchor="middle" font-size="11.5" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«include»</text>
+<path d="M546 614L644 626" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="595" y="613" text-anchor="middle" font-size="11.5" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«include»</text>
+<path d="M686 693L504 627" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="595" y="653" text-anchor="middle" font-size="11.5" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«extend»</text>
+<path d="M632 1060L558 1060" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="595" y="1053" text-anchor="middle" font-size="11.5" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«extend»</text>
+<path d="M558 1152L632 1152" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="595" y="1145" text-anchor="middle" font-size="11.5" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«include»</text>
+<path d="M110 836V406" stroke="#334155" stroke-width="1.4" marker-end="url(#g)"/>
+<path d="M1445 556V338" stroke="#334155" stroke-width="1.4" marker-end="url(#g)"/><path d="M1469 1000H1532V262H1484" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#g)"/>
+<ellipse cx="430" cy="150" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="147" text-anchor="middle" font-size="13.5">Đăng ký, đăng nhập,</text><text x="430" y="163" text-anchor="middle" font-size="13.5">quên mật khẩu</text>
+<ellipse cx="430" cy="232" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="229" text-anchor="middle" font-size="13.5">Tìm sân, xem chi tiết</text><text x="430" y="245" text-anchor="middle" font-size="13.5">và đánh giá</text>
+<ellipse cx="430" cy="314" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="319" text-anchor="middle" font-size="13.5">Xem lưới lịch trống</text>
+<ellipse cx="430" cy="396" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="401" text-anchor="middle" font-size="13.5">Xem sự kiện, FAQ</text>
+<ellipse cx="430" cy="478" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="475" text-anchor="middle" font-size="13.5">Hỏi trợ lý FSS</text><text x="430" y="491" text-anchor="middle" font-size="13.5">(luật viết tay)</text>
+<ellipse cx="430" cy="600" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="605" text-anchor="middle" font-size="13.5">Đặt sân, 1-4 khung giờ</text>
+<ellipse cx="430" cy="692" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="697" text-anchor="middle" font-size="13.5">Xem và hủy lịch của tôi</text>
+<ellipse cx="430" cy="784" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="789" text-anchor="middle" font-size="13.5">Báo sự cố, SOS</text>
+<ellipse cx="430" cy="876" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="881" text-anchor="middle" font-size="13.5">Đánh giá sân</text>
+<ellipse cx="430" cy="968" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="973" text-anchor="middle" font-size="13.5">Yêu thích sân</text>
+<ellipse cx="430" cy="1060" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="1065" text-anchor="middle" font-size="13.5">Đăng ký, hủy sự kiện</text>
+<ellipse cx="430" cy="1152" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="1157" text-anchor="middle" font-size="13.5">Làm trắc nghiệm chọn môn</text>
+<ellipse cx="430" cy="1244" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="1249" text-anchor="middle" font-size="13.5">Đánh giá mức độ buổi tập</text>
+<ellipse cx="430" cy="1336" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="430" y="1333" text-anchor="middle" font-size="13.5">Xem hồ sơ, chuỗi ngày tập,</text><text x="430" y="1349" text-anchor="middle" font-size="13.5">huy hiệu</text>
+<ellipse cx="760" cy="560" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="760" y="557" text-anchor="middle" font-size="13.5">Kiểm tra trùng giờ</text><text x="760" y="573" text-anchor="middle" font-size="13.5">(Serializable)</text>
+<ellipse cx="760" cy="640" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="760" y="645" text-anchor="middle" font-size="13.5">Thanh toán VietQR</text>
+<ellipse cx="760" cy="720" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="760" y="725" text-anchor="middle" font-size="13.5">Đặt kèm đồ uống</text>
+<ellipse cx="760" cy="1060" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="760" y="1057" text-anchor="middle" font-size="13.5">Chuyển phí sự kiện</text><text x="760" y="1073" text-anchor="middle" font-size="13.5">qua VietQR</text>
+<ellipse cx="760" cy="1152" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="760" y="1149" text-anchor="middle" font-size="13.5">Chấm điểm 5 môn,</text><text x="760" y="1165" text-anchor="middle" font-size="13.5">nêu lý do</text>
+<ellipse cx="1090" cy="150" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="155" text-anchor="middle" font-size="13.5">Tiếp nhận, xử lý sự cố</text>
+<ellipse cx="1090" cy="246" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="251" text-anchor="middle" font-size="13.5">Xử lý đơn nước</text>
+<ellipse cx="1090" cy="342" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="339" text-anchor="middle" font-size="13.5">Phản hồi đánh giá,</text><text x="1090" y="355" text-anchor="middle" font-size="13.5">xem bảng điều khiển sân</text>
+<ellipse cx="1090" cy="438" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="435" text-anchor="middle" font-size="13.5">Quản lý sự kiện</text><text x="1090" y="451" text-anchor="middle" font-size="13.5">(ảnh, phí, công bố)</text>
+<ellipse cx="1090" cy="534" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="531" text-anchor="middle" font-size="13.5">Xem người đăng ký</text><text x="1090" y="547" text-anchor="middle" font-size="13.5">và mã thanh toán</text>
+<ellipse cx="1090" cy="630" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="635" text-anchor="middle" font-size="13.5">Quản lý sân</text>
+<ellipse cx="1090" cy="726" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="731" text-anchor="middle" font-size="13.5">Quản lý đặt sân</text>
+<ellipse cx="1090" cy="822" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="819" text-anchor="middle" font-size="13.5">Quản lý đồ uống,</text><text x="1090" y="835" text-anchor="middle" font-size="13.5">báo cáo doanh thu nước</text>
+<ellipse cx="1090" cy="918" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="923" text-anchor="middle" font-size="13.5">Quản lý nhân viên</text>
+<ellipse cx="1090" cy="1014" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="1019" text-anchor="middle" font-size="13.5">Trả lời, bồi thường sự cố</text>
+<ellipse cx="1090" cy="1110" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="1115" text-anchor="middle" font-size="13.5">Xem tổng quan hệ thống</text>
+<ellipse cx="1090" cy="1206" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="1090" y="1211" text-anchor="middle" font-size="13.5">Leo thang sự cố quá hạn</text>
+<ellipse cx="760" cy="250" rx="128" ry="33" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><text x="760" y="255" text-anchor="middle" font-size="13.5">Nhận thông báo (chuông)</text>
+<g stroke="#0e7490" stroke-width="2.4" fill="#fff"><circle cx="110" cy="276" r="13"/><path d="M110 289V328M86 304H134M110 328L92 356M110 328L128 356" fill="none"/></g><text x="110" y="380" text-anchor="middle" font-size="15" font-weight="700">Khách vãng lai</text>
+<g stroke="#12804f" stroke-width="2.4" fill="#fff"><circle cx="110" cy="862" r="13"/><path d="M110 875V914M86 890H134M110 914L92 942M110 914L128 942" fill="none"/></g><text x="110" y="966" text-anchor="middle" font-size="15" font-weight="700">Khách hàng</text>
+<g stroke="#b9631f" stroke-width="2.4" fill="#fff"><circle cx="1445" cy="208" r="13"/><path d="M1445 221V260M1421 236H1469M1445 260L1427 288M1445 260L1463 288" fill="none"/></g><text x="1445" y="312" text-anchor="middle" font-size="15" font-weight="700">Nhân viên</text>
+<g stroke="#2d68b8" stroke-width="2.4" fill="#fff"><circle cx="1445" cy="582" r="13"/><path d="M1445 595V634M1421 610H1469M1445 634L1427 662M1445 634L1463 662" fill="none"/></g><text x="1445" y="686" text-anchor="middle" font-size="15" font-weight="700">Chủ sân</text>
+<g stroke="#6d4fc2" stroke-width="2.4" fill="#fff"><circle cx="1445" cy="972" r="13"/><path d="M1445 985V1024M1421 1000H1469M1445 1024L1427 1052M1445 1024L1463 1052" fill="none"/></g><text x="1445" y="1076" text-anchor="middle" font-size="15" font-weight="700">Quản trị viên</text>
+<g stroke="#475569" stroke-width="2.4" fill="#fff"><circle cx="1445" cy="1168" r="13"/><path d="M1445 1181V1220M1421 1196H1469M1445 1220L1427 1248M1445 1220L1463 1248" fill="none"/></g><text x="1445" y="1272" text-anchor="middle" font-size="15" font-weight="700">Bộ đếm thời gian</text>
+</svg>

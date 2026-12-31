@@ -4,7 +4,7 @@
     ViewData["Title"] = isNew ? "Tạo sự kiện" : "Sửa sự kiện";
 }
 <h3 class="mb-3">@ViewData["Title"]</h3>
-<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" class="panel-card p-4" style="max-width:46rem">
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id.ToString())" method="post" enctype="multipart/form-data" class="panel-card p-4" style="max-width:46rem">
   <div asp-validation-summary="All" class="text-danger"></div>
   <div class="mb-3"><label class="form-label" asp-for="Title">Tên sự kiện</label><input asp-for="Title" class="form-control" maxlength="150" required /></div>
   <div class="mb-3"><label class="form-label" asp-for="Description">Mô tả</label><textarea asp-for="Description" class="form-control" rows="4" maxlength="1000"></textarea></div>
@@ -15,6 +15,7 @@
         <option value="">Không gắn sân</option>
         @foreach (var c in Model.MyCourts) { <option value="@c.Id">@(c.Name + (c.Status == CourtStatus.Closed ? " (đã ngừng hoạt động)" : ""))</option> }
       </select>
+      <div class="form-text">Khách đã thích sân này sẽ nhận thông báo khi sự kiện được công bố. Không gắn sân thì không có ai nhận.</div>
     </div>
     <div class="col-md-5">
       <label class="form-label" asp-for="SportType">Môn</label>
@@ -28,6 +29,16 @@
     <div class="col-md-4"><label class="form-label" asp-for="RegistrationDeadline">Hạn đăng ký</label><input type="datetime-local" name="RegistrationDeadline" id="RegistrationDeadline" class="form-control" value="@Model.RegistrationDeadline?.ToString("yyyy-MM-ddTHH:mm")" required /></div>
     <div class="col-md-6"><label class="form-label" asp-for="MaxParticipants">Số người tối đa</label><input asp-for="MaxParticipants" class="form-control" type="number" min="1" max="1000" /></div>
     <div class="col-md-6"><label class="form-label" asp-for="EntryFee">Phí tham gia (đ, 0 = miễn phí)</label><input type="number" name="EntryFee" id="EntryFee" class="form-control" min="0" step="1000" value="@Model.EntryFee.ToString("0")" /></div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" asp-for="Image">Ảnh sự kiện (không bắt buộc)</label>
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+      <img class="pro-event-now" src="@Model.ImageUrl" alt="Ảnh đang dùng" />
+      <div class="form-check mb-2"><input asp-for="RemoveImage" class="form-check-input" /><label class="form-check-label" asp-for="RemoveImage">Bỏ ảnh này, dùng ảnh của môn</label></div>
+    }
+    <input class="form-control" type="file" asp-for="Image" accept="image/jpeg,image/png,image/webp" />
+    <div class="form-text">JPG, PNG hoặc WEBP, tối đa 4 MB, nên dùng ảnh ngang 16:9. Không có ảnh thì hiện ảnh của môn.</div>
   </div>
   <div class="form-check mb-3"><input asp-for="Publish" class="form-check-input" /><label class="form-check-label" asp-for="Publish">Công bố cho khách đăng ký</label></div>
   <button class="btn btn-success">Lưu</button>

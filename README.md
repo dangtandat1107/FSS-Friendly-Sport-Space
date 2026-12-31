@@ -23,7 +23,7 @@ FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông,
 - **Hai người bấm cùng một khung giờ** → giao dịch mức `Serializable` + `ExpiresAt` giữ chỗ 15 phút, chống trùng và chống khóa DB chờ tiền.
 - **Chuyển khoản dễ sai** → tự dựng chuỗi **VietQR** đúng chuẩn EMVCo/NAPAS (TLV + CRC-16) ngay trên server, không gọi API bên thứ ba.
 - **Chấn thương giữa trận** → luồng SOS có SLA (5 phút với y tế), nhật ký trạng thái, tự leo thang khi quá hạn.
-- **Làm sao để người chơi quay lại** → chuỗi ngày tập (nghỉ 2 ngày vẫn giữ streak), huy hiệu, quiz "Thử tài".
+- **Làm sao để người chơi quay lại** → chuỗi ngày tập (nghỉ 2 ngày vẫn giữ streak), huy hiệu.
 
 ## ✨ Tính năng chính
 
@@ -34,9 +34,9 @@ FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông,
 | 💳 **VietQR tự sinh** | QR điền sẵn ngân hàng, số tiền, nội dung `FSS<mã lịch>` — tự dựng chuỗi TLV + CRC-16, không phụ thuộc dịch vụ ngoài |
 | 🚨 **Sự cố hai luồng** | SOS trong giờ chơi (SLA 5–15 phút) và phản hồi sau buổi chơi (24–72 giờ), có nhật ký và leo thang |
 | 🔥 **Streak & huy hiệu** | Chuỗi ngày tập giữ khi nghỉ ≤ 2 ngày, ngày chấn thương được tha; 4 mốc huy hiệu, chuỗi ≥ 7 ngày tặng nước |
-| 🧠 **Chatbot luật** | Hỏi đáp luật chơi + gợi ý môn theo hồ sơ thể trạng, chạy bằng luật viết tay, không gọi LLM |
+| 🧠 **Chatbot luật** | Chấm điểm 5 môn theo mục đích, số người, ngân sách, cường độ, chấn thương, giờ rảnh rồi nêu lý do. Luật viết tay, không gọi LLM |
 | 🔔 **Chuông thông báo** | Số tin chưa đọc trên thanh menu, tự cập nhật mỗi 5 giây: lịch mới, thanh toán, hủy lịch, sự cố, sự kiện |
-| 🎯 **Thử tài** | Quiz kiến thức thể thao theo môn, chỉ hiển thị với tài khoản Khách hàng |
+| 📅 **Sự kiện** | Chủ sân tạo sự kiện kèm ảnh riêng; khách đăng ký, phí tham gia chuyển qua VietQR hoặc trả trực tiếp |
 | 🔐 **4 vai trò** | Guest · Customer · Owner · Staff · Admin — phân quyền theo RBAC + quyền sở hữu sân |
 
 ## 🏗️ Kiến trúc
@@ -73,7 +73,7 @@ Luồng tổng quát:
 
 ## 🗄️ Cơ sở dữ liệu
 
-**23 bảng, 34 quan hệ, 16 migration** (không tính 4 bảng phụ Identity tự tạo và bảng lịch sử migration của EF). Chia 8 nhóm:
+**23 bảng, 34 quan hệ, 17 migration** (không tính 4 bảng phụ Identity tự tạo và bảng lịch sử migration của EF). Chia 8 nhóm:
 
 | Nhóm | Bảng |
 |---|---|
@@ -94,7 +94,7 @@ Năm quan hệ then chốt:
 - **AspNetUsers → UserStats** (1-1): `UserId` vừa là khóa chính vừa là khóa ngoại.
 - **Bookings → BookingItems** (1-n): mỗi dòng chép lại tên, đơn giá và thành tiền lúc đặt.
 
-> Sơ đồ ERD (mức logic) và RD (mức vật lý) có trong báo cáo đồ án. File DBML nguồn nằm trong thư mục `docs/`.
+> Sơ đồ ERD (mức logic) và RD (mức vật lý) có trong báo cáo đồ án. Bản vẽ và nguồn nằm trong `docs/diagrams/`: `erd.svg`, `erd.png`, `fss.dbml`, `usecase.svg`, `usecase.png`, `usecase.puml`.
 
 
 ### "Cấu trúc thư mục":
@@ -168,11 +168,12 @@ Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 
 3. **Thanh toán**: vào trang thanh toán → quét QR bằng app ngân hàng (chỉ xem, đừng chuyển tiền thật) → bấm "Tôi đã chuyển khoản".
 4. **SOS**: trong giờ chơi → báo sự cố y tế → đăng nhập owner/staff → tiếp nhận → xem nhật ký trạng thái.
 5. **Chuông thông báo**: mở 2 trình duyệt, một bên là khách, một bên là chủ sân. Khách đặt sân, trong 5 giây chuông của chủ sân rung và tăng 1. Hai tab dùng chung một database (volume `sqldata`) nên hỏi lại mỗi 5 giây là đủ, không cần SignalR.
-6. **Streak & quiz**: trang Hồ sơ xem chuỗi + huy hiệu; bấm "Thử tài" (chỉ khách hàng thấy nút).
+6. **Streak**: trang Hồ sơ xem chuỗi + huy hiệu.
+7. **Sự kiện có phí**: chủ sân tạo sự kiện 100.000 đ → khách bấm Đăng ký → quét QR → "Tôi đã chuyển khoản" → chủ sân thấy mã `FSS-EVT-...` trong danh sách đăng ký.
 
 ## ⚠️ Hạn chế
 
-- Chưa có webhook ngân hàng → xác nhận thanh toán theo lời khách (giả lập đồ án).
+- Chưa có webhook ngân hàng → tiền sân và phí sự kiện đều xác nhận theo lời khách (giả lập đồ án, không phải cổng thanh toán thật).
 - Chưa có unit test — kiểm thử hộp đen bằng 10 kịch bản.
 - Mới chạy cục bộ, chưa HTTPS, chưa deploy công khai.
 - Chatbot theo luật viết tay, không gọi LLM.

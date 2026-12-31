@@ -1,0 +1,357 @@
+// FSS: 23 bảng, 34 quan hệ. Sinh từ database thật sau 17 migration (đã bỏ quiz, không có bảng nào của quiz).
+// Mở tại dbdiagram.io. Không tính 4 bảng phụ Identity và __EFMigrationsHistory.
+
+Table AspNetUsers [headercolor: #2d68b8] {
+  Id nvarchar(450) [pk]
+  FullName nvarchar(max) [not null]
+  UserName nvarchar(256) [null]
+  NormalizedUserName nvarchar(256) [null, unique]
+  Email nvarchar(256) [null]
+  NormalizedEmail nvarchar(256) [null]
+  EmailConfirmed bit [not null]
+  PasswordHash nvarchar(max) [null]
+  SecurityStamp nvarchar(max) [null]
+  ConcurrencyStamp nvarchar(max) [null]
+  PhoneNumber nvarchar(max) [null]
+  PhoneNumberConfirmed bit [not null]
+  TwoFactorEnabled bit [not null]
+  LockoutEnd datetimeoffset [null]
+  LockoutEnabled bit [not null]
+  AccessFailedCount int [not null]
+  TrustScore int [not null]
+}
+
+Table AspNetRoles [headercolor: #2d68b8] {
+  Id nvarchar(450) [pk]
+  Name nvarchar(256) [null]
+  NormalizedName nvarchar(256) [null, unique]
+  ConcurrencyStamp nvarchar(max) [null]
+}
+
+Table AspNetUserRoles [headercolor: #2d68b8] {
+  UserId nvarchar(450)
+  RoleId nvarchar(450)
+  indexes {
+    (UserId, RoleId) [pk]
+  }
+}
+
+Table Courts [headercolor: #12804f] {
+  Id int [pk]
+  Name nvarchar(100) [not null]
+  SportType int [not null]
+  District nvarchar(50) [not null]
+  Address nvarchar(200) [not null]
+  PricePerHour decimal(18,0) [not null]
+  Status int [not null]
+  OwnerId nvarchar(450) [not null]
+  CourtFormat int [not null]
+  IsIndoor bit [not null]
+  Surface int [not null]
+  SlotDurationMinutes int [not null]
+  CloseHour int [not null]
+  OpenHour int [not null]
+}
+
+Table Staffs [headercolor: #12804f] {
+  Id int [pk]
+  UserId nvarchar(450) [not null]
+  CourtId int [not null]
+  IsActive bit [not null]
+  CreatedAt datetime2 [not null]
+}
+
+Table Products [headercolor: #12804f] {
+  Id int [pk]
+  Name nvarchar(120) [not null]
+  Description nvarchar(300) [null]
+  Price decimal(18,0) [not null]
+  Category int [not null]
+  CourtId int [not null]
+  IsActive bit [not null]
+  Stock int [not null]
+  CreatedAt datetime2 [not null]
+  ImageUrl nvarchar(300) [null]
+}
+
+Table Promotions [headercolor: #12804f] {
+  Id int [pk]
+  Name nvarchar(100) [not null]
+  Type int [not null]
+  Condition int [not null]
+  Reward int [not null]
+  IsActive bit [not null]
+}
+
+Table Bookings [headercolor: #b9631f] {
+  Id int [pk]
+  CourtId int [not null]
+  CustomerId nvarchar(450) [not null]
+  StartTime datetime2 [not null]
+  EndTime datetime2 [not null]
+  TotalPrice decimal(18,0) [not null]
+  Status int [not null]
+  CreatedAt datetime2 [not null]
+  ExpiresAt datetime2 [null]
+  DrinkStatus int [not null]
+  DrinksTotal decimal(18,0) [not null]
+}
+
+Table BookingItems [headercolor: #b9631f] {
+  Id int [pk]
+  BookingId int [not null]
+  ProductId int [not null]
+  ProductName nvarchar(120) [not null]
+  Quantity int [not null]
+  UnitPrice decimal(18,0) [not null]
+  TotalPrice decimal(18,0) [not null]
+  IsFreeGift bit [not null]
+}
+
+Table Payments [headercolor: #b9631f] {
+  Id int [pk]
+  BookingId int [not null]
+  Amount decimal(18,0) [not null]
+  Method int [not null]
+  Status int [not null]
+  TransactionCode nvarchar(50) [not null]
+  CreatedAt datetime2 [not null]
+  PaidAt datetime2 [null]
+}
+
+Table Reviews [headercolor: #b42318] {
+  Id int [pk]
+  CustomerId nvarchar(450) [not null]
+  CourtId int [not null]
+  BookingId int [not null, unique]
+  Rating int [not null]
+  Comment nvarchar(1000) [null]
+  CreatedAt datetime2 [not null]
+  OwnerResponse nvarchar(500) [null]
+  OwnerResponseAt datetime2 [null]
+  OwnerResponseRole nvarchar(10) [null]
+}
+
+Table Incidents [headercolor: #b42318] {
+  Id int [pk]
+  BookingId int [not null]
+  CourtId int [not null]
+  ReporterId nvarchar(450) [not null]
+  IsRealTime bit [not null]
+  Source int [not null]
+  Category int [not null]
+  Severity int [not null]
+  Status int [not null]
+  Reason int [null]
+  Description nvarchar(1000) [not null]
+  CreatedAt datetime2 [not null]
+  SlaDeadline datetime2 [not null]
+  AcknowledgedAt datetime2 [null]
+  ResolvedAt datetime2 [null]
+  ClosedAt datetime2 [null]
+  EscalatedAt datetime2 [null]
+  HandledById nvarchar(450) [null]
+  ResolutionNote nvarchar(1000) [null]
+  OwnerResponse nvarchar(1000) [null]
+  Compensation int [not null]
+  DuplicateOfId int [null]
+  ReportCount int [not null]
+  IsVerified bit [not null]
+}
+
+Table IncidentLogs [headercolor: #b42318] {
+  Id int [pk]
+  IncidentId int [not null]
+  Action nvarchar(60) [not null]
+  FromStatus int [null]
+  ToStatus int [null]
+  Note nvarchar(1000) [null]
+  ActorId nvarchar(max) [null]
+  ActorName nvarchar(120) [not null]
+  ActorRole nvarchar(20) [not null]
+  CreatedAt datetime2 [not null]
+}
+
+Table UserStats [headercolor: #a16207] {
+  UserId nvarchar(450) [pk]
+  CurrentStreak int [not null]
+  LongestStreak int [not null]
+  TotalBookings int [not null]
+  MonthlyBookings int [not null]
+  YearlyBookings int [not null]
+  LastBookingDate date [null]
+  UpdatedAt datetime2 [not null]
+  GraceDaysUsedThisMonth int [not null]
+}
+
+Table Badges [headercolor: #a16207] {
+  Id int [pk]
+  Code nvarchar(30) [not null, unique]
+  Name nvarchar(60) [not null]
+  Icon nvarchar(16) [not null]
+  RequiredStreakDays int [not null]
+  Description nvarchar(200) [not null]
+}
+
+Table UserBadges [headercolor: #a16207] {
+  Id int [pk]
+  UserId nvarchar(450) [not null]
+  BadgeId int [not null]
+  EarnedAt datetime2 [not null]
+  IsSeen bit [not null]
+}
+
+Table ChatMessages [headercolor: #6d4fc2] {
+  Id int [pk]
+  UserId nvarchar(450) [null]
+  Sender int [not null]
+  Content nvarchar(1000) [not null]
+  Intent nvarchar(50) [null]
+  CreatedAt datetime2 [not null]
+}
+
+Table UserPreferences [headercolor: #6d4fc2] {
+  UserId nvarchar(450) [pk]
+  FitnessLevel int [not null]
+  Goals int [not null]
+  Frequency int [not null]
+  HasJointIssue bit [not null]
+  PrefersTeam bit [not null]
+  LastRecommendationAt datetime2 [null]
+  UpdatedAt datetime2 [not null]
+  HeightCm int [null]
+  WeightKg decimal(5,1) [null]
+  Budget int [null, note: 'thêm ở AddEventImageAndPaymentCode']
+  FreeTime int [null, note: 'thêm ở AddEventImageAndPaymentCode']
+  Injury int [null, note: 'thêm ở AddEventImageAndPaymentCode']
+  Intensity int [null, note: 'thêm ở AddEventImageAndPaymentCode']
+  PartySize int [null, note: 'thêm ở AddEventImageAndPaymentCode']
+}
+
+Table WorkoutFeedback [headercolor: #6d4fc2] {
+  Id int [pk]
+  BookingId int [not null, unique]
+  UserId nvarchar(450) [not null]
+  Level int [not null]
+  Note nvarchar(300) [null]
+  CreatedAt datetime2 [not null]
+}
+
+Table Events [headercolor: #0e7490] {
+  Id int [pk]
+  OwnerId nvarchar(450) [not null]
+  CourtId int [null]
+  Title nvarchar(150) [not null]
+  Description nvarchar(1000) [null]
+  SportType int [not null]
+  StartTime datetime2 [not null]
+  EndTime datetime2 [not null]
+  RegistrationDeadline datetime2 [not null]
+  MaxParticipants int [not null]
+  EntryFee decimal(18,0) [not null]
+  Status int [not null]
+  CreatedAt datetime2 [not null]
+  ImageUrl nvarchar(300) [null, note: 'thêm ở AddEventImageAndPaymentCode']
+}
+
+Table EventRegistrations [headercolor: #0e7490] {
+  Id int [pk]
+  EventId int [not null]
+  UserId nvarchar(450) [not null]
+  RegisteredAt datetime2 [not null]
+  Status int [not null]
+  PaymentCode nvarchar(50) [null, note: 'thêm ở AddEventImageAndPaymentCode']
+}
+
+Table UserFavorites [headercolor: #0e7490] {
+  Id int [pk]
+  UserId nvarchar(450) [not null]
+  CourtId int [not null]
+  CreatedAt datetime2 [not null]
+}
+
+Table Notifications [headercolor: #475569] {
+  Id int [pk]
+  UserId nvarchar(450) [not null]
+  Type int [not null]
+  Title nvarchar(150) [not null]
+  Message nvarchar(500) [not null]
+  LinkUrl nvarchar(300) [null]
+  IsRead bit [not null]
+  CreatedAt datetime2 [not null]
+}
+
+Ref: AspNetUserRoles.RoleId > AspNetRoles.Id [delete: cascade]
+Ref: AspNetUserRoles.UserId > AspNetUsers.Id [delete: cascade]
+Ref: BookingItems.BookingId > Bookings.Id [delete: cascade]
+Ref: BookingItems.ProductId > Products.Id [delete: no action]
+Ref: Bookings.CourtId > Courts.Id [delete: no action]
+Ref: Bookings.CustomerId > AspNetUsers.Id [delete: no action]
+Ref: ChatMessages.UserId > AspNetUsers.Id [delete: set null]
+Ref: Courts.OwnerId > AspNetUsers.Id [delete: no action]
+Ref: EventRegistrations.EventId > Events.Id [delete: no action]
+Ref: EventRegistrations.UserId > AspNetUsers.Id [delete: cascade]
+Ref: Events.CourtId > Courts.Id [delete: no action]
+Ref: Events.OwnerId > AspNetUsers.Id [delete: no action]
+Ref: IncidentLogs.IncidentId > Incidents.Id [delete: cascade]
+Ref: Incidents.BookingId > Bookings.Id [delete: no action]
+Ref: Incidents.CourtId > Courts.Id [delete: no action]
+Ref: Incidents.DuplicateOfId > Incidents.Id [delete: no action]
+Ref: Incidents.HandledById > AspNetUsers.Id [delete: no action]
+Ref: Incidents.ReporterId > AspNetUsers.Id [delete: no action]
+Ref: Notifications.UserId > AspNetUsers.Id [delete: cascade]
+Ref: Payments.BookingId > Bookings.Id [delete: no action]
+Ref: Products.CourtId > Courts.Id [delete: no action]
+Ref: Reviews.BookingId - Bookings.Id [delete: no action]
+Ref: Reviews.CourtId > Courts.Id [delete: no action]
+Ref: Reviews.CustomerId > AspNetUsers.Id [delete: no action]
+Ref: Staffs.CourtId > Courts.Id [delete: no action]
+Ref: Staffs.UserId > AspNetUsers.Id [delete: no action]
+Ref: UserBadges.BadgeId > Badges.Id [delete: no action]
+Ref: UserBadges.UserId > AspNetUsers.Id [delete: cascade]
+Ref: UserFavorites.CourtId > Courts.Id [delete: cascade]
+Ref: UserFavorites.UserId > AspNetUsers.Id [delete: cascade]
+Ref: UserPreferences.UserId - AspNetUsers.Id [delete: cascade]
+Ref: UserStats.UserId - AspNetUsers.Id [delete: cascade]
+Ref: WorkoutFeedback.BookingId - Bookings.Id [delete: no action]
+Ref: WorkoutFeedback.UserId > AspNetUsers.Id [delete: no action]
+
+TableGroup "Phân quyền" {
+  AspNetUsers
+  AspNetRoles
+  AspNetUserRoles
+}
+TableGroup "Sân" {
+  Courts
+  Staffs
+  Products
+  Promotions
+}
+TableGroup "Đặt sân" {
+  Bookings
+  BookingItems
+  Payments
+}
+TableGroup "Đánh giá và sự cố" {
+  Reviews
+  Incidents
+  IncidentLogs
+}
+TableGroup "Gamification" {
+  UserStats
+  Badges
+  UserBadges
+}
+TableGroup "Chatbot và gợi ý" {
+  ChatMessages
+  UserPreferences
+  WorkoutFeedback
+}
+TableGroup "Sự kiện và yêu thích" {
+  Events
+  EventRegistrations
+  UserFavorites
+}
+TableGroup "Thông báo" {
+  Notifications
+}

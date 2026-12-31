@@ -7,8 +7,8 @@ using SportBooking.Web.ViewModels;
 namespace SportBooking.Web.Services;
 
 // Rule-based recommendation engine (expert system): không gọi LLM hay API bên ngoài.
-// Ba phần: (1) nhận diện ý định bằng từ khóa tiếng Việt, (2) trắc nghiệm 6 bước, (3) luật gợi ý môn thể thao.
-// Mọi từ khóa, lời thoại và luật nằm trong file này để chỉnh một chỗ.
+// Ba phần: (1) nhận diện ý định bằng từ khóa tiếng Việt, (2) trắc nghiệm nhanh, (3) chấm điểm môn thể thao (SportScoring.cs).
+// Từ khóa và lời thoại nằm trong file này; trọng số và bảng điểm nằm trong SportScoring.cs.
 public interface IChatbotService
 {
     Task<ChatReply> ReplyAsync(string? userId, string message);
@@ -111,13 +111,13 @@ public class ChatbotService : IChatbotService
         {
             "medical_emergency" => await MedicalAsync(userId),
             "onboarding_never" => await StartOnboardingAsync(userId, intent, FitnessLevel.Never,
-                "Chào mừng bạn đến với thể thao! Mình hỏi nhanh 6 câu để gợi ý môn phù hợp nhé."),
+                $"Chào mừng bạn đến với thể thao! Mình hỏi nhanh {Steps.Length} câu để gợi ý môn phù hợp nhé."),
             "onboarding_returning" => await StartOnboardingAsync(userId, intent, FitnessLevel.Beginner,
-                "Quay lại luyện tập là một khởi đầu rất tốt! Mình hỏi nhanh 6 câu để chọn môn vừa sức cho bạn nhé."),
+                $"Quay lại luyện tập là một khởi đầu rất tốt! Mình hỏi nhanh {Steps.Length} câu để chọn môn vừa sức cho bạn nhé."),
             "gentle" => await StartOnboardingAsync(userId, intent, FitnessLevel.Beginner,
-                "Mình sẽ ưu tiên các môn nhẹ nhàng, ít va chạm. Trả lời nhanh 6 câu để mình gợi ý chính xác hơn nhé."),
+                $"Mình sẽ ưu tiên các môn nhẹ nhàng, ít va chạm. Trả lời nhanh {Steps.Length} câu để mình gợi ý chính xác hơn nhé."),
             "reevaluate" => await StartOnboardingAsync(userId, intent, FitnessLevel.Beginner,
-                "Cảm ơn bạn đã cho mình biết. Mình hỏi lại 6 câu để gợi ý môn khác phù hợp hơn nhé."),
+                $"Cảm ơn bạn đã cho mình biết. Mình hỏi lại {Steps.Length} câu để gợi ý môn khác phù hợp hơn nhé."),
             "price" => await PriceAsync(),
             "booking" => BookingLink(),
             _ => General()
@@ -185,7 +185,7 @@ public class ChatbotService : IChatbotService
         return r;
     }
 
-    // ================= 5. Trắc nghiệm onboarding (6 bước) =================
+    // ================= 5. Trắc nghiệm onboarding =================
     // Câu 1-2 (chiều cao, cân nặng) không bắt buộc: khách bấm "Bỏ qua" (answer = SkipValue) thì lưu null. Giá trị của nút là số giữa của khoảng
     // (1m55-1m65 -> 160 cm; 60-70kg -> 65 kg), hai đầu lấy 150/190 cm và 45/85 kg. Không hỏi tuổi, giới tính hay bệnh nền.
     private const int SkipValue = -1;
@@ -196,13 +196,20 @@ public class ChatbotService : IChatbotService
     {
         ("Chiều cao của bạn?", new[] { ("Dưới 1m55", 150), ("1m55-1m65", 160), ("1m65-1m75", 170), ("1m75-1m85", 180), ("Trên 1m85", 190) }),
         ("Cân nặng của bạn?", new[] { ("Dưới 50kg", 45), ("50-60kg", 55), ("60-70kg", 65), ("70-80kg", 75), ("Trên 80kg", 85) }),
-        ("Mục tiêu của bạn?", new[] { ("Giảm cân", (int)SportGoal.LoseWeight), ("Tăng sức bền", (int)SportGoal.Endurance),
-                                      ("Vui với bạn bè", (int)SportGoal.FunWithFriends), ("Thi đấu", (int)SportGoal.Competition) }),
+        ("Bạn chơi để làm gì?", new[] { ("Giảm cân", (int)SportGoal.LoseWeight), ("Tăng sức bền", (int)SportGoal.Endurance),
+                                        ("Vui cùng nhóm", (int)SportGoal.FunWithFriends), ("Thi đấu nhẹ", (int)SportGoal.Competition) }),
         ("Bạn tập mấy lần/tuần?", new[] { ("1 lần", (int)TrainingFrequency.OnceWeek), ("2-3 lần", (int)TrainingFrequency.TwoThreeWeek),
                                          ("Hàng ngày", (int)TrainingFrequency.Daily) }),
-        ("Bạn có vấn đề về khớp hoặc chấn thương cũ không?", new[] { ("Có", 1), ("Không", 0) }),
-        ("Bạn thích chơi đồng đội hay cá nhân?", new[] { ("Đồng đội", 1), ("Cá nhân", 0) })
+        ("Có mấy người chơi, tính cả bạn?", new[] { ("1 mình", 1), ("2 người", 2), ("3-5 người", 4), ("6-10 người", 8), ("Trên 10 người", 12) }),
+        ("Ngân sách thuê sân mỗi giờ (cả nhóm)?", Options<BudgetLevel>()),
+        ("Bạn muốn vận động mức nào?", Options<IntensityLevel>()),
+        ("Bạn có chấn thương cũ hoặc chỗ nào hay đau không?", Options<InjuryArea>()),
+        ("Bạn thường rảnh lúc nào?", Options<FreeTimeSlot>())
     };
+
+    // Nút trả lời lấy từ enum: nhãn là Display Name, giá trị là số nguyên của enum
+    private static (string Label, int Value)[] Options<T>() where T : struct, Enum =>
+        Enum.GetValues<T>().Select(v => (v.DisplayName(), Convert.ToInt32(v))).ToArray();
 
     private static QuickReplyGroup StepGroup(int step)
     {
@@ -212,7 +219,7 @@ public class ChatbotService : IChatbotService
         if (optional) opts.Add(new QuickOption("Bỏ qua", SkipValue.ToString(), Skip: true));
         return new QuickReplyGroup
         {
-            Kind = "quiz", Step = step, Title = $"Câu {step}/{Steps.Length}: {title}",
+            Kind = "step", Step = step, Title = $"Câu {step}/{Steps.Length}: {title}",
             Options = opts, Note = optional ? BodyPrivacyNote : null
         };
     }
@@ -222,18 +229,25 @@ public class ChatbotService : IChatbotService
         var r = new ChatReply();
         r.Lines.Add(intro);
 
-        // Khách chưa đăng nhập: không lưu được hồ sơ nên không làm trắc nghiệm. Gợi ý theo mặc định an toàn và mời đăng nhập
+        // Khách chưa đăng nhập: không lưu được hồ sơ nên không làm trắc nghiệm, chỉ gợi ý nhanh và mời đăng nhập
         if (userId == null)
         {
-            var guest = new UserPreferences
-            {
-                FitnessLevel = entryLevel, Goals = SportGoal.FunWithFriends, Frequency = TrainingFrequency.OnceWeek,
-                HasJointIssue = intent == "gentle", PrefersTeam = false
-            };
+            // Gợi ý theo số người đi cùng, tính bằng đúng bộ chấm điểm nên không phải lúc nào cũng ra một môn
             r.Lines.Clear();
-            r.Lines.Add("Với người mới hoặc cần môn nhẹ nhàng, mình gợi ý:");
-            await AppendRecommendationAsync(r, RecommendSport(guest, Array.Empty<BookingHistory>(), null));
-            r.Lines.Add("Đăng nhập để làm trắc nghiệm 6 câu, mình sẽ lưu hồ sơ và gợi ý sát với bạn hơn.");
+            r.Lines.Add("Môn hợp với bạn còn tùy đi mấy người và muốn chơi nặng hay nhẹ. Gợi ý nhanh:");
+            var gentle = intent == "gentle";
+            foreach (var (who, size, budget) in new[] { ("2 người", 2, BudgetLevel.Under200), ("Nhóm 3-5 người", 4, BudgetLevel.Under200), ("Nhóm 6-10 người", 8, BudgetLevel.From350To700) })
+            {
+                var guest = new UserPreferences
+                {
+                    FitnessLevel = entryLevel, Goals = SportGoal.FunWithFriends, PartySize = size, Budget = budget,
+                    Intensity = gentle || size == 4 ? IntensityLevel.Light : IntensityLevel.Medium
+                };
+                var pick = RecommendSport(guest, Array.Empty<BookingHistory>(), null).Picks[0];
+                r.Lines.Add($"• {who}: {pick.Label}");
+                r.Links.Add(new ChatLink($"Đặt sân {pick.Sport.Meta().Label} →", $"~/Courts?sport={pick.Sport}"));
+            }
+            r.Lines.Add($"Đăng nhập để làm trắc nghiệm {Steps.Length} câu, mình sẽ chấm điểm từng môn theo đúng hồ sơ của bạn.");
             r.Links.Add(new ChatLink("Đăng nhập", "~/Account/Login"));
             r.Links.Add(new ChatLink("Đăng ký", "~/Account/Register"));
             return r;
@@ -284,8 +298,12 @@ public class ChatbotService : IChatbotService
                         _ => FitnessLevel.Beginner
                     };
                 break;
-            case 5: pref.HasJointIssue = answer == 1; break;
-            case 6: pref.PrefersTeam = answer == 1; break;
+            // Hai cột cũ HasJointIssue, PrefersTeam vẫn được ghi, suy ra từ câu trả lời chi tiết hơn
+            case 5: pref.PartySize = answer; pref.PrefersTeam = answer >= 4; break;
+            case 6: pref.Budget = (BudgetLevel)answer; break;
+            case 7: pref.Intensity = (IntensityLevel)answer; break;
+            case 8: pref.Injury = (InjuryArea)answer; pref.HasJointIssue = pref.Injury != InjuryArea.None; break;
+            case 9: pref.FreeTime = (FreeTimeSlot)answer; break;
         }
         pref.UpdatedAt = DateTime.Now;
 
@@ -307,7 +325,7 @@ public class ChatbotService : IChatbotService
             await _db.SaveChangesAsync();
 
             reply = new ChatReply { Intent = "recommendation" };
-            reply.Lines.Add("Dựa trên câu trả lời của bạn, mình gợi ý:");
+            reply.Lines.Add("Mình đã chấm điểm 5 môn theo câu trả lời của bạn:");
             await AppendRecommendationAsync(reply, rec);
         }
 
@@ -327,41 +345,10 @@ public class ChatbotService : IChatbotService
     }
 
     // ================= 6. Recommendation engine =================
-    private const int FavoriteMinPlays = 3;      // chơi từ 3 lần trở lên thì coi là môn quen
     private const int HotStreakDays = 7;
 
     private static SportPick Pickleball(string reason) => new(SportType.Pickleball, "Pickleball", reason);
     private static SportPick BadmintonDoubles(string reason) => new(SportType.Badminton, "Cầu lông đánh đôi (sân trong nhà)", reason, Doubles: true);
-    private static SportPick BadmintonSingles(string reason) => new(SportType.Badminton, "Cầu lông đánh đơn", reason);
-    private static SportPick Badminton(string reason) => new(SportType.Badminton, "Cầu lông", reason);
-    private static SportPick Football5(string reason) => new(SportType.Football, "Bóng đá sân 5", reason, CourtFormat.Five);
-    private static SportPick Football7(string reason) => new(SportType.Football, "Bóng đá sân 7", reason, CourtFormat.Seven);
-    private static SportPick Football11(string reason) => new(SportType.Football, "Bóng đá sân 11", reason, CourtFormat.Eleven);
-    private static SportPick Basketball3x3(string reason) => new(SportType.Basketball, "Bóng rổ 3x3 (nửa sân)", reason, CourtFormat.HalfCourt);
-    private static SportPick Basketball5x5(string reason) => new(SportType.Basketball, "Bóng rổ 5x5 (cả sân)", reason, CourtFormat.FullCourt);
-    private static SportPick Tennis(string reason) => new(SportType.Tennis, "Tennis", reason);
-
-    // Hạ cấp khi khách thấy quá nặng hoặc bị đau: Bóng đá -> sân 5, Tennis -> Pickleball, Cầu lông đơn -> đôi, Bóng rổ -> 3x3
-    private static SportPick Downgrade(SportPick x) => x.Sport switch
-    {
-        SportType.Football when x.Format != CourtFormat.Five => Football5("Sân nhỏ hơn, nhẹ hơn và mỗi buổi ngắn hơn."),
-        SportType.Tennis => Pickleball("Nhẹ hơn Tennis, sân nhỏ và dễ chơi hơn."),
-        SportType.Badminton when !x.Doubles => BadmintonDoubles("Đánh đôi nhẹ hơn đánh đơn vì có đồng đội chia sẻ vận động."),
-        SportType.Basketball when x.Format != CourtFormat.HalfCourt => Basketball3x3("Nửa sân 3x3 nhẹ hơn chơi cả sân."),
-        _ => x
-    };
-
-    // Nâng cấp khi khách thấy quá dễ: Pickleball -> Tennis, sân 5 -> 7 (-> 11 nếu nâng cao), cầu lông đôi -> đơn, Bóng rổ -> 5x5
-    private static SportPick Upgrade(SportPick x, FitnessLevel level) => x.Sport switch
-    {
-        SportType.Pickleball => Tennis("Nặng hơn Pickleball, di chuyển nhiều và thử thách hơn."),
-        SportType.Football when x.Format == CourtFormat.Five => Football7("Sân lớn hơn, chạy nhiều hơn và thử thách hơn."),
-        SportType.Football when x.Format == CourtFormat.Seven && level == FitnessLevel.Advanced => Football11("Sân tiêu chuẩn, cường độ cao hơn."),
-        SportType.Football when x.Format == CourtFormat.None => Football7("Sân lớn hơn, chạy nhiều hơn và thử thách hơn."),
-        SportType.Badminton when x.Doubles => BadmintonSingles("Đánh đơn vận động nhiều hơn đánh đôi."),
-        SportType.Basketball when x.Format != CourtFormat.FullCourt => Basketball5x5("Chơi cả sân 5x5, cường độ cao hơn."),
-        _ => x
-    };
 
     // Buổi gợi ý không dài hơn buổi vừa chơi: lấy độ dài mặc định của môn (CourtOptions) nhưng không vượt buổi trước
     private static SportPick WithMinutes(SportPick x, int lastMinutes)
@@ -370,10 +357,10 @@ public class ChatbotService : IChatbotService
         return x with { Minutes = lastMinutes > 0 ? Math.Min(d, lastMinutes) : d };
     }
 
+    // Chấm điểm cả 5 môn (SportScoring), lấy môn cao nhất làm gợi ý chính và môn kế tiếp làm gợi ý phụ
     public Recommendation RecommendSport(UserPreferences p, IReadOnlyList<BookingHistory> history, UserStats? streak,
         WorkoutFeedbackInfo? feedback = null, IReadOnlyCollection<SportType>? lowRated = null)
     {
-        var picks = new List<SportPick>();
         var notes = new List<string>();
         lowRated ??= Array.Empty<SportType>();
 
@@ -381,132 +368,32 @@ public class ChatbotService : IChatbotService
         var fb = feedback != null && (DateTime.Today - feedback.At.Date).Days <= ChatbotPolicy.FeedbackValidDays ? feedback : null;
         var injured = fb?.Level == WorkoutLevel.Injured;
         var tooHard = fb?.Level == WorkoutLevel.TooHard;
-        var tooEasy = fb?.Level == WorkoutLevel.TooEasy;
-        // Vừa bị đau hoặc chấn thương thì tạm tính như khớp yếu (chỉ trong phép tính này, không ghi vào hồ sơ)
-        var joint = p.HasJointIssue || injured;
-        var beginner = p.FitnessLevel is FitnessLevel.Never or FitnessLevel.Beginner;
+        var injury = SportScoring.EffectiveInjury(p, injured);
+        var tooEasy = fb?.Level == WorkoutLevel.TooEasy && injury == InjuryArea.None;   // đang có chỗ đau thì không nâng cường độ
+        var shift = injured || tooHard ? -1 : tooEasy ? 1 : 0;
 
-        // --- Luật theo thể trạng (nghiệp vụ chốt). Luật đầu tiên khớp sẽ quyết định danh sách ---
-        if (joint)
-        {
-            // Khớp yếu: chỉ môn nhẹ, sân nhỏ. Tuyệt đối không gợi ý Bóng đá sân 11 và Bóng rổ 5x5
-            picks.Add(Pickleball("Nhẹ nhàng, sân nhỏ, ít va chạm và ít phải bật nhảy."));
-            picks.Add(BadmintonDoubles("Đánh đôi trong nhà, cường độ vừa, ít va chạm."));
-            if (p.HasJointIssue) notes.Add("Nếu khớp đang đau, hãy hỏi ý kiến bác sĩ trước khi tập nhé.");
-        }
-        else if (beginner)
-        {
-            if (!p.PrefersTeam) picks.Add(Pickleball("Dễ học, sân nhỏ, chơi một mình hoặc đánh đôi đều được."));
-            else
-            {
-                picks.Add(BadmintonDoubles("Đánh đôi, dễ làm quen và vui khi có đồng đội."));
-                picks.Add(Football5("Sân nhỏ, chơi theo đội, dễ bắt nhịp."));
-            }
-        }
-        else if (p.Goals == SportGoal.Competition)
-        {
-            picks.Add(Tennis("Đối kháng trực tiếp, rèn kỹ thuật và thể lực để thi đấu."));
-            picks.Add(Badminton("Nhịp độ nhanh, nhiều giải phong trào để thi đấu."));
-        }
-        else if (p.PrefersTeam && p.Goals == SportGoal.FunWithFriends)
-        {
-            picks.Add(Basketball3x3("Nhịp độ nhanh, rất vui khi chơi cùng bạn bè."));
-            picks.Add(Football7("Chơi theo đội, vận động nhiều mà vẫn vui."));
-        }
-
-        // --- Luật theo chỉ số cơ thể (BMI châu Á + chiều cao). Đặt sau luật khớp yếu, trước luật mục tiêu ---
-        // Khách bỏ qua chiều cao/cân nặng (null) thì bmi = null, các điều kiện bên dưới đều sai và mọi luật cũ chạy y nguyên.
-        var bmi = CalcBmi(p.HeightCm, p.WeightKg);
-        var overweight = bmi >= ChatbotPolicy.BmiOverweight;      // so sánh với double? null cho kết quả false
-        var underweight = bmi < ChatbotPolicy.BmiUnderweight;
-        if (!joint)   // khớp yếu đã có danh sách môn nhẹ ở trên nên không thêm nữa
-        {
-            if (overweight)
-            {
-                // Thừa cân: bỏ các môn nặng khớp (Tennis, Bóng đá sân 11, Bóng rổ cả sân), đưa môn ít tạp khớp lên đầu
-                picks.RemoveAll(x => x.Sport == SportType.Tennis
-                                  || (x.Sport == SportType.Football && x.Format == CourtFormat.Eleven)
-                                  || (x.Sport == SportType.Basketball && x.Format == CourtFormat.FullCourt));
-                PutFirst(picks, Pickleball("Cường độ vừa, sân nhỏ, ít bật nhảy nên nhẹ cho khớp."),
-                                BadmintonDoubles("Đánh đôi trong nhà, cường độ vừa, ít va chạm."));
-            }
-            else if (underweight)
-                PutFirst(picks, Badminton("Cường độ vừa, linh hoạt, không đòi hỏi quá nhiều sức."),
-                                Pickleball("Dễ chơi, sân nhỏ, hợp để xây dần thể lực."));
-
-            // Người thấp từ ShortCm trở xuống: sân nhỏ, môn linh hoạt. Người cao từ TallCm: thêm môn lợi thế sải tay (chỉ khi không bị ràng buộc khớp)
-            if (p.HeightCm <= ChatbotPolicy.ShortCm)
-                PutFirst(picks, Badminton("Linh hoạt, di chuyển nhanh, hợp với người nhỏ gọn."),
-                                Pickleball("Sân nhỏ, dễ kiểm soát, không đòi hỏi tầm với."));
-            else if (p.HeightCm >= ChatbotPolicy.TallCm && !overweight)
-            {
-                var tall = p.PrefersTeam
-                    ? Basketball3x3("Chiều cao là lợi thế khi tranh bóng và ném rổ.")
-                    : Tennis("Sải tay dài là lợi thế ở cú giao bóng và khi ra lưới.");
-                if (picks.All(x => x.Sport != tall.Sport)) picks.Insert(Math.Min(1, picks.Count), tall);   // vào vị trí thứ hai để không đẩy mất môn chính
-            }
-        }
-        if (overweight && !joint)
-            notes.Add("Với thể trạng hiện tại, môn nhẹ nhàng ít va chạm sẽ an toàn cho khớp hơn, duy trì đều để cải thiện sức bền nhé.");
-        else if (underweight)
-            notes.Add("Bạn nhớ ăn đủ bữa và bổ sung năng lượng sau buổi tập nhé.");
-
-        // --- Luật theo mục tiêu: bổ sung khi chưa đủ 2 môn (không áp dụng khi có vấn đề khớp) ---
-        if (!joint && picks.Count < 2)
-        {
-            SportPick?[] extra = p.Goals switch
-            {
-                SportGoal.LoseWeight => new[] { Badminton("Cường độ vừa, đốt năng lượng tốt và dễ duy trì đều."),
-                                                Pickleball("Cường độ vừa, dễ duy trì nên hợp để giảm cân.") },
-                SportGoal.Endurance => new[] { p.PrefersTeam ? Football7("Chạy nhiều, rèn sức bền rất tốt.") : null,
-                                               Tennis("Di chuyển liên tục, rèn sức bền và sự linh hoạt.") },
-                _ => Array.Empty<SportPick?>()
-            };
-            foreach (var e in extra)
-                if (e != null && picks.All(x => x.Sport != e.Sport) && picks.Count < 2) picks.Add(e);
-        }
-
-        // Chưa có luật nào khớp (trung bình trở lên, mục tiêu không rõ): chọn hai môn cường độ vừa
-        if (picks.Count == 0)
-        {
-            picks.Add(Badminton("Cường độ vừa, linh hoạt, dễ rủ bạn bè."));
-            picks.Add(Pickleball("Cường độ vừa, dễ chơi và dễ duy trì."));
-        }
-
-        // --- Cá nhân hóa từ lịch sử đặt sân: môn đã chơi từ 3 lần trở lên được đưa lên đầu (trừ môn khách từng chấm thấp) ---
-        var fav = history.Where(h => h.PlayCount >= FavoriteMinPlays && !lowRated.Contains(h.Sport)
-                                  && (!joint || h.Sport is SportType.Pickleball or SportType.Badminton))   // vẫn giữ luật an toàn cho khớp yếu
-                         .OrderByDescending(h => h.PlayCount).FirstOrDefault();
-        if (fav != null)
-        {
-            picks.RemoveAll(x => x.Sport == fav.Sport);
-            picks.Insert(0, new SportPick(fav.Sport, fav.Sport.Meta().Label, $"Bạn đã chơi {fav.PlayCount} lần rồi, quen tay nên dễ duy trì nhất."));
-        }
-
-        // --- Vòng phản hồi: điều chỉnh theo mức độ buổi chơi gần nhất ---
-        if (injured || tooHard)
-        {
-            picks = picks.Select(Downgrade).ToList();
-            notes.Add(injured
-                ? "Lần trước bạn báo đau mỏi hoặc chấn thương nên mình ưu tiên môn nhẹ. Nếu còn đau, hãy hỏi nhân viên sân."
-                : "Lần trước bạn thấy hơi nặng, tôi gợi ý môn nhẹ hơn nhé.");
-        }
-        else if (tooEasy && !joint)   // đang có vấn đề khớp thì không nâng cấp
-        {
-            picks = picks.Select(x => Upgrade(x, p.FitnessLevel)).ToList();
-            notes.Add("Bạn thấy quá dễ, thử môn nặng hơn không?");
-        }
-        picks = picks.GroupBy(x => (x.Sport, x.Format, x.Doubles)).Select(g => g.First()).ToList();   // hạ cấp có thể làm hai môn trùng nhau
+        var ranked = SportScoring.Rank(p, new SportScoring.Extras(history, lowRated, shift, injured));
+        var intensity = SportScoring.EffectiveIntensity(p, shift);
+        var picks = ranked.Take(2).Select((r, i) => SportScoring.ToPick(r, p, intensity, i == 0 ? "Gợi ý chính" : "Gợi ý phụ")).ToList();
         if (injured || tooHard) picks = picks.Select(x => WithMinutes(x, fb!.Minutes)).ToList();
 
-        // --- Môn khách từng chấm dưới 3 sao (trung bình) thì giảm ưu tiên: xếp xuống sau ---
-        if (picks.Any(x => lowRated.Contains(x.Sport)))
+        // --- Lời nhắn đi kèm ---
+        if (injury != InjuryArea.None)
         {
-            picks = picks.OrderBy(x => lowRated.Contains(x.Sport) ? 1 : 0).ToList();   // OrderBy ổn định nên thứ tự cũ được giữ
-            var names = picks.Where(x => lowRated.Contains(x.Sport)).Select(x => x.Sport.Meta().Label).Distinct();
-            notes.Add($"Bạn từng đánh giá {string.Join(", ", names)} dưới {ChatbotPolicy.LowRatingBelow} sao nên mình xếp môn này sau.");
+            var skipped = SportInfo.All.Where(s => SportScoring.Unsafe(s, injury)).Select(s => s.Meta().Label);
+            var area = injury switch { InjuryArea.Shoulder => "vai", InjuryArea.Ankle => "cổ chân", _ => "đầu gối" };
+            notes.Add($"Vì {area} của bạn đang yếu, mình đã bỏ {string.Join(", ", skipped)} khỏi danh sách. Nếu còn đau, hãy hỏi ý kiến bác sĩ trước khi tập nhé.");
         }
-        if (picks.Count > 2) picks = picks.Take(2).ToList();
+        var bmi = CalcBmi(p.HeightCm, p.WeightKg);
+        if (bmi >= ChatbotPolicy.BmiOverweight && injury == InjuryArea.None)
+            notes.Add("Với thể trạng hiện tại, bạn nên khởi động kỹ và tăng cường độ từ từ để an toàn cho khớp nhé.");
+        else if (bmi < ChatbotPolicy.BmiUnderweight)
+            notes.Add("Bạn nhớ ăn đủ bữa và bổ sung năng lượng sau buổi tập nhé.");
+        if (injured) notes.Add("Lần trước bạn báo đau mỏi hoặc chấn thương nên mình ưu tiên môn nhẹ. Nếu còn đau, hãy hỏi nhân viên sân.");
+        else if (tooHard) notes.Add("Lần trước bạn thấy hơi nặng nên mình hạ cường độ một bậc khi chấm điểm.");
+        else if (tooEasy) notes.Add("Lần trước bạn thấy quá dễ nên mình nâng cường độ một bậc khi chấm điểm.");
+        if (lowRated.Count > 0)
+            notes.Add($"Bạn từng đánh giá {string.Join(", ", lowRated.Select(s => s.Meta().Label))} dưới {ChatbotPolicy.LowRatingBelow} sao nên môn này bị trừ điểm.");
 
         // --- Cá nhân hóa theo chuỗi tập luyện ---
         if (streak != null)
@@ -514,26 +401,9 @@ public class ChatbotService : IChatbotService
             if (streak.CurrentStreak >= HotStreakDays)
                 notes.Add($"🔥 Bạn đang giữ chuỗi {streak.CurrentStreak} ngày, duy trì nhé!");
             else if (streak.LastBookingDate != null && (DateTime.Today - streak.LastBookingDate.Value.Date).Days > StreakPolicy.MaxGapDays)
-            {
-                var gentle = picks.FirstOrDefault(x => x.Sport is SportType.Pickleball or SportType.Badminton);
-                if (gentle == null)
-                {
-                    gentle = Pickleball("Nhẹ nhàng để làm nóng lại cơ thể.");
-                    if (picks.Count >= 2) picks.RemoveAt(picks.Count - 1);
-                    picks.Add(gentle);
-                }
-                notes.Add($"💪 Đã vài ngày bạn chưa ra sân, không sao cả! Bắt đầu lại nhẹ nhàng với {gentle.Label} nhé.");
-            }
+                notes.Add("💪 Đã vài ngày bạn chưa ra sân, không sao cả! Buổi đầu quay lại cứ chơi nhẹ và chọn khung ngắn nhé.");
         }
-
         return new Recommendation(picks, notes);
-    }
-
-    // Đưa các môn lên đầu danh sách theo đúng thứ tự truyền vào; môn cùng loại đã có trước đó bị thay (không trùng)
-    private static void PutFirst(List<SportPick> picks, params SportPick[] first)
-    {
-        picks.RemoveAll(x => first.Any(f => f.Sport == x.Sport));
-        picks.InsertRange(0, first);
     }
 
     // BMI = cân nặng (kg) / chiều cao (m)^2. Thiếu một trong hai số (khách bỏ qua) thì trả null
@@ -619,7 +489,7 @@ public class ChatbotService : IChatbotService
     {
         foreach (var pick in rec.Picks)
         {
-            r.Lines.Add($"• {pick.Label}: {pick.Reason}" + (pick.Minutes != null ? $" (nên chọn khung {pick.Minutes} phút)" : ""));
+            r.Lines.Add((pick.Role == null ? "• " : $"• {pick.Role}: ") + $"{pick.Label}, {char.ToLower(pick.Reason[0])}{pick.Reason[1..]}" + (pick.Minutes != null ? $" (nên chọn khung {pick.Minutes} phút)" : ""));
             r.Links.Add(new ChatLink($"Đặt sân {pick.Sport.Meta().Label} →", $"~/Courts?sport={pick.Sport}"));
 
             var top = await TopRatedCourtAsync(pick.Sport);

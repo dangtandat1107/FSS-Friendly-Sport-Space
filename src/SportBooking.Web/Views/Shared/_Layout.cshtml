@@ -41,7 +41,7 @@
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Mở menu"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
-      @* Nhóm 1 "Tra cứu" và nhóm 2 "Của tôi" cách nhau bằng vạch mờ (.nav-group). Điện thoại: Thử tài, Yêu thích, Sự kiện của khách gom vào mục "Của tôi" bấm để mở *@
+      @* Nhóm 1 "Tra cứu" và nhóm 2 "Của tôi" cách nhau bằng vạch mờ (.nav-group). Điện thoại: Yêu thích, Sự kiện của khách gom vào mục "Của tôi" bấm để mở *@
       <ul class="navbar-nav me-auto ms-lg-3 @(User.IsInRole("Owner") || User.IsInRole("Admin") ? "nav-long" : "")">
         <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Index"><partial name="_Icon" model='new IconVm("search", 17)' /><span data-t="Tìm sân">Tìm sân</span></a></li>
         <li class="nav-item"><a class="nav-link" asp-controller="Courts" asp-action="Calendar"><partial name="_Icon" model='new IconVm("calendar", 17)' /><span data-t="Lịch trống">Lịch trống</span></a></li>
@@ -51,7 +51,6 @@
           <li class="nav-item nav-mine">
             <button type="button" class="nav-link nav-mine-toggle" data-bs-toggle="collapse" data-bs-target="#nav-mine" aria-expanded="@(inMine ? "true" : "false")" aria-controls="nav-mine"><partial name="_Icon" model='new IconVm("heart", 17)' /><span>Của tôi</span></button>
             <ul id="nav-mine" class="nav-mine-list collapse @(inMine ? "show" : "")">
-              <li class="nav-item"><button type="button" id="quiz-open" class="nav-link" aria-haspopup="dialog"><partial name="_Icon" model='new IconVm("star", 17)' /><span data-t="Thử tài">Thử tài</span></button></li>
               <li class="nav-item"><a class="nav-link" asp-controller="Favorites" asp-action="Index"><partial name="_Icon" model='new IconVm("heart", 17)' /><span data-t="Yêu thích">Yêu thích</span></a></li>
               <li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Index"><partial name="_Icon" model='new IconVm("flame", 17)' /><span data-t="Sự kiện">Sự kiện</span></a></li>
             </ul>
@@ -150,7 +149,7 @@
         <p>Friendly Sport Space - Nền tảng đặt sân thể thao thông minh</p>
         <div class="social-icons">
           <a href="https://github.com/dangtandat1107/FSS-Friendly-Sport-Space" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="bi bi-github"></i></a>
-          <a href="mailto:support@fss.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
+          <a href="mailto:fss.hutech@gmail.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
         </div>
       </div>
       <div class="col-12 col-lg-5">
@@ -162,7 +161,7 @@
         <h5>Liên hệ</h5>
         <ul class="list-unstyled mb-0">
           <li><a asp-controller="Home" asp-action="Faq">Câu hỏi thường gặp</a></li>
-          <li><a href="mailto:support@fss.com">support@fss.com</a></li>
+          <li><a href="mailto:fss.hutech@gmail.com">fss.hutech@gmail.com</a></li>
           <li><a href="https://github.com/dangtandat1107/FSS-Friendly-Sport-Space" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         </ul>
       </div>
@@ -211,15 +210,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 <script src="~/js/chatbot.js" asp-append-version="true"></script>
-<dialog id="quiz-dialog" class="quiz-dialog" aria-labelledby="quiz-title">
-  <div class="d-flex justify-content-between align-items-center mb-2">
-    <h5 id="quiz-title" class="mb-0">Thử tài kiến thức thể thao</h5>
-    <button type="button" id="quiz-close" class="btn-close" aria-label="Đóng"></button>
-  </div>
-  <div id="quiz-body"></div>
-</dialog>
 <script src="~/js/fx.js" asp-append-version="true"></script>
-<script src="~/js/quiz.js" asp-append-version="true"></script>
 <script src="~/js/fss-pro.js" asp-append-version="true"></script>
 </body>
 </html>

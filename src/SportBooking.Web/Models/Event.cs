@@ -1,6 +1,6 @@
 namespace SportBooking.Web.Models;
 
-// Sự kiện do chủ sân tạo để khách đăng ký tham gia (không ghép đội, không thanh toán online)
+// Sự kiện do chủ sân tạo để khách đăng ký tham gia (không ghép đội)
 public class Event
 {
     public int Id { get; set; }
@@ -15,8 +15,9 @@ public class Event
     public DateTime EndTime { get; set; }
     public DateTime RegistrationDeadline { get; set; }
     public int MaxParticipants { get; set; }
-    // Chỉ để hiển thị (0 = miễn phí). Hệ thống không trừ tiền, không tạo Payments; khách trả trực tiếp cho chủ sân
+    // 0 = miễn phí. Có phí thì khách chuyển khoản theo mã VietQR rồi tự xác nhận, hoặc trả trực tiếp cho chủ sân. Không tạo dòng Payments
     public decimal EntryFee { get; set; }
+    public string? ImageUrl { get; set; }      // ảnh do chủ sân tải lên; null thì hiện ảnh của môn
     public EventStatus Status { get; set; } = EventStatus.Draft;
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public List<EventRegistration> Registrations { get; set; } = new();
@@ -32,4 +33,5 @@ public class EventRegistration
     public ApplicationUser? User { get; set; }
     public DateTime RegisteredAt { get; set; } = DateTime.Now;
     public RegistrationStatus Status { get; set; } = RegistrationStatus.Registered;
+    public string? PaymentCode { get; set; }   // FSS-EVT-{eventId}-{userId}, chỉ có khi khách đã bấm xác nhận chuyển khoản phí sự kiện
 }

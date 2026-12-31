@@ -5,7 +5,9 @@
     var closed = DateTime.Now > e.RegistrationDeadline;
     var full = Model.Registered >= e.MaxParticipants;
 }
-<div class="panel-card p-4">
+<div class="panel-card overflow-hidden">
+<img class="pro-event-cover" src="@(e.ImageUrl ?? e.SportType.Meta().Image)" alt="Ảnh sự kiện @e.Title" onerror="this.onerror=null;this.src='@e.SportType.Meta().Image'" />
+<div class="p-4">
   <div class="small text-muted">@e.SportType.Meta().Label</div>
   <h3>@e.Title</h3>
   @if (e.Status != EventStatus.Published) { <div class="alert alert-warning">@e.Status.DisplayName()</div> }
@@ -27,7 +29,7 @@
     <dt class="col-sm-3">Số chỗ</dt><dd class="col-sm-9">@Model.Registered/@e.MaxParticipants đã đăng ký</dd>
     <dt class="col-sm-3">Chi phí</dt>
     <dd class="col-sm-9">@(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + "đ")
-      @if (e.EntryFee > 0) { <div class="small text-muted">Trả trực tiếp cho chủ sân, hệ thống không thu phí online.</div> }
+      @if (e.EntryFee > 0) { <div class="small text-muted">Chuyển khoản bằng mã VietQR sau khi đăng ký, hoặc trả trực tiếp cho chủ sân.</div> }
     </dd>
   </dl>
   @if (e.Status == EventStatus.Published)
@@ -36,7 +38,19 @@
     {
       if (Model.IsRegistered)
       {
-        <div class="alert alert-success">Bạn đã đăng ký sự kiện này.</div>
+        if (Model.AwaitingPayment)
+        {
+          <div class="alert alert-warning">
+            <b>Đã giữ chỗ cho bạn, chưa xác nhận chuyển khoản.</b> Bạn quét mã VietQR để trả phí ngay, hoặc trả trực tiếp cho chủ sân khi đến.
+            @if (DateTime.Now < e.EndTime) { <div class="mt-2"><a class="btn btn-success" asp-action="Pay" asp-route-id="@e.Id">Thanh toán bằng VietQR</a></div> }
+          </div>
+        }
+        else
+        {
+          <div class="alert alert-success">Bạn đã đăng ký sự kiện này.
+            @if (Model.Mine!.PaymentCode != null) { <div class="small mt-1">Đã xác nhận chuyển khoản. Mã thanh toán: <code class="text-break">@Model.Mine.PaymentCode</code></div> }
+          </div>
+        }
         if (DateTime.Now < e.StartTime)
         {
           <form asp-action="Unregister" asp-route-id="@e.Id" method="post"><button class="btn btn-outline-danger">Hủy đăng ký</button></form>
@@ -55,4 +69,5 @@
       <a class="btn btn-success" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", new { id = e.Id })">Đăng nhập để đăng ký</a>
     }
   }
+</div>
 </div>

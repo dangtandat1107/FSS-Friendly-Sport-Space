@@ -15,14 +15,13 @@ public class PaymentsController : Controller
 {
     private readonly AppDbContext _db;
     private readonly IPaymentService _svc;
-    private readonly IVietQrService _qr;
+    private readonly IGatewayVmFactory _gateway;
     private readonly PaymentOptions _opt;
-    private readonly IWebHostEnvironment _env;
     private readonly INotificationService _notifications;
 
-    public PaymentsController(AppDbContext db, IPaymentService svc, IVietQrService qr,
-        IOptions<PaymentOptions> opt, IWebHostEnvironment env, INotificationService notifications)
-    { _db = db; _svc = svc; _qr = qr; _opt = opt.Value; _env = env; _notifications = notifications; }
+    public PaymentsController(AppDbContext db, IPaymentService svc, IGatewayVmFactory gateway,
+        IOptions<PaymentOptions> opt, INotificationService notifications)
+    { _db = db; _svc = svc; _gateway = gateway; _opt = opt.Value; _notifications = notifications; }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -122,31 +121,8 @@ public class PaymentsController : Controller
     // ---------- Dựng dữ liệu cho trang QR ----------
     private GatewayVm BuildGatewayVm(Payment p)
     {
-        var isMomo = p.Method == PaymentMethod.Momo;
-        var acct = isMomo ? _opt.Momo : _opt.Bank;
-        static string Or(string? v, string fallback) => string.IsNullOrWhiteSpace(v) ? fallback : v;
-
-        var vm = new GatewayVm
-        {
-            Payment = p,
-            IsDemo = string.IsNullOrWhiteSpace(acct.AccountNumber),
-            BankName = Or(acct.BankName, isMomo ? "Ví MoMo" : "Ngân hàng minh họa"),
-            AccountNo = Or(acct.AccountNumber, isMomo ? "0900 000 000" : "0123456789"),
-            AccountName = Or(acct.AccountName, "FSS SPORT SPACE")
-        };
-
-        if (!isMomo && !string.IsNullOrWhiteSpace(acct.BankBin) && !string.IsNullOrWhiteSpace(acct.AccountNumber))
-        {
-            // VietQR động: đã điền sẵn số tiền và nội dung
-            var payload = _qr.BuildPayload(acct.BankBin, acct.AccountNumber, p.Amount, p.TransactionCode);
-            vm.QrDataUri = _qr.RenderPngDataUri(payload);
-            vm.QrKind = QrKind.Dynamic;
-        }
-        else if (!string.IsNullOrWhiteSpace(acct.QrImage) && _env.WebRootFileProvider.GetFileInfo(acct.QrImage).Exists)
-        {
-            vm.QrImagePath = acct.QrImage;
-            vm.QrKind = QrKind.Static;
-        }
+        var vm = _gateway.Build(p.Method, p.Amount, p.TransactionCode);
+        vm.Payment = p;
         return vm;
     }
 }

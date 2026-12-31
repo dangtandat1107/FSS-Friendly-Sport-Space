@@ -19,23 +19,7 @@
   <div class="card panel-card"><div class="card-body p-4">
     <h4 class="mb-3">@p.Method.DisplayName()</h4>
 
-    <div class="text-center mb-3">
-      @if (Model.QrKind == QrKind.Dynamic)
-      {
-        <img src="@Model.QrDataUri" alt="Mã QR chuyển khoản đến @Model.BankName" style="width:240px;height:240px;" />
-        <div class="small text-muted mt-1">Quét bằng app của bất kỳ ngân hàng nào, tiền sẽ vào tài khoản <b>@Model.BankName</b> của @Model.AccountName. Số tiền và nội dung đã được điền sẵn.</div>
-        <div class="small text-muted">Mã theo chuẩn VietQR (NAPAS 247).</div>
-      }
-      else if (Model.QrKind == QrKind.Static)
-      {
-        <img src="@Model.QrImagePath" alt="Mã QR thanh toán" style="width:220px;height:220px;" />
-        <div class="small text-muted mt-1">Mã QR chưa gắn sẵn số tiền, hãy nhập đúng số tiền và nội dung bên dưới.</div>
-      }
-      else
-      {
-        <div class="fake-qr @(isMomo ? "fake-qr-momo" : "")">Mã QR minh họa</div>
-      }
-    </div>
+    <partial name="_PaymentQr" model="Model" />
 
     <table class="table">
       <tr><th style="width:35%">@(isMomo ? "Ví nhận" : "Ngân hàng")</th><td>@Model.BankName</td></tr>

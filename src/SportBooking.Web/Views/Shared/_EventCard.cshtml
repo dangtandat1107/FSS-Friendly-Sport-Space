@@ -8,7 +8,7 @@
 }
 <article class="pro-event" style="--sport:@m.Color">
   <div class="pro-event-img">
-    <img src="@m.Image" alt="" loading="lazy" />
+    <img src="@(e.ImageUrl ?? m.Image)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@m.Image'" />
     <div class="pro-date"><b>@e.StartTime.ToString("dd")</b><span>Tháng @e.StartTime.Month</span></div>
     <span class="pro-event-fee">@(e.EntryFee == 0 ? "Miễn phí" : e.EntryFee.ToVnd() + " đ")</span>
   </div>

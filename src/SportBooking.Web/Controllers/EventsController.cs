@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportBooking.Web.Data;
+using SportBooking.Web.Extensions;
 using SportBooking.Web.Models;
 using SportBooking.Web.Services;
 using SportBooking.Web.ViewModels;
@@ -10,11 +11,16 @@ namespace SportBooking.Web.Controllers;
 
 public class EventsController : Controller
 {
+    private const string ImageFolder = "events";
+    private const long ImageMaxBytes = 4 * 1024 * 1024;
+
     private readonly AppDbContext _db;
     private readonly IEventService _events;
     private readonly INotificationService _notifications;
-    public EventsController(AppDbContext db, IEventService events, INotificationService notifications)
-    { _db = db; _events = events; _notifications = notifications; }
+    private readonly IImageStore _images;
+    private readonly IGatewayVmFactory _gateway;
+    public EventsController(AppDbContext db, IEventService events, INotificationService notifications, IImageStore images, IGatewayVmFactory gateway)
+    { _db = db; _events = events; _notifications = notifications; _images = images; _gateway = gateway; }
 
     private string? UserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -49,14 +55,15 @@ public class EventsController : Controller
 
         var uid = UserId;
         var isOwner = User.IsInRole("Owner") && ev.OwnerId == uid;
-        var mine = uid != null && await _db.EventRegistrations.AnyAsync(r =>
-            r.EventId == id && r.UserId == uid && r.Status == RegistrationStatus.Registered);
+        var reg = uid == null ? null : await _db.EventRegistrations.AsNoTracking().FirstOrDefaultAsync(r =>
+            r.EventId == id && r.UserId == uid && r.Status != RegistrationStatus.Cancelled);
+        var mine = reg != null;
         // Bản nháp: chỉ chủ sự kiện. Đã hủy: chủ sự kiện và người đã đăng ký (để biết là đã hủy)
         if (!isOwner && ev.Status != EventStatus.Published && !(ev.Status == EventStatus.Cancelled && mine))
             return NotFound();
 
         var counts = await CountAsync(new List<Event> { ev });
-        return View(new EventDetailsVm { Event = ev, IsRegistered = mine, Registered = counts.GetValueOrDefault(ev.Id) });
+        return View(new EventDetailsVm { Event = ev, Mine = reg, Registered = counts.GetValueOrDefault(ev.Id) });
     }
 
     // ---------- Khách ----------
@@ -65,6 +72,35 @@ public class EventsController : Controller
     {
         var r = await _events.RegisterAsync(id, UserId!);
         if (r.Ok) await _notifications.CreateManyAsync(_db.Events.Where(e => e.Id == id).Select(e => new NotificationTarget { UserId = e.OwnerId, Name = e.Title }), NotificationType.EventRegistration, "Đăng ký sự kiện mới", title => $"{User.FindFirst("FullName")?.Value ?? "Một khách"} vừa đăng ký \"{title}\".", $"/Events/Registrations/{id}");
+        // Có phí thì sang thẳng trang QR, miễn phí thì xong luôn
+        if (r.Ok && await _db.Events.AnyAsync(e => e.Id == id && e.EntryFee > 0))
+        {
+            TempData["Msg"] = r.Message;
+            return RedirectToAction(nameof(Pay), new { id });
+        }
+        return Back(id, r);
+    }
+
+    // Trang QR phí sự kiện. Chỉ dành cho người đã giữ chỗ và chưa xác nhận chuyển khoản
+    [Authorize(Roles = "Customer"), HttpGet]
+    public async Task<IActionResult> Pay(int id)
+    {
+        var uid = UserId!;
+        var ev = await _db.Events.AsNoTracking().Include(e => e.Court).FirstOrDefaultAsync(e => e.Id == id);
+        if (ev == null || ev.Status == EventStatus.Draft) return NotFound();
+        var waiting = await _db.EventRegistrations.AnyAsync(r => r.EventId == id && r.UserId == uid && r.Status == RegistrationStatus.Registered);
+        if (!waiting || ev.EntryFee <= 0 || ev.Status != EventStatus.Published || ev.EndTime <= DateTime.Now)
+            return RedirectToAction(nameof(Details), new { id });
+
+        var code = EventService.PaymentCode(id, uid);
+        return View(new EventPayVm { Event = ev, PaymentCode = code, Qr = _gateway.Build(PaymentMethod.BankTransfer, ev.EntryFee, code) });
+    }
+
+    [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmPayment(int id, decimal fee)
+    {
+        var r = await _events.ConfirmPaymentAsync(id, UserId!, fee);
+        if (r.Ok) await _notifications.CreateManyAsync(_db.Events.Where(e => e.Id == id).Select(e => new NotificationTarget { UserId = e.OwnerId, Name = e.Title }), NotificationType.PaymentConfirmed, "Khách đã chuyển phí sự kiện", title => $"{User.FindFirst("FullName")?.Value ?? "Một khách"} báo đã chuyển {fee.ToVnd()} đ cho \"{title}\". Mã {EventService.PaymentCode(id, UserId!)}.", $"/Events/Registrations/{id}");
         return Back(id, r);
     }
 
@@ -98,7 +134,7 @@ public class EventsController : Controller
     [Authorize(Roles = "Owner"), HttpGet]
     public async Task<IActionResult> Create() => View("Form", await FillAsync(new EventFormVm()));
 
-    [Authorize(Roles = "Owner"), HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Owner"), HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(8 * 1024 * 1024)]
     public async Task<IActionResult> Create(EventFormVm vm)
     {
         vm.Id = 0;
@@ -109,6 +145,7 @@ public class EventsController : Controller
         Apply(vm, ev);
         _db.Events.Add(ev);
         await _db.SaveChangesAsync();
+        await SaveImageAsync(vm, ev);   // cần Id nên lưu ảnh sau khi đã có sự kiện
         if (ev.Status == EventStatus.Published && ev.CourtId != null) await _notifications.CreateManyAsync(FavoriteTargets(ev), NotificationType.EventRegistration, "Sự kiện mới tại sân bạn thích", court => $"\"{ev.Title}\" tại {court}, {ev.StartTime:HH:mm} ngày {ev.StartTime:dd/MM/yyyy}.", $"/Events/Details/{ev.Id}");
         TempData["Msg"] = "Đã tạo sự kiện.";
         return RedirectToAction(nameof(Mine));
@@ -123,24 +160,26 @@ public class EventsController : Controller
         {
             Id = ev.Id, Title = ev.Title, Description = ev.Description, CourtId = ev.CourtId, SportType = ev.SportType,
             StartTime = ev.StartTime, EndTime = ev.EndTime, RegistrationDeadline = ev.RegistrationDeadline,
-            MaxParticipants = ev.MaxParticipants, EntryFee = ev.EntryFee, Publish = ev.Status == EventStatus.Published
+            MaxParticipants = ev.MaxParticipants, EntryFee = ev.EntryFee, Publish = ev.Status == EventStatus.Published, ImageUrl = ev.ImageUrl
         }));
     }
 
-    [Authorize(Roles = "Owner"), HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Owner"), HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(8 * 1024 * 1024)]
     public async Task<IActionResult> Edit(int id, EventFormVm vm)
     {
         var ev = await FindOwnedAsync(id);
         if (ev == null || ev.Status == EventStatus.Cancelled) return NotFound();
         vm.Id = id;
+        vm.ImageUrl = ev.ImageUrl;
 
-        var taken = await _db.EventRegistrations.CountAsync(r => r.EventId == id && r.Status == RegistrationStatus.Registered);
+        var taken = await _db.EventRegistrations.CountAsync(r => r.EventId == id && r.Status != RegistrationStatus.Cancelled);
         await ValidateAsync(vm, taken, ev?.CourtId);
         if (!ModelState.IsValid) return View("Form", await FillAsync(vm));
 
         var wasPublished = ev.Status == EventStatus.Published;   // chỉ báo "sự kiện mới" khi vừa chuyển từ nháp sang công khai
         Apply(vm, ev);
         await _db.SaveChangesAsync();
+        await SaveImageAsync(vm, ev);
         if (!wasPublished && ev.Status == EventStatus.Published && ev.CourtId != null) await _notifications.CreateManyAsync(FavoriteTargets(ev), NotificationType.EventRegistration, "Sự kiện mới tại sân bạn thích", court => $"\"{ev.Title}\" tại {court}, {ev.StartTime:HH:mm} ngày {ev.StartTime:dd/MM/yyyy}.", $"/Events/Details/{ev.Id}");
         if (ev.Status == EventStatus.Published) await _notifications.CreateManyAsync(RegisteredTargets(id), NotificationType.EventRegistration, "Sự kiện bạn đăng ký có cập nhật", title => $"\"{title}\" bắt đầu lúc {ev.StartTime:HH:mm dd/MM/yyyy}. Bấm để xem thông tin mới.", $"/Events/Details/{id}");
         TempData["Msg"] = "Đã cập nhật sự kiện.";
@@ -163,7 +202,7 @@ public class EventsController : Controller
     // ---------- Dùng chung ----------
     // Khách đang đăng ký sự kiện, để gửi thông báo
     private IQueryable<NotificationTarget> RegisteredTargets(int id) =>
-        _db.EventRegistrations.Where(r => r.EventId == id && r.Status == RegistrationStatus.Registered)
+        _db.EventRegistrations.Where(r => r.EventId == id && r.Status != RegistrationStatus.Cancelled)
             .Select(r => new NotificationTarget { UserId = r.UserId, Name = r.Event!.Title });
 
     // Chỉ những khách đã thích đúng sân của sự kiện. Ai đã nhận tin về sự kiện này rồi thì bỏ qua, để ẩn rồi mở lại không báo lặp
@@ -201,8 +240,32 @@ public class EventsController : Controller
         if (vm.StartTime <= DateTime.Now) ModelState.AddModelError(nameof(vm.StartTime), "Giờ bắt đầu phải ở tương lai.");
         if (vm.EndTime <= vm.StartTime) ModelState.AddModelError(nameof(vm.EndTime), "Giờ kết thúc phải sau giờ bắt đầu.");
         if (vm.RegistrationDeadline > vm.StartTime) ModelState.AddModelError(nameof(vm.RegistrationDeadline), "Hạn đăng ký không được sau giờ bắt đầu.");
+        if (vm.Image is { Length: > 0 })
+        {
+            var (ok, error) = await _images.ValidateAsync(vm.Image, ImageMaxBytes);
+            if (!ok) ModelState.AddModelError(nameof(vm.Image), error!);
+        }
         if (vm.MaxParticipants < taken) ModelState.AddModelError(nameof(vm.MaxParticipants), $"Đã có {taken} người đăng ký, không thể giảm thấp hơn.");
         if (!vm.Publish && taken > 0) ModelState.AddModelError(nameof(vm.Publish), "Sự kiện đã có người đăng ký, không thể chuyển về bản nháp.");
+    }
+
+    // Ảnh nằm trong uploads/events/<mã sự kiện>, đường dẫn lưu vào Events.ImageUrl. Ảnh mới thay ảnh cũ
+    private async Task SaveImageAsync(EventFormVm vm, Event ev)
+    {
+        var key = ev.Id.ToString();
+        if (vm.Image is { Length: > 0 })
+        {
+            var (ok, error) = await _images.SaveAsync(ImageFolder, key, vm.Image, ImageMaxBytes);
+            if (!ok) { TempData["Err"] = error; return; }
+            ev.ImageUrl = _images.GetUrl(ImageFolder, key);
+        }
+        else if (vm.RemoveImage && ev.ImageUrl != null)
+        {
+            _images.Delete(ImageFolder, key);
+            ev.ImageUrl = null;
+        }
+        else return;
+        await _db.SaveChangesAsync();
     }
 
     private static void Apply(EventFormVm vm, Event ev)
@@ -223,7 +286,7 @@ public class EventsController : Controller
     {
         var ids = list.Select(e => e.Id).ToList();
         var rows = await _db.EventRegistrations.AsNoTracking()
-            .Where(r => ids.Contains(r.EventId) && r.Status == RegistrationStatus.Registered)
+            .Where(r => ids.Contains(r.EventId) && r.Status != RegistrationStatus.Cancelled)
             .GroupBy(r => r.EventId).Select(g => new { g.Key, N = g.Count() }).ToListAsync();
         return rows.ToDictionary(x => x.Key, x => x.N);
     }

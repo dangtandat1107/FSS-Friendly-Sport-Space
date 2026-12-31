@@ -1,17 +1,18 @@
 @model Event
 @{
     ViewData["Title"] = "Người đăng ký";
-    var list = Model.Registrations.OrderBy(r => r.Status).ThenBy(r => r.RegisteredAt).ToList();
+    var list = Model.Registrations.OrderBy(r => r.Status == RegistrationStatus.Cancelled).ThenBy(r => r.RegisteredAt).ToList();
 }
 <h3>Người đăng ký: @Model.Title</h3>
-<div class="text-muted mb-3">@list.Count(r => r.Status == RegistrationStatus.Registered)/@Model.MaxParticipants đang đăng ký</div>
+<div class="text-muted mb-3">@list.Count(r => r.Status != RegistrationStatus.Cancelled)/@Model.MaxParticipants đang đăng ký</div>
+@if (Model.EntryFee > 0) { <div class="alert alert-info small">Phí @Model.EntryFee.ToVnd() đ mỗi người. Mã thanh toán hiện khi khách tự bấm xác nhận đã chuyển khoản. Hệ thống không nối với ngân hàng, bạn hãy đối chiếu với sao kê: nội dung trong app ngân hàng là mã này bỏ dấu gạch, lấy 25 ký tự đầu.</div> }
 <div class="panel-card p-3 table-responsive">
   <table class="table mb-0">
-    <thead><tr><th>Họ tên</th><th>Email</th><th>Thời điểm đăng ký</th><th>Trạng thái</th></tr></thead>
+    <thead><tr><th>Họ tên</th><th>Email</th><th>Thời điểm đăng ký</th><th>Trạng thái</th>@if (Model.EntryFee > 0) { <th>Mã thanh toán</th> }</tr></thead>
     <tbody>
       @foreach (var r in list)
       {
-        <tr><td>@r.User?.FullName</td><td>@r.User?.Email</td><td>@r.RegisteredAt.ToString("dd/MM/yyyy HH:mm")</td><td>@r.Status.DisplayName()</td></tr>
+        <tr><td>@r.User?.FullName</td><td>@r.User?.Email</td><td>@r.RegisteredAt.ToString("dd/MM/yyyy HH:mm")</td><td>@(r.Status == RegistrationStatus.Registered && Model.EntryFee > 0 ? "Đã giữ chỗ, chưa chuyển khoản" : r.Status.DisplayName())</td>@if (Model.EntryFee > 0) { <td>@if (r.PaymentCode != null) { <code class="text-break">@r.PaymentCode</code> } else { <span class="text-muted">Trả trực tiếp</span> }</td> }</tr>
       }
     </tbody>
   </table>

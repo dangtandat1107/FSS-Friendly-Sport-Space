@@ -29,7 +29,7 @@ public interface INotificationService
 
 public class NotificationService : INotificationService
 {
-    // Bấm nút hai lần liên tiếp (ví dụ "Tôi đã chuyển khoản") thì chỉ báo một lần. Sự cố không áp dụng: thà báo thừa còn hơn sót
+    // Bấm nút hai lần liên tiếp (ví dụ "Tôi đã chuyển khoản") thì chỉ báo một lần. So cả đường dẫn: hai sự kiện trùng tên, trùng giờ là hai tin khác nhau. Sự cố không áp dụng: thà báo thừa còn hơn sót
     private static readonly TimeSpan DuplicateWindow = TimeSpan.FromMinutes(5);
 
     private readonly AppDbContext _db;               // chỉ dùng để ĐỌC và đánh dấu đã đọc
@@ -75,7 +75,7 @@ public class NotificationService : INotificationService
             var message = Cut(raw, 500);
             var since = now - DuplicateWindow;
             if (checkDuplicate && await db.Notifications.AnyAsync(n => n.UserId == userId && n.Type == type
-                    && n.Title == title && n.Message == message && n.CreatedAt >= since)) continue;
+                    && n.Title == title && n.Message == message && n.LinkUrl == linkUrl && n.CreatedAt >= since)) continue;
             db.Notifications.Add(new Notification { UserId = userId, Type = type, Title = title, Message = message, LinkUrl = linkUrl, CreatedAt = now });
         }
         await db.SaveChangesAsync();

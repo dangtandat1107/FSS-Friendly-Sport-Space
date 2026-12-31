@@ -156,12 +156,14 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             e.Property(x => x.Title).HasMaxLength(150).IsRequired();
             e.Property(x => x.Description).HasMaxLength(1000);
             e.Property(x => x.EntryFee).HasPrecision(18, 0);
+            e.Property(x => x.ImageUrl).HasMaxLength(300);
             e.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Court).WithMany().HasForeignKey(x => x.CourtId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<EventRegistration>(e =>
         {
+            e.Property(x => x.PaymentCode).HasMaxLength(50);
             e.HasOne(x => x.Event).WithMany(x => x.Registrations).HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.EventId, x.UserId }).IsUnique();   // lớp chặn cuối chống đăng ký trùng

@@ -76,7 +76,16 @@
   if (hero) {
     var slides = $$('.pro-slide', hero), dots = $$('.pro-dot', hero), word = document.getElementById('pro-word');
     var anim = document.getElementById('pro-anim'), pause = document.getElementById('pro-pause');
-    var cur = 0, timer = null, paused = false;
+    var cur = 0, timer = null;
+    // Máy đang bật "giảm chuyển động" thì hoạt cảnh đứng yên lúc mở trang. Bấm nút Tiếp tục là chạy, và trình duyệt nhớ lựa chọn đó cho lần sau
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, saved = null;
+    try { saved = localStorage.getItem('fss-hero'); } catch (e) { /* bị chặn thì dùng mặc định */ }
+    var paused = calm && saved !== 'play';
+    if (paused) {
+      var note = document.createElement('span');
+      note.className = 'pro-pause-note'; note.textContent = 'Máy đang bật giảm chuyển động. Bấm để chạy hình.';
+      pause.after(note);
+    }
 
     // Nhúng thẳng SVG vào trang (thay cho thẻ img) để hoạt cảnh chạy trên mọi trình duyệt và nút tạm dừng dừng được nó.
     // Shadow DOM giữ CSS trong SVG không lẫn ra ngoài. Không tải được thì ảnh <img> ban đầu vẫn còn.
@@ -116,12 +125,16 @@
       if (!paused) timer = setInterval(function () { if (!document.hidden) show((cur + 1) % slides.length); }, 6000);
       hero.classList.toggle('paused', paused); anim.classList.toggle('paused', paused);
       pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      var label = paused ? 'Tiếp tục chuyển ảnh' : 'Dừng chuyển ảnh';
+      var label = paused ? 'Tiếp tục hoạt cảnh' : 'Tạm dừng hoạt cảnh';
       pause.setAttribute('aria-label', label); pause.title = label;
       pause.firstElementChild.className = 'bi ' + (paused ? 'bi-play-fill' : 'bi-pause-fill');
     };
     dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); run(); }); });
-    pause.addEventListener('click', function () { paused = !paused; run(); });
+    pause.addEventListener('click', function () {
+      paused = !paused; run();
+      if (note) { note.remove(); note = null; }
+      if (calm) try { localStorage.setItem('fss-hero', paused ? 'pause' : 'play'); } catch (e) { /* không nhớ được thì thôi */ }
+    });
     window.addEventListener('load', function () { play(dots[0].dataset.anim); run(); });
   }
 

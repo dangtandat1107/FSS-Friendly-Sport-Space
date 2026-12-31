@@ -1,9 +1,9 @@
 @model QuickReplyGroup
-@* Một nhóm nút chọn nhanh: chip gợi ý (Kind = chip) hoặc một bước của trắc nghiệm onboarding (Kind = quiz) *@
-<div class="fss-chat-group @(Model.Kind == "chip" ? "is-chips" : "is-quiz")" data-kind="@Model.Kind">
+@* Một nhóm nút chọn nhanh: chip gợi ý (Kind = chip) hoặc một bước của trắc nghiệm onboarding (Kind = step) *@
+<div class="fss-chat-group @(Model.Kind == "chip" ? "is-chips" : "is-step")" data-kind="@Model.Kind">
   @if (!string.IsNullOrEmpty(Model.Title))
   {
-    <div class="fss-chat-quiz-title">@Model.Title</div>
+    <div class="fss-chat-step-title">@Model.Title</div>
   }
   <div class="fss-chat-options">
     @foreach (var o in Model.Options)

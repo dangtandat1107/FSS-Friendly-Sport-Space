@@ -76,9 +76,13 @@ body { overflow-x: clip; }
 .pro-dot:hover, .pro-pause:hover { border-color: #fff; }
 .pro-dot.on { border-color: var(--lime); transform: scale(1.12); }
 .pro-pause { margin-left: .4rem; }
+.pro-pause-note { align-self: center; margin-left: .2rem; color: #fff; font-size: .85rem; }
 
 .pro-glass { padding: 1rem; background: rgba(8, 36, 26, .5); }
 
+/* Bảng màu 5 hoạt cảnh. SVG trong images/anim đọc các biến này nên đổi màu ở đây là đủ, giao diện tối dùng nền đậm hơn */
+.pro-hero { --hc-bad-1: #0e8f8a; --hc-bad-2: #0b5f5c; --hc-foo-1: #4f9d2d; --hc-foo-2: #2c641a; --hc-ten-1: #2d68b8; --hc-ten-2: #1b437d; --hc-pic-1: #6d4fc2; --hc-pic-2: #432e85; --hc-bas-1: #b9631f; --hc-bas-2: #743a0e; --hc-line: #fff; --hc-accent: var(--lime); }
+[data-bs-theme="dark"] .pro-hero { --hc-bad-1: #0a625f; --hc-bad-2: #073f3d; --hc-foo-1: #356d1e; --hc-foo-2: #1d4411; --hc-ten-1: #1f4a86; --hc-ten-2: #122d56; --hc-pic-1: #4c368b; --hc-pic-2: #2d1f5b; --hc-bas-1: #854615; --hc-bas-2: #4d2608; --hc-line: #e8f0ec; }
 .pro-anim { display: block; width: 100%; height: auto; border-radius: 14px; }
 .pro-now { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .9rem .25rem; }
 .pro-now[hidden] { display: none; }
@@ -137,6 +141,25 @@ body { overflow-x: clip; }
 /* Thẻ sân: khung ảnh lấp lánh trong lúc ảnh đang tải */
 .court-card { border-radius: var(--pro-r); }
 .court-card .thumb { aspect-ratio: 3 / 2; }
+
+/* Rê chuột vào thẻ sân: ảnh phóng 1.05, lớp phủ màu theo môn, icon môn trượt lên. Tất cả trong 0.25s.
+   --sport-color dùng chung cho lớp phủ, viền và nhãn giá */
+.sport-badminton  { --sport-color: #22a55b; --sport-color-glow: rgba(34, 165, 91, .45); }
+.sport-football   { --sport-color: #14663a; --sport-color-glow: rgba(20, 102, 58, .5); }
+.sport-tennis     { --sport-color: #eab308; --sport-color-glow: rgba(234, 179, 8, .45); }
+.sport-pickleball { --sport-color: #f97316; --sport-color-glow: rgba(249, 115, 22, .45); }
+.sport-basketball { --sport-color: #dc2626; --sport-color-glow: rgba(220, 38, 38, .45); }
+.court-card .thumb img { transition: transform .25s ease; }
+.court-card .thumb::after { background: linear-gradient(to top, var(--sport-color), transparent 75%); transition: opacity .25s ease; }
+.court-card .thumb .court-ball { position: absolute; left: .8rem; bottom: .6rem; z-index: 3; width: 46px; height: 46px; opacity: 0; transform: translateY(28px); pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .4)); transition: transform .25s ease, opacity .25s ease; }
+.court-card:hover .thumb > img:first-child, .court-card:focus-within .thumb > img:first-child { transform: scale(1.05); }
+.court-card:focus-within .thumb::after { opacity: .85; }
+.court-card:hover .thumb .court-ball, .court-card:focus-within .thumb .court-ball { opacity: 1; transform: none; }
+@media (hover: none) { .court-card:hover .thumb::after { opacity: 0; } .court-card:hover .thumb .court-ball { opacity: 0; } }   /* màn hình chạm: không để lớp phủ kẹt lại sau khi chạm */
+@media (prefers-reduced-motion: reduce) {   /* giữ màu và icon làm dấu hiệu, bỏ mọi chuyển động */
+  .court-card .thumb img, .court-card .thumb::after, .court-card .thumb .court-ball { transition: none; }
+  .court-card:hover .thumb > img:first-child, .court-card:focus-within .thumb > img:first-child, .court-card .thumb .court-ball { transform: none; }
+}
 .pro-wait { position: relative; }
 .pro-wait > img { opacity: 0; }
 .pro-wait::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%) var(--mist); background-size: 200% 100%; animation: pro-skel 1.2s linear infinite; }
@@ -177,6 +200,8 @@ body { overflow-x: clip; }
 .pro-date b { display: block; padding-top: .3rem; font-family: var(--font-display); font-size: 1.8rem; line-height: 1; }
 .pro-date span { display: block; margin-top: .25rem; padding: .15rem .4rem; background: var(--brand); color: #fff; font-size: .72rem; font-weight: 600; }
 .pro-event-fee { position: absolute; right: .8rem; bottom: .8rem; padding: .2rem .7rem; border-radius: 8px; background: rgba(16, 36, 28, .88); color: #fff; font-size: .88rem; font-weight: 600; }
+.pro-event-cover { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 360px; object-fit: cover; background: var(--mist); }
+.pro-event-now { display: block; width: 240px; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: .5rem; background: var(--mist); }
 .pro-event-body { flex: 1; display: flex; flex-direction: column; gap: .25rem; padding: 1rem; }
 .pro-event-body h5 { margin: 0; }
 .pro-event-body h5 a { color: inherit; text-decoration: none; }

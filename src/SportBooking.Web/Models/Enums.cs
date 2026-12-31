@@ -174,6 +174,7 @@ public enum EventStatus
 
 public enum RegistrationStatus
 {
-    [Display(Name = "Đã đăng ký")] Registered = 0,
-    [Display(Name = "Đã hủy")] Cancelled = 1
+    [Display(Name = "Đã đăng ký")] Registered = 0,   // đã giữ chỗ; sự kiện có phí thì chưa xác nhận chuyển khoản
+    [Display(Name = "Đã hủy")] Cancelled = 1,
+    [Display(Name = "Đã xác nhận")] Confirmed = 2    // sự kiện miễn phí, hoặc khách đã xác nhận chuyển khoản
 }

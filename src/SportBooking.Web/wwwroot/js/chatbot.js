@@ -138,7 +138,7 @@
     if (chip) sendText(chip.getAttribute('data-chip'));
   });
 
-  // Một chỗ lắng nghe cho mọi nút sinh ra sau này (nút quiz, nút SOS)
+  // Một chỗ lắng nghe cho mọi nút sinh ra sau này (nút trả lời nhanh, nút SOS)
   body.addEventListener('click', function (e) {
 
     var quick = e.target.closest('.fss-chat-quick');
