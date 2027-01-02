@@ -7,11 +7,11 @@
     var legacyCount = Model.Count(b => b.Payments.Any(p => p.Status == PaymentStatus.AwaitingConfirmation));
 }
 <h3>Quản lý đặt sân</h3>
-<p class="text-muted">Theo dõi toàn bộ lịch đặt tại sân của bạn. Thanh toán được xác nhận tự động khi khách báo đã chuyển khoản.</p>
+<p class="text-muted">Theo dõi toàn bộ lịch đặt tại sân của bạn. Hệ thống tự xác nhận thanh toán khi khách nhập mã giao dịch, bạn không cần thao tác. Cột Thanh toán có mã giao dịch để đối chiếu với sao kê.</p>
 
 @if (legacyCount > 0)
 {
-  <div class="alert alert-warning py-2">Còn @legacyCount lịch có giao dịch cũ chưa được xác nhận, bấm "Xác nhận" ở dòng tương ứng để xử lý.</div>
+  <div class="alert alert-warning py-2">Còn @legacyCount lịch có giao dịch cũ, khách báo chuyển khoản từ trước khi hệ thống tự xác nhận. Khách tự nhập mã giao dịch để hoàn tất, hoặc bạn hủy lịch nếu chưa nhận được tiền.</div>
 }
 
 <form method="get" asp-action="Manage" class="row g-2 align-items-end mb-3">
@@ -21,6 +21,7 @@
       <option value="" selected="@(string.IsNullOrEmpty(status))">Tất cả</option>
       <option value="confirmed" selected="@(status == "confirmed")">Đã xác nhận</option>
       <option value="cancelled" selected="@(status == "cancelled")">Đã hủy</option>
+      <option value="expired" selected="@(status == "expired")">Hết hạn thanh toán</option>
       <option value="holding" selected="@(status == "holding")">Đang giữ chỗ</option>
     </select>
   </div>
@@ -51,6 +52,7 @@
   {
       BookingStatus.Confirmed => ("Đã xác nhận", "bg-success"),
       BookingStatus.Cancelled => ("Đã hủy", "bg-secondary"),
+      BookingStatus.Expired => ("Hết hạn thanh toán", "bg-secondary"),
       _ => holding ? ("Đang giữ chỗ", "bg-warning text-dark") : ("Hết hạn thanh toán", "bg-secondary")
   };
   var payBadge = pay?.Status switch
@@ -71,19 +73,12 @@
       else
       {
         <span class="badge @payBadge">@pay.Status.DisplayName()</span>
-        @if (pay.Status == PaymentStatus.Paid) { <div class="small text-muted">@pay.Method.DisplayName()</div> }
+        @if (pay.Status == PaymentStatus.Paid) { <div class="small text-muted">@pay.Method.DisplayName()</div><div class="small text-muted">Mã GD: <code class="text-break">@pay.TransactionCode</code></div> }
       }
     </td>
     <td class="text-end text-nowrap">
-      @* Chỉ dòng còn giao dịch cũ chờ xác nhận mới có nút Xác nhận; dòng đã tự động thanh toán thì không *@
-      @if (legacy != null && b.Status != BookingStatus.Cancelled)
-      {
-        <form asp-controller="Payments" asp-action="Confirm" method="post" class="d-inline">
-          <input type="hidden" name="paymentId" value="@legacy.Id" />
-          <button class="btn btn-sm btn-outline-success" title="Dữ liệu cũ: giao dịch khách báo chuyển khoản trước khi hệ thống tự động xác nhận">Xác nhận</button>
-        </form>
-      }
-      @if ((b.Status == BookingStatus.Confirmed && b.StartTime > DateTime.Now) || (legacy != null && b.Status != BookingStatus.Cancelled))
+      @* Không có nút xác nhận thanh toán: hệ thống tự xác nhận. Chủ sân chỉ hủy được lịch *@
+      @if ((b.Status == BookingStatus.Confirmed && b.StartTime > DateTime.Now) || (legacy != null && b.Status == BookingStatus.Pending))
       {
         <form asp-action="SetStatus" asp-route-id="@b.Id" asp-route-status="@BookingStatus.Cancelled" method="post" class="d-inline">
           <button class="btn btn-sm btn-outline-danger">Hủy lịch</button>

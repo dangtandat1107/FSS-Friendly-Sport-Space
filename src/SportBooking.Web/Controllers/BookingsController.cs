@@ -184,7 +184,7 @@ public class BookingsController : Controller
         var b = await _db.Bookings.Include(x => x.Payments)
             .FirstOrDefaultAsync(x => x.Id == id && x.CustomerId == UserId);
         if (b == null) return NotFound();
-        if (b.Status == BookingStatus.Cancelled) return RedirectToAction(nameof(My));
+        if (b.Status is BookingStatus.Cancelled or BookingStatus.Expired) return RedirectToAction(nameof(My));   // đã hủy hoặc đã hết hạn thì không còn gì để hủy
 
         // Lịch đã xác nhận (đã trả tiền) chỉ được hủy trước giờ chơi ít nhất 2 giờ.
         // Lịch chưa thanh toán thì hủy tự do.
@@ -210,7 +210,8 @@ public class BookingsController : Controller
     }
 
     // ---------- Quản lý đặt sân (Chủ sân / Admin) ----------
-    // Thanh toán đã tự động xác nhận nên trang này chủ yếu để theo dõi. status: confirmed | cancelled | holding; q: tên khách, tên sân hoặc mã sân
+    // Thanh toán do hệ thống tự xác nhận khi khách nhập mã giao dịch, chủ sân chỉ theo dõi (và hủy lịch khi cần).
+    // status: confirmed | cancelled | expired | holding; q: tên khách, tên sân hoặc mã sân
     [Authorize(Roles = "Owner,Admin")]
     public async Task<IActionResult> Manage(string? status, string? q)
     {
@@ -222,7 +223,11 @@ public class BookingsController : Controller
         {
             case "confirmed": query = query.Where(b => b.Status == BookingStatus.Confirmed); break;
             case "cancelled": query = query.Where(b => b.Status == BookingStatus.Cancelled); break;
-            case "holding":   // còn trong thời gian giữ chỗ (hoặc dữ liệu cũ đang chờ xác nhận thủ công)
+            case "expired":   // quá 15 phút giữ chỗ mà chưa thanh toán (kể cả lịch tiến trình nền chưa kịp quét)
+                query = query.Where(b => b.Status == BookingStatus.Expired
+                    || (b.Status == BookingStatus.Pending && b.ExpiresAt != null && b.ExpiresAt <= now && !b.Payments.Any(p => p.Status == PaymentStatus.AwaitingConfirmation)));
+                break;
+            case "holding":   // còn trong thời gian giữ chỗ (hoặc dữ liệu cũ đang chờ khách nhập mã giao dịch)
                 query = query.Where(b => b.Status == BookingStatus.Pending
                     && (b.ExpiresAt == null || b.ExpiresAt > now || b.Payments.Any(p => p.Status == PaymentStatus.AwaitingConfirmation)));
                 break;
@@ -248,29 +253,18 @@ public class BookingsController : Controller
             .FirstOrDefaultAsync(x => x.Id == id && (User.IsInRole("Admin") || x.Court!.OwnerId == UserId));
         if (b == null) return NotFound();
 
-        // Lịch đã hủy không được xác nhận lại: khung giờ đó có thể đã có người khác đặt
-        if (status == BookingStatus.Confirmed && b.Status == BookingStatus.Cancelled)
+        // Chủ sân không còn xác nhận thanh toán: hệ thống tự xác nhận khi khách nhập mã giao dịch. Ở đây chỉ còn hủy lịch.
+        if (status != BookingStatus.Cancelled)
         {
-            TempData["Err"] = "Lịch đã hủy, không thể xác nhận lại.";
+            TempData["Err"] = "Thanh toán do hệ thống tự xác nhận khi khách nhập mã giao dịch. Chủ sân chỉ hủy được lịch.";
             return RedirectToAction(nameof(Manage));
         }
+        if (b.Status is BookingStatus.Cancelled or BookingStatus.Expired) return RedirectToAction(nameof(Manage));   // đã hủy hoặc đã hết hạn
 
-        if (status == BookingStatus.Cancelled) ApplyCancel(b);
-        else if (status == BookingStatus.Confirmed)
-        {
-            // Xác nhận thủ công (ví dụ khách trả tiền mặt tại sân). Giao dịch đang chờ xác nhận coi như đã nhận tiền.
-            b.Status = BookingStatus.Confirmed;
-            foreach (var p in b.Payments.Where(p => p.Status == PaymentStatus.AwaitingConfirmation))
-            {
-                p.Status = PaymentStatus.Paid;
-                p.PaidAt = DateTime.Now;
-            }
-        }
+        ApplyCancel(b);
         await _db.SaveChangesAsync();
-        if (status is BookingStatus.Confirmed or BookingStatus.Cancelled)
-            await _streaks.UpdateStreakAsync(b.CustomerId, b.StartTime);   // xác nhận thì tính vào chuỗi, hủy thì loại ra
-        if (status == BookingStatus.Confirmed) await _drinks.OnConfirmedAsync(b);
-        else if (status == BookingStatus.Cancelled) await _drinks.OnCancelledAsync(b);
+        await _streaks.UpdateStreakAsync(b.CustomerId, b.StartTime);   // lịch hủy không còn được tính vào chuỗi
+        await _drinks.OnCancelledAsync(b);
         return RedirectToAction(nameof(Manage));
     }
 

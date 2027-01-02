@@ -22,7 +22,8 @@ public enum BookingStatus
 {
     [Display(Name = "Chờ thanh toán")] Pending,
     [Display(Name = "Đã xác nhận")] Confirmed,
-    [Display(Name = "Đã hủy")] Cancelled
+    [Display(Name = "Đã hủy")] Cancelled,
+    [Display(Name = "Hết hạn thanh toán")] Expired   // quá 15 phút giữ chỗ mà chưa thanh toán, hệ thống tự chuyển. Thêm ở cuối nên số của 3 giá trị cũ không đổi
 }
 
 public enum PaymentMethod
@@ -38,7 +39,7 @@ public enum PaymentStatus
     [Display(Name = "Thất bại")] Failed,
     [Display(Name = "Đã hủy")] Cancelled,
     [Display(Name = "Đã hoàn tiền")] Refunded,
-    [Display(Name = "Chờ chủ sân xác nhận")] AwaitingConfirmation
+    [Display(Name = "Chờ nhập mã giao dịch")] AwaitingConfirmation   // chỉ còn ở dữ liệu cũ: khách báo chuyển khoản từ thời chủ sân còn xác nhận tay
 }
 
 // Loại sân theo quy mô (chỉ áp dụng cho bóng đá và bóng rổ)

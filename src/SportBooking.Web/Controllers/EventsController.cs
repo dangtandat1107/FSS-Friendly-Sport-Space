@@ -93,14 +93,30 @@ public class EventsController : Controller
             return RedirectToAction(nameof(Details), new { id });
 
         var code = EventService.PaymentCode(id, uid);
-        return View(new EventPayVm { Event = ev, PaymentCode = code, Qr = _gateway.Build(PaymentMethod.BankTransfer, ev.EntryFee, code) });
+        var qr = _gateway.Build(PaymentMethod.BankTransfer, ev.EntryFee, code);
+        qr.EnteredCode = TempData["TxnCode"] as string;   // giữ lại mã khách vừa nhập khi báo lỗi
+        qr.CodeError = TempData["TxnErr"] as string;
+        return View(new EventPayVm { Event = ev, PaymentCode = code, Qr = qr });
     }
 
     [Authorize(Roles = "Customer"), HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> ConfirmPayment(int id, decimal fee)
+    public async Task<IActionResult> ConfirmPayment(int id, decimal fee, string? transactionCode)
     {
-        var r = await _events.ConfirmPaymentAsync(id, UserId!, fee);
-        if (r.Ok) await _notifications.CreateManyAsync(_db.Events.Where(e => e.Id == id).Select(e => new NotificationTarget { UserId = e.OwnerId, Name = e.Title }), NotificationType.PaymentConfirmed, "Khách đã chuyển phí sự kiện", title => $"{User.FindFirst("FullName")?.Value ?? "Một khách"} báo đã chuyển {fee.ToVnd()} đ cho \"{title}\". Mã {EventService.PaymentCode(id, UserId!)}.", $"/Events/Registrations/{id}");
+        var (code, _) = TransactionCodes.Check(transactionCode);
+        var r = await _events.ConfirmPaymentAsync(id, UserId!, fee, transactionCode);
+        if (!r.Ok && (r.Message == TransactionCodes.FormatError || r.Message == TransactionCodes.UsedError || r.Message.StartsWith("Hệ thống đang bận")))
+        {
+            // Sai mã thì ở lại trang QR để khách sửa
+            TempData["TxnErr"] = r.Message;
+            TempData["TxnCode"] = transactionCode?.Trim() is { Length: > 0 and <= 60 } typed ? typed : null;
+            return RedirectToAction(nameof(Pay), new { id });
+        }
+        if (r.Ok)
+        {
+            await _notifications.CreateManyAsync(_db.Events.Where(e => e.Id == id).Select(e => new NotificationTarget { UserId = e.OwnerId, Name = e.Title }), NotificationType.PaymentConfirmed, "Khách đã thanh toán phí sự kiện", title => $"{User.FindFirst("FullName")?.Value ?? "Một khách"} đã thanh toán {fee.ToVnd()} đ cho \"{title}\". Mã giao dịch {code}. Hệ thống đã tự xác nhận, bạn không cần thao tác.", $"/Events/Registrations/{id}");
+            await _notifications.CreateManyAsync(_db.Events.Where(e => e.Id == id).Select(e => new NotificationTarget { UserId = UserId!, Name = e.Title }), NotificationType.PaymentConfirmed, "Thanh toán thành công!", title => $"Đăng ký \"{title}\" đã được xác nhận. Số tiền {fee.ToVnd()} đ, mã giao dịch {code}.", $"/Events/Details/{id}");
+            TempData["Confetti"] = true;   // trang chi tiết bắn pháo giấy một lần
+        }
         return Back(id, r);
     }
 

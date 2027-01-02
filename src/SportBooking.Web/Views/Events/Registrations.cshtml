@@ -5,10 +5,10 @@
 }
 <h3>Người đăng ký: @Model.Title</h3>
 <div class="text-muted mb-3">@list.Count(r => r.Status != RegistrationStatus.Cancelled)/@Model.MaxParticipants đang đăng ký</div>
-@if (Model.EntryFee > 0) { <div class="alert alert-info small">Phí @Model.EntryFee.ToVnd() đ mỗi người. Mã thanh toán hiện khi khách tự bấm xác nhận đã chuyển khoản. Hệ thống không nối với ngân hàng, bạn hãy đối chiếu với sao kê: nội dung trong app ngân hàng là mã này bỏ dấu gạch, lấy 25 ký tự đầu.</div> }
+@if (Model.EntryFee > 0) { <div class="alert alert-info small">Phí @Model.EntryFee.ToVnd() đ mỗi người. Hệ thống tự xác nhận khi khách nhập mã giao dịch từ ứng dụng ngân hàng, bạn không cần thao tác. Hệ thống chưa nối với ngân hàng nên chỉ kiểm tra định dạng mã và việc mã chưa từng dùng, bạn đối chiếu mã giao dịch này với sao kê khi cần.</div> }
 <div class="panel-card p-3 table-responsive">
   <table class="table mb-0">
-    <thead><tr><th>Họ tên</th><th>Email</th><th>Thời điểm đăng ký</th><th>Trạng thái</th>@if (Model.EntryFee > 0) { <th>Mã thanh toán</th> }</tr></thead>
+    <thead><tr><th>Họ tên</th><th>Email</th><th>Thời điểm đăng ký</th><th>Trạng thái</th>@if (Model.EntryFee > 0) { <th>Mã giao dịch</th> }</tr></thead>
     <tbody>
       @foreach (var r in list)
       {

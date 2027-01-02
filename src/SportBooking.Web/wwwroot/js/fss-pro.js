@@ -102,13 +102,7 @@
         }
         stage.innerHTML = '<style>:host{overflow:hidden}svg{display:block;width:100%;height:auto}:host(.paused) *{animation-play-state:paused!important}</style>' + svg;
         anim.classList.toggle('paused', paused);
-      }).catch(function () {
-        delete cache[url];
-        if (anim.dataset.url !== url) return;
-        // Tải SVG lỗi thì vẫn đổi đúng môn (dùng <img>), không để hoạt cảnh của môn trước nằm lại
-        if (!stage) anim.src = url;
-        else stage.innerHTML = '<style>img{display:block;width:100%;height:auto}</style><img src="' + url + '" alt="">';
-      });
+      }).catch(function () { delete cache[url]; if (!stage) anim.src = url; });
     };
 
     var show = function (i) {

@@ -24,22 +24,23 @@ rectangle "FSS - Friendly Sport Space" {
   usecase "Đánh giá mức độ buổi tập" as c8
   usecase "Xem hồ sơ, chuỗi ngày tập,\nhuy hiệu" as c9
   usecase "Kiểm tra trùng giờ\n(Serializable)" as m1
-  usecase "Thanh toán VietQR" as m2
+  usecase "Thanh toán VietQR,\nnhập mã giao dịch" as m2
   usecase "Đặt kèm đồ uống" as m3
-  usecase "Chuyển phí sự kiện\nqua VietQR" as m4
+  usecase "Trả phí sự kiện: VietQR,\nnhập mã giao dịch" as m4
   usecase "Chấm điểm 5 môn,\nnêu lý do" as m5
   usecase "Tiếp nhận, xử lý sự cố" as r1
   usecase "Xử lý đơn nước" as r2
   usecase "Phản hồi đánh giá,\nxem bảng điều khiển sân" as r3
   usecase "Quản lý sự kiện\n(ảnh, phí, công bố)" as r9
-  usecase "Xem người đăng ký\nvà mã thanh toán" as r10
+  usecase "Xem người đăng ký\nvà mã giao dịch" as r10
   usecase "Quản lý sân" as r4
-  usecase "Quản lý đặt sân" as r5
+  usecase "Theo dõi và hủy\nlịch đặt sân" as r5
   usecase "Quản lý đồ uống,\nbáo cáo doanh thu nước" as r6
   usecase "Quản lý nhân viên" as r7
   usecase "Trả lời, bồi thường sự cố" as r8
   usecase "Xem tổng quan hệ thống" as r11
   usecase "Leo thang sự cố quá hạn" as r13
+  usecase "Tự hết hạn giữ chỗ\nsau 15 phút" as r14
   usecase "Nhận thông báo (chuông)" as r12
 }
 KV <|-- KH
@@ -76,6 +77,7 @@ CS --> r8
 AD --> r8
 AD --> r11
 TG --> r13
+TG --> r14
 NV --> r12
 KH --> r12
 c1 ..> m1 : <<include>>

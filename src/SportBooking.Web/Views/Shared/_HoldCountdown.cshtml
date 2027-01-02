@@ -1,0 +1,23 @@
+@model Booking
+@* Đồng hồ đếm ngược thời gian giữ chỗ. Máy chủ tính số giây còn lại (không phụ thuộc đồng hồ máy khách), js/payment.js đếm tiếp từng giây *@
+@{
+    var left = Model.ExpiresAt == null ? 0 : (int)Math.Max(0, Math.Ceiling((Model.ExpiresAt.Value - DateTime.Now).TotalSeconds));
+    var total = Math.Max(left, IBookingService.PaymentTimeoutMinutes * 60);
+}
+@if (Model.ExpiresAt != null)
+{
+  <div class="fss-hold @(left <= 300 ? "is-warn" : "") @(left <= 0 ? "is-over" : "")" data-hold-left="@left" data-hold-total="@total" data-hold-warn="300">
+    <div class="fss-hold-row">
+      <span class="fss-hold-label"><partial name="_Icon" model='new IconVm("clock", 18, "me-1")' />Giữ chỗ còn</span>
+      <span class="fss-hold-time" data-hold-time role="timer" aria-label="Thời gian giữ chỗ còn lại">@($"{left / 60:00}:{left % 60:00}")</span>
+    </div>
+    <div class="fss-hold-bar" aria-hidden="true"><span data-hold-bar style="width:@((left * 100.0 / total).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+    <div class="fss-hold-note" data-hold-note aria-live="polite"
+         data-note-warn="Còn dưới 5 phút để thanh toán."
+         data-note-over="Đã hết 15 phút giữ chỗ. Lịch này hết hạn và khung giờ được trả lại.">@(left <= 0 ? "Đã hết 15 phút giữ chỗ. Lịch này hết hạn và khung giờ được trả lại." : left <= 300 ? "Còn dưới 5 phút để thanh toán." : $"Chỗ của bạn được giữ đến {Model.ExpiresAt:HH:mm}. Quá giờ này mà chưa thanh toán, lịch tự hết hạn.")</div>
+    <div class="fss-hold-over" data-hold-over hidden>
+      <a class="btn btn-success btn-sm" asp-controller="Courts" asp-action="Details" asp-route-id="@Model.CourtId">Đặt lại sân này</a>
+      <a class="btn btn-outline-secondary btn-sm" asp-controller="Bookings" asp-action="My">Về lịch của tôi</a>
+    </div>
+  </div>
+}

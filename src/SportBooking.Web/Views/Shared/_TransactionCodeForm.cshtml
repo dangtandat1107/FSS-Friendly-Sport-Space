@@ -1,0 +1,13 @@
+@model TransactionCodeFormVm
+@* Ô nhập mã giao dịch, dùng chung cho thanh toán đặt sân và phí sự kiện. Máy chủ kiểm tra lại toàn bộ (TransactionCodes.Check), js/payment.js chỉ báo lỗi sớm *@
+@{ var lockAttr = Model.LockOnExpire ? "data-hold-lock" : null; }
+<form asp-action="@Model.Action" method="post" class="fss-txn" data-txn-form novalidate>
+  @foreach (var h in Model.Hidden) { <input type="hidden" name="@h.Key" value="@h.Value" /> }
+  <label class="form-label fw-semibold" for="txn-code">Mã giao dịch</label>
+  <input class="form-control form-control-lg @(Model.Error != null ? "is-invalid" : "")" id="txn-code" name="transactionCode" value="@Model.Value"
+         required minlength="@TransactionCodes.MinLength" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"
+         placeholder="Nhập mã từ ứng dụng ngân hàng, vd: FT27002123456" aria-describedby="txn-help txn-err" data-hold-lock="@lockAttr" />
+  <div class="invalid-feedback" id="txn-err" data-txn-err data-default="@TransactionCodes.FormatError">@(Model.Error ?? TransactionCodes.FormatError)</div>
+  <button class="btn btn-success btn-lg w-100 mt-3" data-hold-lock="@lockAttr" data-busy="Đang xác nhận...">Xác nhận thanh toán</button>
+  <div class="small text-muted mt-2" id="txn-help">Sau khi chuyển khoản, nhập mã giao dịch từ ứng dụng ngân hàng để hệ thống tự động xác nhận. Mã nằm ở màn hình kết quả hoặc trong lịch sử giao dịch.</div>
+</form>

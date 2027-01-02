@@ -2,19 +2,22 @@
 @{
     ViewData["Title"] = "Chuyển khoản";
     var p = Model.Payment;
+    var b = p.Booking!;
     var isMomo = p.Method == PaymentMethod.Momo;
-    var awaiting = p.Status == PaymentStatus.AwaitingConfirmation;
+    var legacy = p.Status == PaymentStatus.AwaitingConfirmation;   // dữ liệu cũ: khách đã báo chuyển khoản từ thời chủ sân còn xác nhận tay
 }
 <div class="row justify-content-center"><div class="col-lg-6">
 
-  @if (awaiting)
+  @if (legacy)
   {
-    <div class="alert alert-info"><b>Đã ghi nhận.</b> Đang chờ chủ sân kiểm tra và xác nhận đã nhận tiền. Bạn sẽ thấy lịch chuyển sang "Đã xác nhận" trong mục Lịch của tôi.</div>
+    <div class="alert alert-info"><b>Giao dịch cũ.</b> Chủ sân không còn xác nhận tay. Bạn nhập mã giao dịch của lần chuyển khoản này để hệ thống tự xác nhận.</div>
   }
   else if (Model.IsDemo)
   {
-    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền. Khi demo, bấm "Tôi đã chuyển khoản" thì hệ thống tự xác nhận ngay.</div>
+    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền nên mã QR chỉ là hình minh họa. Khi demo, bạn nhập một mã giao dịch đúng định dạng để thử.</div>
   }
+
+  @if (!legacy || !b.IsExpired) { <partial name="_HoldCountdown" model="b" /> }
 
   <div class="card panel-card"><div class="card-body p-4">
     <h4 class="mb-3">@p.Method.DisplayName()</h4>
@@ -26,29 +29,22 @@
       <tr><th>@(isMomo ? "Số điện thoại" : "Số tài khoản")</th><td>@Model.AccountNo</td></tr>
       <tr><th>Chủ tài khoản</th><td>@Model.AccountName</td></tr>
       <tr><th>Số tiền</th><td class="fw-bold">@p.Amount.ToVnd() đ
-        @if (p.Booking != null && p.Booking.DrinksTotal > 0) { <div class="small fw-normal text-muted">Gồm tiền sân @p.Booking.TotalPrice.ToVnd() đ và tiền nước @p.Booking.DrinksTotal.ToVnd() đ</div> }
+        @if (b.DrinksTotal > 0) { <div class="small fw-normal text-muted">Gồm tiền sân @b.TotalPrice.ToVnd() đ và tiền nước @b.DrinksTotal.ToVnd() đ</div> }
       </td></tr>
       <tr><th>Nội dung</th><td><code>@p.TransactionCode</code></td></tr>
-      <tr><th>Sân</th><td>@(p.Booking?.Court?.Name)</td></tr>
-      <tr><th>Thời gian</th><td>@(p.Booking?.StartTime.ToString("dd/MM/yyyy HH:mm")) - @(p.Booking?.EndTime.ToString("HH:mm"))</td></tr>
-      @if (p.Booking?.ExpiresAt != null)
+      <tr><th>Sân</th><td>@(b.Court?.Name)</td></tr>
+      <tr><th>Thời gian</th><td>@b.StartTime.ToString("dd/MM/yyyy HH:mm") - @b.EndTime.ToString("HH:mm")</td></tr>
+      @if (b.ExpiresAt != null)
       {
-        <tr><th>@(awaiting ? "Giữ chỗ đến" : "Hạn thanh toán")</th><td>@(p.Booking?.ExpiresAt?.ToString("HH:mm"))</td></tr>
+        <tr><th>Hạn thanh toán</th><td>@(b.ExpiresAt?.ToString("HH:mm"))</td></tr>
       }
     </table>
 
-    @if (!awaiting)
+    <partial name="_TransactionCodeForm" model='new TransactionCodeFormVm { Action = "ConfirmPayment", Hidden = { ["paymentId"] = p.Id.ToString() }, Value = Model.EnteredCode, Error = Model.CodeError, LockOnExpire = !legacy }' />
+    @if (!legacy)
     {
-      <form asp-action="ReportTransfer" method="post">
-        <input type="hidden" name="paymentId" value="@p.Id" />
-        <button class="btn btn-success w-100">Tôi đã chuyển khoản</button>
-      </form>
-      <div class="small text-muted mt-2">Chỉ bấm sau khi bạn đã chuyển tiền. Hệ thống sẽ xác nhận lịch ngay sau khi bạn bấm.</div>
       <div class="text-center mt-3"><a asp-action="Pay" asp-route-bookingId="@p.BookingId">Đổi phương thức</a></div>
-    }
-    else
-    {
-      <a class="btn btn-outline-success w-100" asp-controller="Bookings" asp-action="My">Về lịch của tôi</a>
     }
   </div></div>
 </div></div>
+<script src="~/js/payment.js" asp-append-version="true" defer></script>

@@ -34,8 +34,9 @@
     <td>@b.GrandTotal.ToVnd()@if (b.DrinksTotal > 0) { <div class="small text-muted">gồm nước @b.DrinksTotal.ToVnd()</div> }</td>
     <td>
       @if (b.Status == BookingStatus.Cancelled) { <span class="badge bg-secondary">Đã hủy</span> }
+      else if (b.Status == BookingStatus.Expired) { <span class="badge bg-secondary">Hết hạn thanh toán</span> }
       else if (b.Status == BookingStatus.Confirmed) { <span class="badge bg-success">Đã xác nhận</span> }
-      else if (awaiting != null) { <span class="badge bg-info text-dark">Chờ chủ sân xác nhận</span> }
+      else if (awaiting != null) { <span class="badge bg-info text-dark">Chờ nhập mã giao dịch</span> }
       else if (b.IsExpired) { <span class="badge bg-secondary">Hết hạn thanh toán</span> }
       else
       {
@@ -44,7 +45,7 @@
       }
     </td>
     <td>
-      @if (paid != null) { <div>@paid.Method.DisplayName()</div><div class="small text-muted">@paid.TransactionCode</div> }
+      @if (paid != null) { <div>@paid.Method.DisplayName()</div><div class="small text-muted">Mã GD: @paid.TransactionCode</div> }
       else if (awaiting != null) { <div>@awaiting.Method.DisplayName()</div><div class="small text-muted">@awaiting.TransactionCode</div> }
       else if (b.Payments.Any(p => p.Status == PaymentStatus.Refunded)) { <span class="text-muted">Đã hoàn tiền</span> }
       else { <span class="text-muted">-</span> }
@@ -53,7 +54,7 @@
       <a class="btn btn-sm btn-outline-secondary" asp-action="Detail" asp-route-id="@b.Id">Chi tiết</a>
       @if (awaiting != null && b.Status == BookingStatus.Pending)
       {
-        <a class="btn btn-sm btn-outline-success" asp-controller="Payments" asp-action="Gateway" asp-route-id="@awaiting.Id">Xem</a>
+        <a class="btn btn-sm btn-outline-success" asp-controller="Payments" asp-action="Gateway" asp-route-id="@awaiting.Id">Nhập mã giao dịch</a>
       }
       else if (b.Status == BookingStatus.Pending && !b.IsExpired)
       {
@@ -75,7 +76,7 @@
         var inGame = DateTime.Now < b.EndTime;
         <a class="btn btn-sm @(inGame ? "btn-danger" : "btn-outline-danger")" asp-controller="Incidents" asp-action="Report" asp-route-bookingId="@b.Id">@if (inGame) { <partial name="_Icon" model='new IconVm("alert", 15, "me-1")' /> }Báo sự cố</a>
       }
-      @if (b.Status != BookingStatus.Cancelled && (awaiting != null || !b.IsExpired) && b.StartTime > DateTime.Now)
+      @if (b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && (awaiting != null || !b.IsExpired) && b.StartTime > DateTime.Now)
       {
         <form asp-action="Cancel" asp-route-id="@b.Id" method="post" class="d-inline">
           <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Hủy lịch này?')">Hủy</button>

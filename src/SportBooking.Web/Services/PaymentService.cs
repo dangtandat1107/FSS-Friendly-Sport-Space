@@ -1,30 +1,29 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using SportBooking.Web.Data;
 using SportBooking.Web.Models;
 namespace SportBooking.Web.Services;
 
-public record PaymentResult(bool Success, string? Error = null, Payment? Payment = null, UserStats? Stats = null);   // Stats: chuỗi tập luyện sau khi tự xác nhận (null nếu chưa tính)
+// Stats: chuỗi tập luyện sau khi tự xác nhận (null nếu chưa tính). AlreadyPaid: giao dịch đã xác nhận từ trước, không báo lại.
+// InvalidCode: lỗi do mã giao dịch, khách sửa mã rồi gửi lại được. TransferContent: nội dung chuyển khoản đã in trên mã QR.
+public record PaymentResult(bool Success, string? Error = null, Payment? Payment = null, UserStats? Stats = null,
+    bool AlreadyPaid = false, bool InvalidCode = false, string? TransferContent = null);
 
 public interface IPaymentService
 {
     /// <summary>Khách chọn phương thức: tạo giao dịch chờ thanh toán (hoặc trả về giao dịch đang chờ xác nhận).</summary>
     Task<PaymentResult> StartAsync(string customerId, int bookingId, PaymentMethod method);
 
-    /// <summary>Khách bấm "Tôi đã chuyển khoản": hệ thống tự xác nhận ngay (giao dịch Paid, lịch Confirmed, cập nhật chuỗi, đơn nước sang "Chờ chuẩn bị").</summary>
-    Task<PaymentResult> ReportTransferAsync(string customerId, int paymentId);
+    /// <summary>Khách nhập mã giao dịch từ ứng dụng ngân hàng: hệ thống kiểm tra mã rồi tự xác nhận ngay, không qua chủ sân
+    /// (giao dịch Paid và lưu mã, lịch Confirmed, cập nhật chuỗi, đơn nước sang "Chờ chuẩn bị").</summary>
+    Task<PaymentResult> ConfirmByCodeAsync(string customerId, int paymentId, string? transactionCode);
 
-    /// <summary>Chủ sân (hoặc Admin) xác nhận đã nhận tiền: giao dịch thành "Đã thanh toán", lịch thành "Đã xác nhận".</summary>
-    Task<PaymentResult> ConfirmAsync(string staffId, bool isAdmin, int paymentId);
-
-    /// <summary>Chủ sân báo chưa nhận được tiền: giao dịch thất bại, khách có thêm ít phút để thử lại.</summary>
-    Task<PaymentResult> RejectAsync(string staffId, bool isAdmin, int paymentId);
+    /// <summary>Tiến trình nền gọi: các lịch quá 15 phút giữ chỗ mà chưa thanh toán thì chuyển "Hết hạn thanh toán". Trả về các lịch vừa hết hạn.</summary>
+    Task<List<Booking>> ExpireOverdueAsync(int take = 50);
 }
 
 public class PaymentService : IPaymentService
 {
-    public const int OwnerConfirmWindowMinutes = 120;   // thời gian chủ sân có để xác nhận sau khi khách báo chuyển khoản
-    public const int RetryWindowMinutes = 15;           // thời gian khách có thêm để thử lại sau khi bị báo chưa nhận được tiền
-
     private readonly AppDbContext _db;
     private readonly ILogger<PaymentService> _log;
     private readonly IStreakService _streaks;
@@ -41,14 +40,14 @@ public class PaymentService : IPaymentService
         if (booking.Payments.Any(p => p.Status == PaymentStatus.Paid))
             return new(false, "Lịch này đã được thanh toán.");
 
-        // Đã báo chuyển khoản rồi thì quay lại màn hình chờ xác nhận, không tạo giao dịch mới
+        // Dữ liệu cũ đã báo chuyển khoản thì quay lại màn hình nhập mã giao dịch, không tạo giao dịch mới
         var awaiting = booking.Payments.FirstOrDefault(p => p.Status == PaymentStatus.AwaitingConfirmation);
         if (awaiting != null) return new(true, null, awaiting);
 
         if (booking.IsExpired)
         {
             await ExpireAsync(booking);
-            return new(false, "Đã quá hạn thanh toán, lịch đặt đã bị hủy.");
+            return new(false, "Đã quá 15 phút giữ chỗ nên lịch đã hết hạn.");
         }
 
         // Mỗi lần chọn lại phương thức thì giao dịch cũ chưa trả bị hủy
@@ -71,109 +70,137 @@ public class PaymentService : IPaymentService
         return new(true, null, payment);
     }
 
-    public async Task<PaymentResult> ReportTransferAsync(string customerId, int paymentId)
+    public async Task<PaymentResult> ConfirmByCodeAsync(string customerId, int paymentId, string? transactionCode)
     {
+        var (code, codeError) = TransactionCodes.Check(transactionCode);
+        if (codeError != null) return new(false, codeError, InvalidCode: true);
+
         // Include Items để controller đọc được quà tặng (BookingItem.IsFreeGift) đã tạo lúc đặt sân
         var payment = await _db.Payments.Include(p => p.Booking).ThenInclude(b => b!.Items)
             .FirstOrDefaultAsync(p => p.Id == paymentId && p.Booking!.CustomerId == customerId);   // chỉ giao dịch của chính khách này
         if (payment == null) return new(false, "Không tìm thấy giao dịch.");
-        if (payment.Status == PaymentStatus.Paid) return new(true, null, payment);   // bấm lặp lại thì bỏ qua, không xác nhận lần 2
-        if (payment.Status != PaymentStatus.Pending) return new(false, "Giao dịch này đã được xử lý.");
+        if (payment.Status == PaymentStatus.Paid) return new(true, null, payment, AlreadyPaid: true);   // bấm lặp lại hoặc mở 2 tab: không xác nhận lần 2
+
+        var legacy = payment.Status == PaymentStatus.AwaitingConfirmation;   // dữ liệu cũ: khách đã báo chuyển khoản, trước đây chờ chủ sân
+        if (payment.Status != PaymentStatus.Pending && !legacy) return new(false, "Giao dịch này đã được xử lý.");
 
         var booking = payment.Booking!;
         if (booking.Status != BookingStatus.Pending) return new(false, "Lịch đặt này không còn chờ thanh toán.");
         if (booking.IsExpired)
         {
-            await ExpireAsync(booking);
-            return new(false, "Đã quá hạn thanh toán, lịch đặt đã bị hủy.");
+            if (!legacy)
+            {
+                await ExpireAsync(booking);
+                return new(false, "Đã quá 15 phút giữ chỗ nên lịch đã hết hạn. Nếu bạn đã chuyển tiền, hãy liên hệ chủ sân để được hoàn lại.");
+            }
+            // Giao dịch cũ đã quá hạn giữ chỗ: chỉ xác nhận được nếu khung giờ đó chưa có người khác đặt
+            if (await SlotTakenAsync(booking))
+                return new(false, "Khung giờ này đã có người khác đặt sau khi hết hạn giữ chỗ. Hãy liên hệ chủ sân để được hoàn tiền.");
         }
 
-        // Giả lập tự động: khách báo đã chuyển thì hệ thống tin và xác nhận ngay (chưa có webhook ngân hàng)
-        var stats = await CompleteAsync(payment, booking);
-
-        _log.LogInformation("Payment {Code} tự động xác nhận sau khi khách báo đã chuyển khoản", payment.TransactionCode);
-        return new(true, null, payment, stats);
-    }
-
-    public async Task<PaymentResult> ConfirmAsync(string staffId, bool isAdmin, int paymentId)
-    {
-        var payment = await LoadForStaffAsync(staffId, isAdmin, paymentId);
-        if (payment == null) return new(false, "Không tìm thấy giao dịch.");
-        if (payment.Status != PaymentStatus.AwaitingConfirmation)
-            return new(false, "Giao dịch này không ở trạng thái chờ xác nhận.");
-
-        var booking = payment.Booking!;
-        if (booking.Status == BookingStatus.Cancelled) return new(false, "Lịch đặt đã bị hủy, hãy hoàn tiền cho khách.");
-
-        // Quá hạn giữ chỗ: chỉ xác nhận được nếu khung giờ đó chưa có người khác đặt
-        if (booking.IsExpired)
+        var content = payment.TransactionCode;   // nội dung chuyển khoản đã in trên mã QR, giữ lại để ghi log và báo cho chủ sân
+        var now = DateTime.Now;
+        int claimed;
+        try
         {
-            var now = DateTime.Now;
-            var taken = await _db.Bookings.AnyAsync(b =>
-                b.Id != booking.Id && b.CourtId == booking.CourtId &&
-                b.StartTime < booking.EndTime && b.EndTime > booking.StartTime &&
-                (b.Status == BookingStatus.Confirmed ||
-                 (b.Status == BookingStatus.Pending && (b.ExpiresAt == null || b.ExpiresAt > now))));
-            if (taken)
-                return new(false, "Khung giờ này đã có người khác đặt sau khi hết hạn giữ chỗ. Hãy hoàn tiền cho khách.");
+            // Serializable: hai khách cùng nhập một mã giao dịch thì chỉ một người được nhận mã đó.
+            // Giao dịch và lịch đổi trạng thái trong cùng một transaction, mỗi câu UPDATE có điều kiện nên bấm 2 lần cũng chỉ xác nhận 1 lần.
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            claimed = await _db.Payments
+                .Where(p => p.Id == paymentId
+                    && (p.Status == PaymentStatus.Pending || p.Status == PaymentStatus.AwaitingConfirmation)
+                    && !_db.Payments.Any(o => o.Id != paymentId && o.TransactionCode == code)
+                    && !_db.EventRegistrations.Any(r => r.PaymentCode == code))
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.Status, PaymentStatus.Paid)
+                    .SetProperty(p => p.PaidAt, now)
+                    .SetProperty(p => p.TransactionCode, code));
+            if (claimed == 1)
+            {
+                var held = await _db.Bookings.Where(b => b.Id == booking.Id && b.Status == BookingStatus.Pending)
+                    .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, BookingStatus.Confirmed));
+                if (held != 1)
+                {
+                    await tx.RollbackAsync();   // lịch vừa hết hạn hoặc vừa bị hủy: trả giao dịch về như cũ
+                    return new(false, "Lịch đặt này không còn chờ thanh toán.");
+                }
+            }
+            await tx.CommitAsync();
         }
-
-        await CompleteAsync(payment, booking);   // dùng chung với luồng tự động (giao dịch cũ còn AwaitingConfirmation vẫn xác nhận được)
-
-        _log.LogInformation("Payment {Code} confirmed by staff {Staff}", payment.TransactionCode, staffId);
-        return new(true, null, payment);
-    }
-
-    public async Task<PaymentResult> RejectAsync(string staffId, bool isAdmin, int paymentId)
-    {
-        var payment = await LoadForStaffAsync(staffId, isAdmin, paymentId);
-        if (payment == null) return new(false, "Không tìm thấy giao dịch.");
-        if (payment.Status != PaymentStatus.AwaitingConfirmation)
-            return new(false, "Giao dịch này không ở trạng thái chờ xác nhận.");
-
-        payment.Status = PaymentStatus.Failed;
-        var booking = payment.Booking!;
-        if (booking.Status == BookingStatus.Pending)
+        catch (Exception ex) when (ex is DbUpdateException or Microsoft.Data.SqlClient.SqlException)
         {
-            var until = DateTime.Now.AddMinutes(RetryWindowMinutes);
-            booking.ExpiresAt = until < booking.StartTime ? until : booking.StartTime;
+            _log.LogWarning(ex, "Xác nhận giao dịch {Id} bị trùng thao tác, khách cần bấm lại", paymentId);
+            return new(false, "Hệ thống đang bận, bạn bấm xác nhận lại giúp nhé.", InvalidCode: true);
         }
-        await _db.SaveChangesAsync();
 
-        _log.LogInformation("Payment {Code} rejected by staff {Staff}", payment.TransactionCode, staffId);
-        return new(true, null, payment);
-    }
+        if (claimed != 1)
+        {
+            var current = await _db.Payments.AsNoTracking().Where(p => p.Id == paymentId).Select(p => p.Status).FirstAsync();
+            if (current == PaymentStatus.Paid)
+            {
+                await _db.Entry(payment).ReloadAsync();
+                await _db.Entry(booking).ReloadAsync();
+                return new(true, null, payment, AlreadyPaid: true);
+            }
+            return current is PaymentStatus.Pending or PaymentStatus.AwaitingConfirmation
+                ? new(false, TransactionCodes.UsedError, InvalidCode: true)
+                : new(false, "Giao dịch này đã được xử lý.");
+        }
 
-    // Hoàn tất thanh toán: giao dịch Paid, lịch Confirmed, cập nhật chuỗi tập luyện, đơn nước sang "Chờ chuẩn bị".
-    // Dùng chung cho tự xác nhận (ReportTransferAsync) và xác nhận thủ công (ConfirmAsync). Khuyến mãi/quà tặng đã được tính và lưu
-    // ở BookingService.CreateAsync lúc đặt sân nên ở đây không tính lại (tránh tặng trùng).
-    private async Task<UserStats?> CompleteAsync(Payment payment, Booking booking)
-    {
-        payment.Status = PaymentStatus.Paid;
-        payment.PaidAt = DateTime.Now;
-        booking.Status = BookingStatus.Confirmed;
-        await _db.SaveChangesAsync();
+        // Đồng bộ 2 đối tượng đang theo dõi với database rồi mới chạy các bước sau xác nhận
+        await _db.Entry(payment).ReloadAsync();
+        await _db.Entry(booking).ReloadAsync();
 
-        // Lỗi ở 2 bước dưới chỉ ghi log, không làm hỏng việc xác nhận
+        // Lỗi ở 2 bước dưới chỉ ghi log, không làm hỏng việc xác nhận. Khuyến mãi/quà tặng đã được tính và lưu
+        // ở BookingService.CreateAsync lúc đặt sân nên ở đây không tính lại (tránh tặng trùng).
         var stats = await _streaks.UpdateStreakAsync(booking.CustomerId, booking.StartTime);   // null nếu lịch cho ngày chưa tới
         await _drinks.OnConfirmedAsync(booking);                                               // trừ kho thật, nhân viên sân thấy đơn nước
-        return stats;
+
+        _log.LogInformation("Giao dịch {Content} của lịch {Id} tự xác nhận bằng mã giao dịch {Code}", content, booking.Id, code);
+        return new(true, null, payment, stats, TransferContent: content);
     }
 
-    // Chủ sân chỉ thao tác được với giao dịch của sân mình; Admin thao tác được tất cả
-    private Task<Payment?> LoadForStaffAsync(string staffId, bool isAdmin, int paymentId) =>
-        _db.Payments.Include(p => p.Booking).ThenInclude(b => b!.Court)
-            .FirstOrDefaultAsync(p => p.Id == paymentId && (isAdmin || p.Booking!.Court!.OwnerId == staffId));
-
-    // Quá hạn: hủy lịch và các giao dịch đang chờ thanh toán
-    private async Task ExpireAsync(Booking booking)
+    public async Task<List<Booking>> ExpireOverdueAsync(int take = 50)
     {
-        booking.Status = BookingStatus.Cancelled;
-        var pending = await _db.Payments
-            .Where(p => p.BookingId == booking.Id && p.Status == PaymentStatus.Pending).ToListAsync();
-        foreach (var p in pending) p.Status = PaymentStatus.Cancelled;
-        await _db.SaveChangesAsync();
+        var now = DateTime.Now;
+        // Lịch còn giao dịch cũ đang chờ xác nhận thì để yên cho khách tự nhập mã, không tự hủy
+        var due = await _db.Bookings.Include(b => b.Court)
+            .Where(b => b.Status == BookingStatus.Pending && b.ExpiresAt != null && b.ExpiresAt <= now
+                && !b.Payments.Any(p => p.Status == PaymentStatus.AwaitingConfirmation || p.Status == PaymentStatus.Paid))
+            .OrderBy(b => b.ExpiresAt).Take(take).ToListAsync();
+
+        var done = new List<Booking>();
+        foreach (var b in due)
+            if (await ExpireAsync(b)) done.Add(b);
+        return done;
+    }
+
+    // Khung giờ của lịch này đã có lịch khác giữ hay chưa (cùng điều kiện với lúc đặt sân)
+    private Task<bool> SlotTakenAsync(Booking booking)
+    {
+        var now = DateTime.Now;
+        return _db.Bookings.AnyAsync(b =>
+            b.Id != booking.Id && b.CourtId == booking.CourtId &&
+            b.StartTime < booking.EndTime && b.EndTime > booking.StartTime &&
+            (b.Status == BookingStatus.Confirmed ||
+             (b.Status == BookingStatus.Pending && (b.ExpiresAt == null || b.ExpiresAt > now))));
+    }
+
+    // Quá hạn giữ chỗ: lịch thành "Hết hạn thanh toán" (khung giờ trống lại), giao dịch đang chờ thì hủy.
+    // UPDATE có điều kiện nên tiến trình nền và thao tác của khách không xử lý trùng một lịch. Trả về false nếu lịch đã được xử lý ở nơi khác.
+    private async Task<bool> ExpireAsync(Booking booking)
+    {
+        var now = DateTime.Now;
+        var n = await _db.Bookings
+            .Where(b => b.Id == booking.Id && b.Status == BookingStatus.Pending && b.ExpiresAt != null && b.ExpiresAt <= now)
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, BookingStatus.Expired));
+        if (n != 1) return false;
+
+        await _db.Payments.Where(p => p.BookingId == booking.Id && p.Status == PaymentStatus.Pending)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PaymentStatus.Cancelled));
+        await _db.Entry(booking).ReloadAsync();
         await _drinks.OnCancelledAsync(booking);   // đơn nước đang giữ hàng thì chuyển sang đã hủy
-        _log.LogInformation("Booking {Id} hết hạn thanh toán, đã hủy", booking.Id);
+        _log.LogInformation("Booking {Id} hết hạn thanh toán, khung giờ đã trống lại", booking.Id);
+        return true;
     }
 }

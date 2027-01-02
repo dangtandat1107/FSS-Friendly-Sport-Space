@@ -10,7 +10,7 @@ public interface IEventService
     Task<(bool Ok, string Message)> RegisterAsync(int eventId, string userId);
     Task<(bool Ok, string Message)> CancelRegistrationAsync(int eventId, string userId);
     /// <summary>Khách bấm "Tôi đã chuyển khoản" cho sự kiện có phí. fee là số tiền khách nhìn thấy trên trang QR.</summary>
-    Task<(bool Ok, string Message)> ConfirmPaymentAsync(int eventId, string userId, decimal fee);
+    Task<(bool Ok, string Message)> ConfirmPaymentAsync(int eventId, string userId, decimal fee, string? transactionCode);
 }
 
 public class EventService : IEventService
@@ -82,20 +82,40 @@ public class EventService : IEventService
 
     // Một câu UPDATE có điều kiện: bấm hai lần hoặc mở hai tab thì chỉ một lần thành công (chỉ báo chủ sân một lần).
     // Không có webhook ngân hàng: xác nhận theo lời khách, giống phần thanh toán đặt sân
-    public async Task<(bool Ok, string Message)> ConfirmPaymentAsync(int eventId, string userId, decimal fee)
+    // Khách nhập mã giao dịch từ ứng dụng ngân hàng: kiểm tra định dạng và việc mã chưa từng dùng rồi tự xác nhận, không qua chủ sân.
+    // PaymentCode lưu mã giao dịch này. Nội dung chuyển khoản (FSS-EVT-...) suy ra được từ PaymentCode(eventId, userId) nên không cần lưu.
+    public async Task<(bool Ok, string Message)> ConfirmPaymentAsync(int eventId, string userId, decimal fee, string? transactionCode)
     {
+        var (code, codeError) = TransactionCodes.Check(transactionCode);
+        if (codeError != null) return (false, codeError);
+
         var now = DateTime.Now;
-        var code = PaymentCode(eventId, userId);
-        var n = await _db.EventRegistrations
-            .Where(r => r.EventId == eventId && r.UserId == userId && r.Status == RegistrationStatus.Registered
-                && r.Event!.Status == EventStatus.Published && r.Event.EndTime > now && r.Event.EntryFee > 0 && r.Event.EntryFee == fee)
-            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, RegistrationStatus.Confirmed).SetProperty(r => r.PaymentCode, code));
-        if (n == 1) return (true, "Đã xác nhận. Hẹn gặp bạn ở sự kiện!");
+        int n;
+        try
+        {
+            // Serializable: hai người cùng nhập một mã giao dịch thì chỉ một người được nhận mã đó
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            n = await _db.EventRegistrations
+                .Where(r => r.EventId == eventId && r.UserId == userId && r.Status == RegistrationStatus.Registered
+                    && r.Event!.Status == EventStatus.Published && r.Event.EndTime > now && r.Event.EntryFee > 0 && r.Event.EntryFee == fee
+                    && !_db.EventRegistrations.Any(o => o.PaymentCode == code)
+                    && !_db.Payments.Any(p => p.TransactionCode == code))
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, RegistrationStatus.Confirmed).SetProperty(r => r.PaymentCode, code));
+            await tx.CommitAsync();
+        }
+        catch (Exception ex) when (ex is DbUpdateException or Microsoft.Data.SqlClient.SqlException)
+        {
+            _log.LogWarning(ex, "Xác nhận phí sự kiện {Event} bị trùng thao tác", eventId);
+            return (false, "Hệ thống đang bận, bạn bấm xác nhận lại giúp nhé.");
+        }
+        if (n == 1) return (true, "Thanh toán thành công! Đăng ký của bạn đã được xác nhận, hẹn gặp bạn ở sự kiện.");
 
         var reg = await _db.EventRegistrations.AsNoTracking().Include(r => r.Event).FirstOrDefaultAsync(r => r.EventId == eventId && r.UserId == userId);
         if (reg == null || reg.Status == RegistrationStatus.Cancelled) return (false, "Bạn chưa đăng ký sự kiện này.");
         if (reg.Status == RegistrationStatus.Confirmed) return (false, "Đăng ký này đã được xác nhận rồi.");
         if (reg.Event!.Status != EventStatus.Published || reg.Event.EndTime <= now) return (false, "Sự kiện đã hủy hoặc đã kết thúc.");
+        if (await _db.EventRegistrations.AnyAsync(o => o.PaymentCode == code) || await _db.Payments.AnyAsync(p => p.TransactionCode == code))
+            return (false, TransactionCodes.UsedError);
         return (false, "Chủ sân vừa đổi phí tham gia. Vui lòng xem lại số tiền trước khi xác nhận.");
     }
 }

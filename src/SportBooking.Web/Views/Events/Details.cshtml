@@ -41,14 +41,20 @@
         if (Model.AwaitingPayment)
         {
           <div class="alert alert-warning">
-            <b>Đã giữ chỗ cho bạn, chưa xác nhận chuyển khoản.</b> Bạn quét mã VietQR để trả phí ngay, hoặc trả trực tiếp cho chủ sân khi đến.
+            <b>Đã giữ chỗ cho bạn, chưa thanh toán.</b> Bạn quét mã VietQR rồi nhập mã giao dịch để hệ thống tự xác nhận, hoặc trả trực tiếp cho chủ sân khi đến.
             @if (DateTime.Now < e.EndTime) { <div class="mt-2"><a class="btn btn-success" asp-action="Pay" asp-route-id="@e.Id">Thanh toán bằng VietQR</a></div> }
           </div>
         }
         else
         {
           <div class="alert alert-success">Bạn đã đăng ký sự kiện này.
-            @if (Model.Mine!.PaymentCode != null) { <div class="small mt-1">Đã xác nhận chuyển khoản. Mã thanh toán: <code class="text-break">@Model.Mine.PaymentCode</code></div> }
+            @if (Model.Mine!.PaymentCode != null) { <div class="small mt-1">Đã thanh toán. Mã giao dịch: <code class="text-break">@Model.Mine.PaymentCode</code></div> }
+            @if (TempData["Confetti"] != null)
+            {
+              <span data-confetti hidden></span>
+              <script src="~/lib/canvas-confetti/confetti.browser.js" asp-append-version="true" defer></script>
+              <script src="~/js/payment.js" asp-append-version="true" defer></script>
+            }
           </div>
         }
         if (DateTime.Now < e.StartTime)

@@ -48,6 +48,7 @@ builder.Services.AddScoped<IPromotionService, PromotionService>();
 builder.Services.AddScoped<IDrinkOrderService, DrinkOrderService>();
 builder.Services.AddHostedService<DrinkNoShowWorker>();
 builder.Services.AddHostedService<IncidentEscalationWorker>();
+builder.Services.AddHostedService<BookingExpiryWorker>();   // tự hết hạn lịch giữ chỗ quá 15 phút
 builder.Services.AddSingleton<IVietQrService, VietQrService>();
 builder.Services.AddScoped<IGatewayVmFactory, GatewayVmFactory>();
 builder.Services.AddSingleton<IAvatarService, AvatarService>();

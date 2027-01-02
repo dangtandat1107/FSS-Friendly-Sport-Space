@@ -21,12 +21,13 @@
         <tr><th>Thời gian</th><td>@Model.StartTime.ToString("dd/MM/yyyy HH:mm") - @Model.EndTime.ToString("HH:mm")</td></tr>
         <tr><th>Trạng thái</th><td>
           @if (Model.Status == BookingStatus.Cancelled) { <span class="badge bg-secondary">Đã hủy</span> }
+          else if (Model.Status == BookingStatus.Expired) { <span class="badge bg-secondary">Hết hạn thanh toán</span> }
           else if (Model.Status == BookingStatus.Confirmed) { <span class="badge bg-success">Đã xác nhận</span> }
           else if (Model.IsExpired) { <span class="badge bg-secondary">Hết hạn thanh toán</span> }
           else { <span class="badge bg-warning text-dark">Chờ thanh toán</span> }
         </td></tr>
         <tr><th>Thanh toán</th><td>
-          @if (paid != null) { <span>@paid.Method.DisplayName() <span class="text-muted small">(@paid.TransactionCode)</span></span> }
+          @if (paid != null) { <span>@paid.Method.DisplayName() <span class="text-muted small">(mã giao dịch @paid.TransactionCode)</span></span> }
           else if (refunded) { <span class="text-muted">Đã hoàn tiền (ghi nhận)</span> }
           else { <span class="text-muted">-</span> }
         </td></tr>

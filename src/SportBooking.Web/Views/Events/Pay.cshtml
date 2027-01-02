@@ -7,7 +7,7 @@
 
   @if (Model.Qr.IsDemo)
   {
-    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền. Khi demo, bấm "Tôi đã chuyển khoản" thì hệ thống tự xác nhận ngay.</div>
+    <div class="alert alert-info"><b>Chế độ minh họa.</b> Chưa cấu hình tài khoản nhận tiền nên mã QR chỉ là hình minh họa. Khi demo, bạn nhập một mã giao dịch đúng định dạng để thử.</div>
   }
 
   <div class="card panel-card"><div class="card-body p-4">
@@ -26,11 +26,8 @@
       <tr><th>Thời gian</th><td>@e.StartTime.ToString("dd/MM/yyyy HH:mm") - @e.EndTime.ToString("HH:mm")</td></tr>
     </table>
 
-    <form asp-action="ConfirmPayment" asp-route-id="@e.Id" method="post">
-      <input type="hidden" name="fee" value="@e.EntryFee.ToString("0")" />
-      <button class="btn btn-success w-100">Tôi đã chuyển khoản</button>
-    </form>
-    <div class="small text-muted mt-2">Chỉ bấm sau khi bạn đã chuyển tiền. Hệ thống xác nhận theo lời bạn báo, không kiểm tra được giao dịch ngân hàng.</div>
+    <partial name="_TransactionCodeForm" model='new TransactionCodeFormVm { Action = "ConfirmPayment", Hidden = { ["id"] = e.Id.ToString(), ["fee"] = e.EntryFee.ToString("0") }, Value = Model.Qr.EnteredCode, Error = Model.Qr.CodeError }' />
     <div class="text-center mt-3"><a asp-action="Details" asp-route-id="@e.Id">Trả trực tiếp cho chủ sân</a></div>
   </div></div>
 </div></div>
+<script src="~/js/payment.js" asp-append-version="true" defer></script>

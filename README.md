@@ -32,11 +32,12 @@ FSS là ứng dụng web đặt lịch sân thể thao phong trào (cầu lông,
 | 🗓️ **Lưới lịch** | Mỗi sân một hàng, ô xanh trống / đỏ đã đặt / vàng chờ thanh toán — cùng điều kiện giữ chỗ với hàm đặt sân |
 | ⚡ **Đặt nhiều khung giờ** | Đặt 1–4 slot liền nhau, đơn nước + tồn kho ghi trong cùng một giao dịch |
 | 💳 **VietQR tự sinh** | QR điền sẵn ngân hàng, số tiền, nội dung `FSS<mã lịch>` — tự dựng chuỗi TLV + CRC-16, không phụ thuộc dịch vụ ngoài |
+| ✅ **Thanh toán tự xác nhận** | Khách chuyển khoản rồi nhập mã giao dịch từ app ngân hàng, hệ thống kiểm tra mã và xác nhận ngay, chủ sân không phải làm gì. Đồng hồ đếm ngược 15 phút, quá giờ lịch tự hết hạn và trả khung giờ |
 | 🚨 **Sự cố hai luồng** | SOS trong giờ chơi (SLA 5–15 phút) và phản hồi sau buổi chơi (24–72 giờ), có nhật ký và leo thang |
 | 🔥 **Streak & huy hiệu** | Chuỗi ngày tập giữ khi nghỉ ≤ 2 ngày, ngày chấn thương được tha; 4 mốc huy hiệu, chuỗi ≥ 7 ngày tặng nước |
 | 🧠 **Chatbot luật** | Chấm điểm 5 môn theo mục đích, số người, ngân sách, cường độ, chấn thương, giờ rảnh rồi nêu lý do. Luật viết tay, không gọi LLM |
 | 🔔 **Chuông thông báo** | Số tin chưa đọc trên thanh menu, tự cập nhật mỗi 5 giây: lịch mới, thanh toán, hủy lịch, sự cố, sự kiện |
-| 📅 **Sự kiện** | Chủ sân tạo sự kiện kèm ảnh riêng; khách đăng ký, phí tham gia chuyển qua VietQR hoặc trả trực tiếp |
+| 📅 **Sự kiện** | Chủ sân tạo sự kiện kèm ảnh riêng; khách đăng ký, phí tham gia chuyển qua VietQR rồi nhập mã giao dịch, hoặc trả trực tiếp |
 | 🔐 **4 vai trò** | Guest · Customer · Owner · Staff · Admin — phân quyền theo RBAC + quyền sở hữu sân |
 
 ## 🏗️ Kiến trúc
@@ -158,22 +159,22 @@ Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 
 | Biến | Ý nghĩa |
 |---|---|
 | `SA_PASSWORD` | Mật khẩu SQL Server (**bắt buộc đổi**) |
-| `SMTP_USER` / `SMTP_PASSWORD` | Gmail App Password cho email sự cố (để trống thì chỉ ghi log) |
+| `SMTP_USER` / `SMTP_PASSWORD` | Gmail App Password cho email quên mật khẩu và email xác nhận thanh toán (để trống thì không gửi) |
 | `BANK_NAME` / `BANK_BIN` / `BANK_ACCOUNT_NUMBER` / `BANK_ACCOUNT_NAME` | Thông tin nhận tiền cho VietQR — **không commit giá trị thật** |
 
 ## 🎬 Luồng demo gợi ý
 
 1. **Đặt sân**: đăng nhập khách → Lưới lịch → chọn ô xanh → đặt 1–2 slot → thêm nước.
 2. **Chống trùng**: mở tab ẩn danh, đăng nhập khách khác, đặt đúng khung giờ vừa rồi → nhận thông báo từ chối.
-3. **Thanh toán**: vào trang thanh toán → quét QR bằng app ngân hàng (chỉ xem, đừng chuyển tiền thật) → bấm "Tôi đã chuyển khoản".
+3. **Thanh toán tự xác nhận**: vào trang thanh toán → quét QR bằng app ngân hàng, chuyển khoản → chép mã giao dịch từ app ngân hàng vào ô "Mã giao dịch" → bấm "Xác nhận thanh toán" → hệ thống tự xác nhận, hiện pháo giấy, khách và chủ sân cùng nhận thông báo. Để đồng hồ 15 phút chạy hết thì lịch tự chuyển "Hết hạn thanh toán" và khung giờ trống lại.
 4. **SOS**: trong giờ chơi → báo sự cố y tế → đăng nhập owner/staff → tiếp nhận → xem nhật ký trạng thái.
 5. **Chuông thông báo**: mở 2 trình duyệt, một bên là khách, một bên là chủ sân. Khách đặt sân, trong 5 giây chuông của chủ sân rung và tăng 1. Hai tab dùng chung một database (volume `sqldata`) nên hỏi lại mỗi 5 giây là đủ, không cần SignalR.
 6. **Streak**: trang Hồ sơ xem chuỗi + huy hiệu.
-7. **Sự kiện có phí**: chủ sân tạo sự kiện 100.000 đ → khách bấm Đăng ký → quét QR → "Tôi đã chuyển khoản" → chủ sân thấy mã `FSS-EVT-...` trong danh sách đăng ký.
+7. **Sự kiện có phí**: chủ sân tạo sự kiện 100.000 đ → khách bấm Đăng ký → quét QR → nhập mã giao dịch → hệ thống tự xác nhận → chủ sân thấy mã giao dịch trong danh sách đăng ký.
 
 ## ⚠️ Hạn chế
 
-- Chưa có webhook ngân hàng → tiền sân và phí sự kiện đều xác nhận theo lời khách (giả lập đồ án, không phải cổng thanh toán thật).
+- **Xác nhận thanh toán**: hệ thống tự động xác nhận bằng cách kiểm tra mã giao dịch khách nhập. Trong bản demo, hệ thống chấp nhận mọi mã đúng định dạng (6 đến 50 ký tự chữ và số, có ít nhất một chữ số) và chưa từng được dùng cho lần thanh toán nào khác. Bản chạy thật cần tích hợp API ngân hàng (Vietcombank, MoMo...) để đối chiếu mã giao dịch và số tiền với ngân hàng. Đây là giới hạn có chủ đích của đồ án, không phải lỗi: hệ thống chưa kiểm tra được tiền đã về tài khoản hay chưa.
 - Chưa có unit test — kiểm thử hộp đen bằng 10 kịch bản.
 - Mới chạy cục bộ, chưa HTTPS, chưa deploy công khai.
 - Chatbot theo luật viết tay, không gọi LLM.
@@ -182,7 +183,7 @@ Lần chạy đầu, `DbSeeder` tự chạy migration (thử lại tối đa 10 
 
 - **Ngắn hạn**: unit test (xUnit) cho `StreakCalculator`, chuỗi VietQR, kiểm tra trùng; HTTPS.
 - **Trung hạn**: chatbot LLM song song bộ luật; dự báo giờ cao điểm.
-- **Dài hạn**: webhook đối chiếu giao dịch; multi-tenant SaaS; app di động.
+- **Dài hạn**: API hoặc webhook ngân hàng để đối chiếu mã giao dịch thật; multi-tenant SaaS; app di động.
 
 ## 📄 License & Ghi nhận
 

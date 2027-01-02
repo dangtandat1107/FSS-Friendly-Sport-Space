@@ -295,3 +295,50 @@ body { overflow-x: clip; }
   .nav-long .nav-group { margin-left: 1rem; } .nav-long .nav-group::before { left: -.5rem; }
   .site-nav .dropdown-toggle { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
 }
+
+/* ---------- Thanh toán v5: đồng hồ giữ chỗ, ô mã giao dịch, hộp ăn mừng. Màu đọc từ biến CSS nên theo giao diện tối ---------- */
+.fss-hold { --hold: var(--brand); margin-bottom: 1rem; padding: .9rem 1.1rem; border: 1px solid var(--mist); border-left: 5px solid var(--hold); border-radius: 14px; background: var(--surface, #fff); }
+.fss-hold.is-warn { --hold: var(--bs-danger); --hold-text: #b02a37; border-color: color-mix(in srgb, var(--bs-danger) 45%, transparent); border-left-color: var(--hold); background: color-mix(in srgb, var(--bs-danger) 7%, var(--surface, #fff)); }
+.fss-hold-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.fss-hold-label { font-weight: 600; color: var(--bs-body-color); }
+.fss-hold-time { font-family: var(--font-display); font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--pro-text-accent); }
+.fss-hold.is-warn .fss-hold-time { color: var(--hold-text); }
+[data-bs-theme="dark"] .fss-hold.is-warn { --hold-text: #ea868f; }
+.fss-hold-bar { height: 6px; margin: .55rem 0 .5rem; border-radius: 6px; background: var(--mist); overflow: hidden; }
+.fss-hold-bar span { display: block; height: 100%; border-radius: 6px; background: var(--hold); transition: width .3s linear; }
+.fss-hold-note { font-size: .9rem; color: var(--muted); }
+.fss-hold.is-warn .fss-hold-note { color: var(--hold-text); font-weight: 600; }
+.fss-hold-over { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.fss-hold-over[hidden] { display: none; }
+.fss-txn { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px dashed var(--mist); }
+.fss-txn .form-control { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; text-transform: uppercase; }
+.fss-txn .form-control::placeholder { font-family: var(--font-body); letter-spacing: 0; text-transform: none; font-size: .95rem; }
+
+.fss-paid-open { overflow: hidden; }
+.fss-paid { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 1rem; overflow-y: auto; background: rgba(8, 24, 18, .62); animation: fss-paid-fade .25s ease-out; }
+.fss-paid[hidden] { display: none; }
+.fss-paid-card { position: relative; width: min(100%, 27rem); padding: 2rem 1.6rem 1.4rem; border-radius: 22px; text-align: center; background: var(--surface, #fff); color: var(--bs-body-color); border: 1px solid var(--mist); box-shadow: var(--pro-shadow); animation: fss-paid-pop .45s cubic-bezier(.2, 1.3, .4, 1); }
+.fss-paid-card:focus { outline: none; }
+.fss-paid-card h2 { font-size: 2.3rem; margin: .6rem 0 .2rem; }
+.fss-paid-sub { color: var(--muted); margin-bottom: 1rem; }
+.fss-paid-x { position: absolute; top: .7rem; right: .7rem; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.fss-paid-x:hover { background: var(--mist); color: var(--bs-body-color); }
+.fss-paid-check { width: 92px; height: 92px; }
+.fss-paid-check circle { fill: var(--brand); }
+.fss-paid-check path { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: fss-paid-draw .5s .3s ease-out forwards; }
+.fss-paid-list { margin: 0 0 .9rem; text-align: left; border: 1px solid var(--mist); border-radius: 14px; overflow: hidden; }
+.fss-paid-list > div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem .9rem; }
+.fss-paid-list > div + div { border-top: 1px solid var(--mist); }
+.fss-paid-list dt { font-weight: 500; color: var(--muted); white-space: nowrap; }
+.fss-paid-list dd { margin: 0; font-weight: 600; text-align: right; }
+.fss-paid-extra { margin: 0 0 .5rem; font-weight: 600; color: var(--pro-text-accent); }
+.fss-paid-dot { width: 2.2rem; height: 2.2rem; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; }
+@media (max-width: 480px) { .fss-paid-card { padding: 1.6rem 1.1rem 1.1rem; } .fss-paid-card h2 { font-size: 1.85rem; } }
+@keyframes fss-paid-fade { from { opacity: 0; } }
+@keyframes fss-paid-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+@keyframes fss-paid-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fss-paid, .fss-paid-card { animation: none; }
+  .fss-paid-check path { animation: none; stroke-dashoffset: 0; }
+  .fss-hold-bar span { transition: none; }
+}

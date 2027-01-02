@@ -7,10 +7,7 @@
   <div class="card panel-card"><div class="card-body p-4">
     <h4 class="mb-3">Thanh toán đặt sân</h4>
 
-    @if (b.ExpiresAt != null)
-    {
-      <div class="alert alert-warning">Chỗ của bạn được giữ đến <b>@(b.ExpiresAt?.ToString("HH:mm"))</b>. Quá giờ này mà chưa thanh toán, lịch sẽ tự hết hiệu lực.</div>
-    }
+    <partial name="_HoldCountdown" model="b" />
 
     <table class="table table-sm">
       <tr><th style="width:35%">Sân</th><td>@b.Court?.Name</td></tr>
@@ -37,8 +34,9 @@
         </label>
       }
 
-      <button class="btn btn-success w-100 mt-2">Tiếp tục</button>
+      <button class="btn btn-success w-100 mt-2" data-hold-lock>Tiếp tục</button>
     </form>
     <div class="text-center mt-3"><a asp-controller="Bookings" asp-action="My">Để sau, về lịch của tôi</a></div>
   </div></div>
 </div></div>
+<script src="~/js/payment.js" asp-append-version="true" defer></script>
